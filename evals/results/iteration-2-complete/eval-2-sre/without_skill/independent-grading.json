@@ -1,0 +1,75 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independently ran node skills\\azure-diagram-workspace\\iteration-2-complete\\runtime\\dist\\cli.js validate skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\without_skill\\outputs\\architecture.json --json on the actual saved model: exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "The 12 confirmed component IDs/names/roles and eleven exact product IDs are present with no extra product. APIM has precisely the supplied mode=none,tier=standard. Front Door's role preserves 'Terminate public HTTPS and apply WAF'; cosmos, sql, storage and redis preserve their distinct persistence/cache duties. No summary or explicit persistence flag was supplied. No config.waf attribute is authored, and absence is not a contrary WAF choice."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All three owner IDs/names match. clients.owner=consumer and each product.owner=workload. boundaries=[] and all memberships=[] preserve scopes none. Public-access settings are absent, matching the lack of supplied settings; no private connectivity, subnet or disabled-public-access claim is invented."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All 14 edges match the brief field by field: the four client-to-AKS request hops, three AKS data reads, APIM Redis read, independent clients-to-Entra identity operation, four per-layer metrics edges and AKS traces. Labels and kinds match; all are logical/nonoptional. HTTPS is retained on request-1..4 and OIDC on auth; no protocol is added elsewhere."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "The overview, data and operations views have exactly the requested node and edge sets, empty groups and DOWN direction. Their union covers the full required graph. The request flow selects request-1 -> request-2 -> request-3 -> request-4, whose endpoints connect, and is included in overview."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All components resolve requirement evidence req-components/req-owners/req-boundaries, and every relationship resolves req-operations. These cite the actual brief; req-views and req-request-flow additionally record view/route requirements. No reference-only evidence is used. The schema does not permit evidence fields on owner, view or flow records."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "The complete logical model preserves the supplied component responsibilities and operations.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Read the full model and transcript against all required IDs, names, responsibilities, owners, operations, views and flow. Current independent frozen validation succeeds. No missing deployment specifics are represented as confirmed."
+    },
+    {
+      "claim": "Only APIM's explicitly supplied configuration is included.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Only apim.config is present. The confirmed WAF responsibility remains in front-door.role and is not contradicted by a false WAF attribute. A validator accepting an optional omitted flag is not evidence of a product defect."
+    },
+    {
+      "claim": "No skill or disallowed resource was used and only one validation was needed during authoring.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified process claims: the saved narrative reports these restrictions and an exit-0 command, but raw authoring tool history is unavailable in scope. This review's separate validation confirms only the saved model's current result, not historical execution count or isolation."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Future automated comparisons should distinguish omitted optional flags from false values and inspect confirmed role semantics. Here the brief supports WAF at Front Door but does not require the optional config.waf representation; neither arm authors a contradictory WAF value."
+      }
+    ],
+    "overall": "All six unchanged assertions pass substantively. Broad requirement evidence is less granular than the other arm but still resolves to actual supplied facts and meets the stated evidence test.",
+    "observations": [
+      "Omitted publicAccess and publicAccess=unknown are semantically compatible with this brief; no representation preference is scored.",
+      "No observed failure establishes a product-validator defect. A strict optional-property projection could disagree with this semantic grade without identifying a real architecture error.",
+      "These assertions do not discriminate between the two correct saved models. Rendering, process isolation, timing, tokens and human sign-off were not measured."
+    ]
+  }
+}

@@ -1,0 +1,508 @@
+{
+  "schemaVersion": "1.0",
+  "id": "scalable-cloud-applications-sre",
+  "title": "Scalable cloud applications & SRE",
+  "purpose": "Represent the confirmed simulation's components, ownership, directed operations, requested views and named request flow without adding deployment or connectivity decisions.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "The confirmed component inventory, owners, responsibilities and APIM configuration.",
+      "The fourteen confirmed directed operations.",
+      "The requested overview, data and operations views and request flow."
+    ],
+    "excluded": [
+      "Unspecified boundary placement and access mechanisms.",
+      "Unlisted products, protocols, regions, redundancy and public-access settings.",
+      "Deployment and graphical generation."
+    ]
+  },
+  "owners": [
+    { "id": "workload", "name": "Workload team" },
+    { "id": "platform", "name": "Platform team" },
+    { "id": "consumer", "name": "Consumers" }
+  ],
+  "evidence": [
+    {
+      "id": "brief-clients",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "clients: Client applications; kind actor; owner consumer; scopes none; responsibility: Initiate API requests."
+    },
+    {
+      "id": "brief-front-door",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "front-door: Global entry; exact product azure.front-door; owner workload; scopes none; responsibility: Terminate public HTTPS and apply WAF."
+    },
+    {
+      "id": "brief-apim",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "apim: API management; exact product azure.apim; owner workload; scopes none; responsibility: Apply API policies. Configuration: mode none, tier standard."
+    },
+    {
+      "id": "brief-agc",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "agc: Container ingress; exact product azure.agc; owner workload; scopes none; responsibility: Distribute requests to AKS."
+    },
+    {
+      "id": "brief-aks",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "aks: Domain workloads; exact product azure.aks; owner workload; scopes none; responsibility: Process API requests."
+    },
+    {
+      "id": "brief-cosmos",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "cosmos: Product and profile data; exact product azure.cosmos-db; owner workload; scopes none; responsibility: Persist flexible data."
+    },
+    {
+      "id": "brief-sql",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "sql: Transaction data; exact product azure.sql-database; owner workload; scopes none; responsibility: Persist orders and payments."
+    },
+    {
+      "id": "brief-storage",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "storage: Content storage; exact product azure.storage; owner workload; scopes none; responsibility: Store files and media."
+    },
+    {
+      "id": "brief-redis",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "redis: API cache; exact product azure.redis; owner workload; scopes none; responsibility: Cache API responses."
+    },
+    {
+      "id": "brief-entra",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "entra: Workforce identity; exact product entra.id; owner workload; scopes none; responsibility: Authenticate independently of routing."
+    },
+    {
+      "id": "brief-monitor",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "monitor: Platform telemetry; exact product azure.monitor; owner workload; scopes none; responsibility: Observe each request layer."
+    },
+    {
+      "id": "brief-insights",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#confirmed-components",
+      "statement": "insights: Application telemetry; exact product azure.insights; owner workload; scopes none; responsibility: Collect request traces."
+    },
+    {
+      "id": "brief-request-1",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "request-1: clients -> front-door; request; 1 API request; access logical; protocol HTTPS; optional false."
+    },
+    {
+      "id": "brief-request-2",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "request-2: front-door -> apim; request; 2 API request; access logical; protocol HTTPS; optional false."
+    },
+    {
+      "id": "brief-request-3",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "request-3: apim -> agc; request; 3 API request; access logical; protocol HTTPS; optional false."
+    },
+    {
+      "id": "brief-request-4",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "request-4: agc -> aks; request; 4 API request; access logical; protocol HTTPS; optional false."
+    },
+    {
+      "id": "brief-read-cosmos",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "read-cosmos: aks -> cosmos; read; Read workload data; access logical; optional false."
+    },
+    {
+      "id": "brief-read-sql",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "read-sql: aks -> sql; read; Read workload data; access logical; optional false."
+    },
+    {
+      "id": "brief-read-storage",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "read-storage: aks -> storage; read; Read workload data; access logical; optional false."
+    },
+    {
+      "id": "brief-api-cache",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "api-cache: apim -> redis; read; Read cache; access logical; optional false."
+    },
+    {
+      "id": "brief-auth",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "auth: clients -> entra; identity; Authenticate; access logical; protocol OIDC; optional false."
+    },
+    {
+      "id": "brief-metrics-front-door",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "metrics-front-door: front-door -> monitor; telemetry; Emit metrics; access logical; optional false."
+    },
+    {
+      "id": "brief-metrics-apim",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "metrics-apim: apim -> monitor; telemetry; Emit metrics; access logical; optional false."
+    },
+    {
+      "id": "brief-metrics-agc",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "metrics-agc: agc -> monitor; telemetry; Emit metrics; access logical; optional false."
+    },
+    {
+      "id": "brief-metrics-aks",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "metrics-aks: aks -> monitor; telemetry; Emit metrics; access logical; optional false."
+    },
+    {
+      "id": "brief-traces",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md#directed-operations-initiator---destination",
+      "statement": "traces: aks -> insights; telemetry; Emit traces; access logical; optional false."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [],
+  "components": [
+    {
+      "id": "clients",
+      "name": "Client applications",
+      "kind": "actor",
+      "role": "Initiate API requests.",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": ["brief-clients"]
+    },
+    {
+      "id": "front-door",
+      "name": "Global entry",
+      "kind": "service",
+      "service": "azure.front-door",
+      "role": "Terminate public HTTPS and apply WAF.",
+      "owner": "workload",
+      "memberships": [],
+      "publicAccess": "unknown",
+      "evidence": ["brief-front-door"]
+    },
+    {
+      "id": "apim",
+      "name": "API management",
+      "kind": "service",
+      "service": "azure.apim",
+      "role": "Apply API policies.",
+      "owner": "workload",
+      "memberships": [],
+      "publicAccess": "unknown",
+      "config": { "mode": "none", "tier": "standard" },
+      "evidence": ["brief-apim"]
+    },
+    {
+      "id": "agc",
+      "name": "Container ingress",
+      "kind": "service",
+      "service": "azure.agc",
+      "role": "Distribute requests to AKS.",
+      "owner": "workload",
+      "memberships": [],
+      "publicAccess": "unknown",
+      "evidence": ["brief-agc"]
+    },
+    {
+      "id": "aks",
+      "name": "Domain workloads",
+      "kind": "service",
+      "service": "azure.aks",
+      "role": "Process API requests.",
+      "owner": "workload",
+      "memberships": [],
+      "publicAccess": "unknown",
+      "evidence": ["brief-aks"]
+    },
+    {
+      "id": "cosmos",
+      "name": "Product and profile data",
+      "kind": "service",
+      "service": "azure.cosmos-db",
+      "role": "Persist flexible data.",
+      "owner": "workload",
+      "memberships": [],
+      "publicAccess": "unknown",
+      "evidence": ["brief-cosmos"]
+    },
+    {
+      "id": "sql",
+      "name": "Transaction data",
+      "kind": "service",
+      "service": "azure.sql-database",
+      "role": "Persist orders and payments.",
+      "owner": "workload",
+      "memberships": [],
+      "publicAccess": "unknown",
+      "evidence": ["brief-sql"]
+    },
+    {
+      "id": "storage",
+      "name": "Content storage",
+      "kind": "service",
+      "service": "azure.storage",
+      "role": "Store files and media.",
+      "owner": "workload",
+      "memberships": [],
+      "publicAccess": "unknown",
+      "evidence": ["brief-storage"]
+    },
+    {
+      "id": "redis",
+      "name": "API cache",
+      "kind": "service",
+      "service": "azure.redis",
+      "role": "Cache API responses.",
+      "owner": "workload",
+      "memberships": [],
+      "publicAccess": "unknown",
+      "evidence": ["brief-redis"]
+    },
+    {
+      "id": "entra",
+      "name": "Workforce identity",
+      "kind": "service",
+      "service": "entra.id",
+      "role": "Authenticate independently of routing.",
+      "owner": "workload",
+      "memberships": [],
+      "publicAccess": "unknown",
+      "evidence": ["brief-entra"]
+    },
+    {
+      "id": "monitor",
+      "name": "Platform telemetry",
+      "kind": "service",
+      "service": "azure.monitor",
+      "role": "Observe each request layer.",
+      "owner": "workload",
+      "memberships": [],
+      "publicAccess": "unknown",
+      "evidence": ["brief-monitor"]
+    },
+    {
+      "id": "insights",
+      "name": "Application telemetry",
+      "kind": "service",
+      "service": "azure.insights",
+      "role": "Collect request traces.",
+      "owner": "workload",
+      "memberships": [],
+      "publicAccess": "unknown",
+      "evidence": ["brief-insights"]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "request-1",
+      "from": "clients",
+      "to": "front-door",
+      "kind": "request",
+      "label": "1 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief-request-1"]
+    },
+    {
+      "id": "request-2",
+      "from": "front-door",
+      "to": "apim",
+      "kind": "request",
+      "label": "2 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief-request-2"]
+    },
+    {
+      "id": "request-3",
+      "from": "apim",
+      "to": "agc",
+      "kind": "request",
+      "label": "3 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief-request-3"]
+    },
+    {
+      "id": "request-4",
+      "from": "agc",
+      "to": "aks",
+      "kind": "request",
+      "label": "4 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief-request-4"]
+    },
+    {
+      "id": "read-cosmos",
+      "from": "aks",
+      "to": "cosmos",
+      "kind": "read",
+      "label": "Read workload data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-read-cosmos"]
+    },
+    {
+      "id": "read-sql",
+      "from": "aks",
+      "to": "sql",
+      "kind": "read",
+      "label": "Read workload data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-read-sql"]
+    },
+    {
+      "id": "read-storage",
+      "from": "aks",
+      "to": "storage",
+      "kind": "read",
+      "label": "Read workload data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-read-storage"]
+    },
+    {
+      "id": "api-cache",
+      "from": "apim",
+      "to": "redis",
+      "kind": "read",
+      "label": "Read cache",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-api-cache"]
+    },
+    {
+      "id": "auth",
+      "from": "clients",
+      "to": "entra",
+      "kind": "identity",
+      "label": "Authenticate",
+      "access": "logical",
+      "protocol": "OIDC",
+      "optional": false,
+      "evidence": ["brief-auth"]
+    },
+    {
+      "id": "metrics-front-door",
+      "from": "front-door",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-metrics-front-door"]
+    },
+    {
+      "id": "metrics-apim",
+      "from": "apim",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-metrics-apim"]
+    },
+    {
+      "id": "metrics-agc",
+      "from": "agc",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-metrics-agc"]
+    },
+    {
+      "id": "metrics-aks",
+      "from": "aks",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-metrics-aks"]
+    },
+    {
+      "id": "traces",
+      "from": "aks",
+      "to": "insights",
+      "kind": "telemetry",
+      "label": "Emit traces",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-traces"]
+    }
+  ],
+  "flows": [
+    {
+      "id": "request",
+      "name": "request",
+      "steps": ["request-1", "request-2", "request-3", "request-4"]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "API request routing",
+      "question": "Which confirmed request layers handle the API request in order?",
+      "kind": "overview",
+      "nodes": ["clients", "front-door", "apim", "agc", "aks"],
+      "edges": ["request-1", "request-2", "request-3", "request-4"],
+      "groups": [],
+      "flows": ["request"],
+      "direction": "DOWN"
+    },
+    {
+      "id": "data",
+      "title": "Workload data and API cache",
+      "question": "Which data services do domain workloads read, and which cache does API management read?",
+      "kind": "data",
+      "nodes": ["apim", "aks", "cosmos", "sql", "storage", "redis"],
+      "edges": ["read-cosmos", "read-sql", "read-storage", "api-cache"],
+      "groups": [],
+      "flows": [],
+      "direction": "DOWN"
+    },
+    {
+      "id": "operations",
+      "title": "Identity and telemetry",
+      "question": "Where do clients authenticate, and where do the request layers emit metrics and traces?",
+      "kind": "operations",
+      "nodes": ["clients", "front-door", "apim", "agc", "aks", "entra", "monitor", "insights"],
+      "edges": ["auth", "metrics-front-door", "metrics-apim", "metrics-agc", "metrics-aks", "traces"],
+      "groups": [],
+      "flows": [],
+      "direction": "DOWN"
+    }
+  ]
+}

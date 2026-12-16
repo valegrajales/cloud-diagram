@@ -1,0 +1,71 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent frozen cli.js validate of eval-9-alz-platform\\with_skill\\outputs\\architecture.json with --json returned exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All nine IDs/names/products and responsibilities match the platform variant. Gateway WAF, app multitenant/integrationSubnet configuration, both PE targets and project.parentResource=foundry are exact. Firewall retains controlled-egress responsibility and DNS endpoint resolution. No AI gateway, agent/state store, extra product, summary or unprovided persistence setting is added."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All three owners and eight boundary names/kinds/parents match the workload/platform split. Platform owns DNS in workload-subscription and firewall in hub firewall-subnet; workload owns app/Foundry/project/gateway/PEs in their supplied subscription/subnet memberships. App is not placed inside integration-subnet. app/foundry publicAccess remains unknown despite private endpoints."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All ten exact operations match, including separate chat ingress and app PE link, outbound app -> integration-subnet integration, app -> Foundry PE request, Foundry PE -> resource link, resource -> project association, DNS -> spoke link, spoke -> hub peering and integration-subnet -> firewall egress. Labels, kinds, logical/private access and optional=false match. Only chat-ingress/model-call have HTTPS."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview, network and data retain exact requested node/edge/group sets and DOWN/RIGHT/RIGHT directions, jointly covering all required components, operations and boundary groups. chat-request preserves its three connected ingress steps and is selected in overview; model-request preserves its two connected steps and is selected in every view containing them. Association/DNS/peering edges are not turned into serial request steps."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All boundaries, components and relationships cite brief-boundaries/brief-components/brief-operations, each kind=requirement and sourced to the supplied Markdown sections with matching facts. brief-views-flows records the remaining selections/routes. Human-readable section fragments do not make these reference-only citations. Owners/views/flows cannot carry evidence fields under the schema."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "Eight boundaries, nine components, ten operations, two named routes and three required views are retained.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Read the entire model and transcript against the brief, including platform DNS ownership versus workload subscription membership, workload/platform hierarchy, PE targets, outbound integration and egress initiation."
+    },
+    {
+      "claim": "Unspecified settings remain unknown/absent instead of being inferred from private connectivity.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "app/foundry publicAccess=unknown is explicit, and the model adds no other state, persistence service, protocol or product beyond the supplied facts."
+    },
+    {
+      "claim": "A redundant out-of-range schema read failed, while one model-validation invocation passed without correction.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Transcript-reported, not independently verified authoring history: it discloses a view_range 331-700 error after a complete schema read and a separate successful validator command. The reviewer confirms current saved-model validity but not those historical tool events, counts or resource restrictions."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All six unchanged assertions pass substantively and do not distinguish this pair.",
+    "observations": [
+      "The transcript's disclosed redundant read error is a process issue, not a semantic topology failure or product-validator defect.",
+      "Source section fragments are traceable descriptions; no external reference was needed for the graded facts.",
+      "No real product-validator defect is demonstrated. Timing, tokens, filesystem isolation, graphical quality and human approval remain unmeasured."
+    ]
+  }
+}

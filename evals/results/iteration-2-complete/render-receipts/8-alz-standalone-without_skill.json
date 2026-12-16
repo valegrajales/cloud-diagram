@@ -1,0 +1,55 @@
+{
+  "eval_id": 8,
+  "eval_name": "alz-standalone",
+  "arm": "without_skill",
+  "authoringRun": "new-supplement-run",
+  "status": "accepted",
+  "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-8-alz-standalone\\without_skill\\outputs\\architecture.json",
+  "sourceSha256": "314e8b6064d9ae62c487fc48895cfcd24285d4eca849fbfcc88634900cc4a1a9",
+  "directory": "output\\t9-supplement\\authored-deliveries\\8-alz-standalone-without_skill",
+  "exactSourceCopy": true,
+  "views": 3,
+  "commands": [
+    {
+      "command": "generate",
+      "args": [
+        "--require",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\scripts\\offline-guard.cjs",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\dist\\cli.js",
+        "generate",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\skills\\azure-diagram-workspace\\iteration-2-complete\\eval-8-alz-standalone\\without_skill\\outputs\\architecture.json",
+        "--out",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\output\\t9-supplement\\authored-deliveries\\8-alz-standalone-without_skill",
+        "--icons",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\.cache\\icons",
+        "--json"
+      ],
+      "startedAt": "2026-12-16T12:57:01.114Z",
+      "finishedAt": "2026-12-16T12:57:05.099Z",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "{\n  \"accepted\": true,\n  \"directory\": \"C:\\\\Users\\\\valentinag\\\\microsoft\\\\copilot-worktrees\\\\cloud-diagram\\\\valegrajales-symmetrical-system\\\\output\\\\t9-supplement\\\\authored-deliveries\\\\8-alz-standalone-without_skill\",\n  \"modelSha256\": \"314e8b6064d9ae62c487fc48895cfcd24285d4eca849fbfcc88634900cc4a1a9\",\n  \"views\": 3\n}\n",
+      "stderr": "",
+      "externalNetworkAttempts": []
+    },
+    {
+      "command": "check",
+      "args": [
+        "--require",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\scripts\\offline-guard.cjs",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\dist\\cli.js",
+        "check",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\output\\t9-supplement\\authored-deliveries\\8-alz-standalone-without_skill",
+        "--json"
+      ],
+      "startedAt": "2026-12-16T12:57:05.099Z",
+      "finishedAt": "2026-12-16T12:57:06.553Z",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "{\n  \"accepted\": true,\n  \"views\": 3,\n  \"files\": 15,\n  \"checks\": [\n    \"source\",\n    \"hashes\",\n    \"view-selection\",\n    \"geometry\",\n    \"directed-topology\",\n    \"icon-bytes\",\n    \"native-bindings\",\n    \"png-raster-fidelity\",\n    \"offline-html-parity\"\n  ]\n}\n",
+      "stderr": "",
+      "externalNetworkAttempts": []
+    }
+  ],
+  "evaluationBoundary": "Actual author-authored JSON; no fixed-model scenario or repaired source was substituted."
+}

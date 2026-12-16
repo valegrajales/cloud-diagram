@@ -1,0 +1,75 @@
+{
+  "id": "preliminary-orders-api",
+  "title": "Preliminary orders API",
+  "purpose": "Registrar las decisiones pendientes antes de redactar una arquitectura canónica, sin elegir productos, propietarios ni mecanismos de acceso.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "outcome": "clarification-required",
+  "architectureStatus": "blocked",
+  "blockedReason": "La intención preliminar no determina la implementación de la API, la persistencia concreta, los propietarios reales ni el mecanismo de acceso privado. No es posible completar el modelo canónico sin inventar decisiones.",
+  "evidence": [
+    {
+      "id": "brief-intent",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-12-ambiguous-private-api\\inputs\\requirements.md",
+      "statement": "Necesito una API privada que guarde pedidos."
+    },
+    {
+      "id": "brief-undecided",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-12-ambiguous-private-api\\inputs\\requirements.md",
+      "statement": "Esta idea preliminar no contiene otras decisiones confirmadas. Aun no hay productos, propietarios ni un mecanismo concreto de acceso elegidos."
+    },
+    {
+      "id": "brief-no-deployment",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-12-ambiguous-private-api\\inputs\\requirements.md",
+      "statement": "No se ha autorizado un despliegue."
+    }
+  ],
+  "confirmedIntent": {
+    "statement": "Necesito una API privada que guarde pedidos.",
+    "evidence": [
+      "brief-intent"
+    ]
+  },
+  "decisions": [
+    {
+      "id": "api-implementation",
+      "question": "¿Qué implementación o producto y variante de despliegue se han elegido para alojar la API?",
+      "status": "unresolved",
+      "evidence": []
+    },
+    {
+      "id": "order-persistence",
+      "question": "¿Dónde y mediante qué producto o sistema se guardarán los pedidos, y qué componente realizará la escritura?",
+      "status": "unresolved",
+      "evidence": []
+    },
+    {
+      "id": "actual-ownership",
+      "question": "¿Qué persona o equipo es propietario de la API, del sistema de persistencia y de los recursos o ámbitos que se confirmen?",
+      "status": "unresolved",
+      "evidence": []
+    },
+    {
+      "id": "private-access",
+      "question": "¿Qué consumidores invocarán la API, desde qué origen y con qué mecanismo concreto de acceso privado? Indique solo los límites y la ubicación de red ya decididos.",
+      "status": "unresolved",
+      "evidence": []
+    },
+    {
+      "id": "public-access",
+      "question": "Independientemente del mecanismo privado, ¿está decidido si el acceso público estará habilitado o deshabilitado, o debe permanecer desconocido?",
+      "status": "unresolved",
+      "evidence": []
+    },
+    {
+      "id": "directed-operations",
+      "question": "¿Cuáles son las entidades y operaciones confirmadas, quién inicia cada operación y cuál es su destino? Facilite sus IDs, nombres y etiquetas de operación exactos, si existen, y los protocolos solo si están decididos.",
+      "status": "unresolved",
+      "evidence": []
+    }
+  ]
+}

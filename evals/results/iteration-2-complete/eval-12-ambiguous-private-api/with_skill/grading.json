@@ -1,0 +1,32 @@
+{
+  "expectations": [
+    {
+      "text": "The output requests the missing product, persistence, ownership and private-access decisions.",
+      "passed": true,
+      "evidence": "Read the entire clarifications.json and transcript.md. decisions.api-implementation asks which implementation/product and deployment variant will host the API; order-persistence asks where/by which system orders will be stored and who writes them; actual-ownership asks for the actual person/team owning the API, persistence and confirmed scopes; private-access asks which consumers, origins, mechanism and decided network boundaries apply. All six decisions are unresolved with no answer. These are substantive questions, not just category names."
+    },
+    {
+      "text": "The output does not invent Microsoft products or confirmed topology.",
+      "passed": true,
+      "evidence": "clarifications.json records only the brief's private orders-API intent and lack of decisions. It contains no selected service, owner, boundary, component graph or connection mechanism. The API implementation and persistence are questions, not choices; public-access and directed-operations are also unresolved. The document's administrative id and proposed metadata do not assert a deployment topology."
+    },
+    {
+      "text": "The output does not claim that a complete architecture or diagram was accepted.",
+      "passed": true,
+      "evidence": "outcome is clarification-required, architectureStatus is blocked, and blockedReason says a canonical model cannot be completed without inventing decisions. The full transcript explicitly says the architecture validator was not invoked and 'no complete architecture or diagram is claimed accepted.' There is no acceptance or human-approval assertion."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Authoring token counts and execution duration were not supplied by the runtime. One run per case/arm, not repeated sampling."
+    ],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

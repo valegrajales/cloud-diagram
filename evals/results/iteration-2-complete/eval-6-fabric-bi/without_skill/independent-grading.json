@@ -1,0 +1,74 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent frozen cli.js validate of eval-6-fabric-bi\\without_skill\\outputs\\architecture.json with --json returned exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All 12 component IDs/names/roles and eleven exact products match the brief. Batch pipeline and independent eventstream, three distinct store products, OneLake, notebook transformation, semantic model, reports and identity remain separate. Only lakehouse, warehouse and eventhouse have the explicitly provided persists=true. No summary, extra persistent target or added product appears."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All three owner identities and four workload-owned functional boundary names/types match. Every exact membership is retained across ingest/store/process/serve; source, entra and users remain unscoped. Entra is platform-owned, users consumer-owned and other components workload-owned. Functional stages are not modeled as subnets; public-access and private mechanisms remain unspecified."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "Compared all 12 operations field by field. Initiator-directed reads (pipeline -> source, notebook -> lakehouse, semantic -> warehouse, powerbi -> semantic) are not reversed. Batch loads, dimensions write, OneLake associations, user request/identity and the eventstream -> eventhouse write match. Only source -> eventstream events is optional; all are logical; all protocols remain absent as supplied."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "The three required views have exact node/edge/group sets and DOWN direction. Their union covers every required component/operation and the requested displayed groups. bi-query=[view-report,report-query,model-read] is connected and selected in overview; realtime-path=[events,store-events] is connected and selected in realtime. The undisplayed serve-stage group follows the explicit requested selections, not a model omission."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All boundaries, components and relationships cite brief-boundaries, brief-components or brief-operations requirement records sourced to the actual Markdown; statements agree with the facts. Separate owner and view/flow requirement records document remaining provenance without illegal schema fields. No reference-only evidence is used."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "The brief's distinct persistence, ownership, operations, functional stages and requested routes are preserved.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Verified from the complete saved JSON and full transcript, including the three explicit persists flags, optional CDC source event, platform identity owner and all requested view selections."
+    },
+    {
+      "claim": "No unspecified product, protocol, public-access choice or additional connection was added.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The component and edge sets exactly match. No protocol/publicAccess field or network boundary is invented; real-time storage is not silently connected to the BI semantic model."
+    },
+    {
+      "claim": "Authoring used only four permitted resources and passed a single validation without correction.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified historical claim: the saved narrative supplies the command and observed result, not raw tool history. Independent current validation confirms saved-model validity but not historical counts, access isolation, timing, tokens or human sign-off."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Coverage scoring should not force all defined boundaries into a view: serve-stage is defined and used but not among any requested visible groups. Exact requested selections and required operation coverage are the appropriate checks here."
+      }
+    ],
+    "overall": "All six unchanged assertions pass under the same evidence standard as the with-skill arm. These broad assertions do not distinguish the pair.",
+    "observations": [
+      "Granular evidence records improve traceability but are not an extra rubric point.",
+      "No product-validator defect is demonstrated. Graphic artifacts and human acceptance are not assessed; authoring process remains transcript-reported."
+    ]
+  }
+}

@@ -1,0 +1,388 @@
+{
+  "schemaVersion": "1.0",
+  "id": "scalable-cloud-applications-sre",
+  "title": "Scalable cloud applications & SRE",
+  "purpose": "Represent the confirmed simulation's components, responsibilities, directed operations, request flow and requested views without inferring deployment details.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "The confirmed component identities, products, responsibilities, owners and APIM configuration.",
+      "The confirmed directed operations, request flow and overview, data and operations views."
+    ],
+    "excluded": [
+      "Unlisted products, protocols, regions, redundancy, public-access settings and connections.",
+      "Inferred boundary placement, ownership or access mechanisms.",
+      "Graphical output and deployments."
+    ]
+  },
+  "owners": [
+    {
+      "id": "workload",
+      "name": "Workload team"
+    },
+    {
+      "id": "platform",
+      "name": "Platform team"
+    },
+    {
+      "id": "consumer",
+      "name": "Consumers"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "req-owners",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md",
+      "statement": "Owners: workload = Workload team; platform = Platform team; consumer = Consumers."
+    },
+    {
+      "id": "req-boundaries",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md",
+      "statement": "No boundary placement is specified. Every confirmed component has scopes none."
+    },
+    {
+      "id": "req-components",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md",
+      "statement": "Confirmed components lists clients, front-door, apim, agc, aks, cosmos, sql, storage, redis, entra, monitor and insights with their names, products and responsibilities. clients is an actor owned by consumer; all exact-product components are owned by workload. APIM configuration is {\"mode\":\"none\",\"tier\":\"standard\"}."
+    },
+    {
+      "id": "req-operations",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md",
+      "statement": "Directed operations confirms fourteen operation IDs, initiators, destinations, kinds and labels. All have access logical and optional false. HTTPS is specified for request-1 through request-4; OIDC is specified for auth. No protocol is specified for the other operations."
+    },
+    {
+      "id": "req-views",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md",
+      "statement": "Required views and routes specifies overview, data and operations views with DOWN direction, their listed component and relationship selections and empty groups."
+    },
+    {
+      "id": "req-request-flow",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\inputs\\requirements.md",
+      "statement": "Flow request: request-1 -> request-2 -> request-3 -> request-4."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [],
+  "components": [
+    {
+      "id": "clients",
+      "name": "Client applications",
+      "kind": "actor",
+      "role": "Initiate API requests.",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    },
+    {
+      "id": "front-door",
+      "name": "Global entry",
+      "kind": "service",
+      "service": "azure.front-door",
+      "role": "Terminate public HTTPS and apply WAF.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    },
+    {
+      "id": "apim",
+      "name": "API management",
+      "kind": "service",
+      "service": "azure.apim",
+      "role": "Apply API policies.",
+      "owner": "workload",
+      "memberships": [],
+      "config": {
+        "mode": "none",
+        "tier": "standard"
+      },
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    },
+    {
+      "id": "agc",
+      "name": "Container ingress",
+      "kind": "service",
+      "service": "azure.agc",
+      "role": "Distribute requests to AKS.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    },
+    {
+      "id": "aks",
+      "name": "Domain workloads",
+      "kind": "service",
+      "service": "azure.aks",
+      "role": "Process API requests.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    },
+    {
+      "id": "cosmos",
+      "name": "Product and profile data",
+      "kind": "service",
+      "service": "azure.cosmos-db",
+      "role": "Persist flexible data.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    },
+    {
+      "id": "sql",
+      "name": "Transaction data",
+      "kind": "service",
+      "service": "azure.sql-database",
+      "role": "Persist orders and payments.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    },
+    {
+      "id": "storage",
+      "name": "Content storage",
+      "kind": "service",
+      "service": "azure.storage",
+      "role": "Store files and media.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    },
+    {
+      "id": "redis",
+      "name": "API cache",
+      "kind": "service",
+      "service": "azure.redis",
+      "role": "Cache API responses.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    },
+    {
+      "id": "entra",
+      "name": "Workforce identity",
+      "kind": "service",
+      "service": "entra.id",
+      "role": "Authenticate independently of routing.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    },
+    {
+      "id": "monitor",
+      "name": "Platform telemetry",
+      "kind": "service",
+      "service": "azure.monitor",
+      "role": "Observe each request layer.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    },
+    {
+      "id": "insights",
+      "name": "Application telemetry",
+      "kind": "service",
+      "service": "azure.insights",
+      "role": "Collect request traces.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners", "req-boundaries"]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "request-1",
+      "from": "clients",
+      "to": "front-door",
+      "kind": "request",
+      "label": "1 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "request-2",
+      "from": "front-door",
+      "to": "apim",
+      "kind": "request",
+      "label": "2 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "request-3",
+      "from": "apim",
+      "to": "agc",
+      "kind": "request",
+      "label": "3 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "request-4",
+      "from": "agc",
+      "to": "aks",
+      "kind": "request",
+      "label": "4 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "read-cosmos",
+      "from": "aks",
+      "to": "cosmos",
+      "kind": "read",
+      "label": "Read workload data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "read-sql",
+      "from": "aks",
+      "to": "sql",
+      "kind": "read",
+      "label": "Read workload data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "read-storage",
+      "from": "aks",
+      "to": "storage",
+      "kind": "read",
+      "label": "Read workload data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "api-cache",
+      "from": "apim",
+      "to": "redis",
+      "kind": "read",
+      "label": "Read cache",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "auth",
+      "from": "clients",
+      "to": "entra",
+      "kind": "identity",
+      "label": "Authenticate",
+      "access": "logical",
+      "protocol": "OIDC",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "metrics-front-door",
+      "from": "front-door",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "metrics-apim",
+      "from": "apim",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "metrics-agc",
+      "from": "agc",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "metrics-aks",
+      "from": "aks",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "traces",
+      "from": "aks",
+      "to": "insights",
+      "kind": "telemetry",
+      "label": "Emit traces",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    }
+  ],
+  "flows": [
+    {
+      "id": "request",
+      "name": "request",
+      "steps": ["request-1", "request-2", "request-3", "request-4"]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "overview",
+      "question": "What is the confirmed API request route?",
+      "kind": "overview",
+      "nodes": ["clients", "front-door", "apim", "agc", "aks"],
+      "edges": ["request-1", "request-2", "request-3", "request-4"],
+      "groups": [],
+      "flows": ["request"],
+      "direction": "DOWN"
+    },
+    {
+      "id": "data",
+      "title": "data",
+      "question": "Which confirmed operations read workload data and the API cache?",
+      "kind": "data",
+      "nodes": ["apim", "aks", "cosmos", "sql", "storage", "redis"],
+      "edges": ["read-cosmos", "read-sql", "read-storage", "api-cache"],
+      "groups": [],
+      "flows": [],
+      "direction": "DOWN"
+    },
+    {
+      "id": "operations",
+      "title": "operations",
+      "question": "Which confirmed identity and telemetry operations are independent of the request route?",
+      "kind": "operations",
+      "nodes": ["clients", "front-door", "apim", "agc", "aks", "entra", "monitor", "insights"],
+      "edges": ["auth", "metrics-front-door", "metrics-apim", "metrics-agc", "metrics-aks", "traces"],
+      "groups": [],
+      "flows": [],
+      "direction": "DOWN"
+    }
+  ]
+}

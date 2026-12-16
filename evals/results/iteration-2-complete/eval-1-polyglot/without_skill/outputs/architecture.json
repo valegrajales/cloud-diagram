@@ -1,0 +1,474 @@
+{
+  "schemaVersion": "1.0",
+  "id": "polyglot-persistence",
+  "title": "Polyglot persistence",
+  "purpose": "Represent the confirmed logical components, domain ownership, persistence and directed operations without inferring deployment details.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "The confirmed client, API gateway, seven domain services and their domain-owned stores.",
+      "The confirmed directed operations and four required view selections."
+    ],
+    "excluded": [
+      "Unlisted products, protocols, regions, redundancy, public-access settings and connections.",
+      "Unspecified boundary placement and deployment."
+    ]
+  },
+  "owners": [
+    { "id": "workload", "name": "Workload team" },
+    { "id": "platform", "name": "Platform team" },
+    { "id": "consumer", "name": "Consumers" },
+    { "id": "team-profile", "name": "Profile team" },
+    { "id": "team-session", "name": "Session team" },
+    { "id": "team-catalog", "name": "Catalog team" },
+    { "id": "team-cart", "name": "Cart team" },
+    { "id": "team-orders", "name": "Orders team" },
+    { "id": "team-inventory", "name": "Inventory team" },
+    { "id": "team-payments", "name": "Payments team" }
+  ],
+  "evidence": [
+    {
+      "id": "brief",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-1-polyglot\\inputs\\requirements.md",
+      "statement": "The confirmed simulation specifies the owners, component identities and responsibilities, exact products and configurations, directed operations, and required view selections. No boundary placement or unlisted deployment settings are authorized."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [],
+  "components": [
+    {
+      "id": "clients",
+      "name": "Client applications",
+      "kind": "actor",
+      "role": "Call domain APIs.",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": ["brief"]
+    },
+    {
+      "id": "apim",
+      "name": "API gateway",
+      "kind": "service",
+      "service": "azure.apim",
+      "role": "Route to seven domain services.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief"],
+      "config": { "mode": "none", "tier": "standard" }
+    },
+    {
+      "id": "domains",
+      "name": "Seven domain services",
+      "kind": "summary",
+      "role": "Four NoSQL and three relational owners.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief"],
+      "members": ["profile", "session", "catalog", "cart", "orders", "inventory", "payments"],
+      "detailView": "domain-services"
+    },
+    {
+      "id": "profile",
+      "name": "Profile service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-profile",
+      "memberships": [],
+      "evidence": ["brief"]
+    },
+    {
+      "id": "profile-store",
+      "name": "Profile data",
+      "kind": "data",
+      "service": "azure.cosmos-db",
+      "role": "Private domain persistence.",
+      "owner": "team-profile",
+      "memberships": [],
+      "evidence": ["brief"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "session",
+      "name": "Session service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-session",
+      "memberships": [],
+      "evidence": ["brief"]
+    },
+    {
+      "id": "session-store",
+      "name": "Session data",
+      "kind": "data",
+      "service": "azure.cosmos-db",
+      "role": "Private domain persistence.",
+      "owner": "team-session",
+      "memberships": [],
+      "evidence": ["brief"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "catalog",
+      "name": "Catalog service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-catalog",
+      "memberships": [],
+      "evidence": ["brief"]
+    },
+    {
+      "id": "catalog-store",
+      "name": "Catalog data",
+      "kind": "data",
+      "service": "azure.cosmos-db",
+      "role": "Private domain persistence.",
+      "owner": "team-catalog",
+      "memberships": [],
+      "evidence": ["brief"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "cart",
+      "name": "Cart service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-cart",
+      "memberships": [],
+      "evidence": ["brief"]
+    },
+    {
+      "id": "cart-store",
+      "name": "Cart data",
+      "kind": "data",
+      "service": "azure.cosmos-db",
+      "role": "Private domain persistence.",
+      "owner": "team-cart",
+      "memberships": [],
+      "evidence": ["brief"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "orders",
+      "name": "Orders service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-orders",
+      "memberships": [],
+      "evidence": ["brief"]
+    },
+    {
+      "id": "orders-store",
+      "name": "Orders data",
+      "kind": "data",
+      "service": "azure.sql-database",
+      "role": "Private domain persistence.",
+      "owner": "team-orders",
+      "memberships": [],
+      "evidence": ["brief"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-inventory",
+      "memberships": [],
+      "evidence": ["brief"]
+    },
+    {
+      "id": "inventory-store",
+      "name": "Inventory data",
+      "kind": "data",
+      "service": "azure.sql-database",
+      "role": "Private domain persistence.",
+      "owner": "team-inventory",
+      "memberships": [],
+      "evidence": ["brief"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "payments",
+      "name": "Payments service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-payments",
+      "memberships": [],
+      "evidence": ["brief"]
+    },
+    {
+      "id": "payments-store",
+      "name": "Payments data",
+      "kind": "data",
+      "service": "azure.sql-database",
+      "role": "Private domain persistence.",
+      "owner": "team-payments",
+      "memberships": [],
+      "evidence": ["brief"],
+      "config": { "persists": true }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "client-api",
+      "from": "clients",
+      "to": "apim",
+      "kind": "request",
+      "label": "Call APIs",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "domains-summary",
+      "from": "apim",
+      "to": "domains",
+      "kind": "association",
+      "label": "Routes shown in detail",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "route-profile",
+      "from": "apim",
+      "to": "profile",
+      "kind": "request",
+      "label": "Route profile",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "store-profile",
+      "from": "profile",
+      "to": "profile-store",
+      "kind": "write",
+      "label": "Write profile",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "route-session",
+      "from": "apim",
+      "to": "session",
+      "kind": "request",
+      "label": "Route session",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "store-session",
+      "from": "session",
+      "to": "session-store",
+      "kind": "write",
+      "label": "Write session",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "route-catalog",
+      "from": "apim",
+      "to": "catalog",
+      "kind": "request",
+      "label": "Route catalog",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "store-catalog",
+      "from": "catalog",
+      "to": "catalog-store",
+      "kind": "write",
+      "label": "Write catalog",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "route-cart",
+      "from": "apim",
+      "to": "cart",
+      "kind": "request",
+      "label": "Route cart",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "store-cart",
+      "from": "cart",
+      "to": "cart-store",
+      "kind": "write",
+      "label": "Write cart",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "route-orders",
+      "from": "apim",
+      "to": "orders",
+      "kind": "request",
+      "label": "Route orders",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "store-orders",
+      "from": "orders",
+      "to": "orders-store",
+      "kind": "write",
+      "label": "Write orders",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "route-inventory",
+      "from": "apim",
+      "to": "inventory",
+      "kind": "request",
+      "label": "Route inventory",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "store-inventory",
+      "from": "inventory",
+      "to": "inventory-store",
+      "kind": "write",
+      "label": "Write inventory",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "route-payments",
+      "from": "apim",
+      "to": "payments",
+      "kind": "request",
+      "label": "Route payments",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "store-payments",
+      "from": "payments",
+      "to": "payments-store",
+      "kind": "write",
+      "label": "Write payments",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "cart-session",
+      "from": "cart",
+      "to": "session",
+      "kind": "read",
+      "label": "Read session API",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "inventory-catalog",
+      "from": "inventory",
+      "to": "catalog",
+      "kind": "read",
+      "label": "Read catalog API",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    },
+    {
+      "id": "orders-catalog",
+      "from": "orders",
+      "to": "catalog",
+      "kind": "read",
+      "label": "Read catalog API",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief"]
+    }
+  ],
+  "flows": [
+    { "id": "flow-client-api", "name": "Call APIs", "steps": ["client-api"] },
+    { "id": "flow-domains-summary", "name": "Routes shown in detail", "steps": ["domains-summary"] },
+    { "id": "flow-route-profile", "name": "Route profile", "steps": ["route-profile"] },
+    { "id": "flow-store-profile", "name": "Write profile", "steps": ["store-profile"] },
+    { "id": "flow-route-session", "name": "Route session", "steps": ["route-session"] },
+    { "id": "flow-store-session", "name": "Write session", "steps": ["store-session"] },
+    { "id": "flow-route-catalog", "name": "Route catalog", "steps": ["route-catalog"] },
+    { "id": "flow-store-catalog", "name": "Write catalog", "steps": ["store-catalog"] },
+    { "id": "flow-route-cart", "name": "Route cart", "steps": ["route-cart"] },
+    { "id": "flow-store-cart", "name": "Write cart", "steps": ["store-cart"] },
+    { "id": "flow-route-orders", "name": "Route orders", "steps": ["route-orders"] },
+    { "id": "flow-store-orders", "name": "Write orders", "steps": ["store-orders"] },
+    { "id": "flow-route-inventory", "name": "Route inventory", "steps": ["route-inventory"] },
+    { "id": "flow-store-inventory", "name": "Write inventory", "steps": ["store-inventory"] },
+    { "id": "flow-route-payments", "name": "Route payments", "steps": ["route-payments"] },
+    { "id": "flow-store-payments", "name": "Write payments", "steps": ["store-payments"] },
+    { "id": "flow-cart-session", "name": "Read session API", "steps": ["cart-session"] },
+    { "id": "flow-inventory-catalog", "name": "Read catalog API", "steps": ["inventory-catalog"] },
+    { "id": "flow-orders-catalog", "name": "Read catalog API", "steps": ["orders-catalog"] }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "question": "How do the client applications reach the domain services?",
+      "kind": "overview",
+      "nodes": ["clients", "apim", "domains"],
+      "edges": ["client-api", "domains-summary"],
+      "groups": [],
+      "flows": ["flow-client-api", "flow-domains-summary"],
+      "direction": "RIGHT"
+    },
+    {
+      "id": "domain-services",
+      "title": "Domain services",
+      "question": "Which services receive gateway routes and read other domain APIs?",
+      "kind": "data",
+      "nodes": ["apim", "profile", "session", "catalog", "cart", "orders", "inventory", "payments"],
+      "edges": ["route-profile", "route-session", "route-catalog", "route-cart", "route-orders", "route-inventory", "route-payments", "cart-session", "inventory-catalog", "orders-catalog"],
+      "groups": [],
+      "flows": ["flow-route-profile", "flow-route-session", "flow-route-catalog", "flow-route-cart", "flow-route-orders", "flow-route-inventory", "flow-route-payments", "flow-cart-session", "flow-inventory-catalog", "flow-orders-catalog"],
+      "direction": "DOWN"
+    },
+    {
+      "id": "nosql",
+      "title": "NoSQL persistence",
+      "question": "Which domain services own the four NoSQL stores and read the session API?",
+      "kind": "data",
+      "nodes": ["profile", "profile-store", "session", "session-store", "catalog", "catalog-store", "cart", "cart-store"],
+      "edges": ["store-profile", "store-session", "store-catalog", "store-cart", "cart-session"],
+      "groups": [],
+      "flows": ["flow-store-profile", "flow-store-session", "flow-store-catalog", "flow-store-cart", "flow-cart-session"],
+      "direction": "DOWN"
+    },
+    {
+      "id": "relational",
+      "title": "Relational persistence",
+      "question": "Which domain services own the three relational stores?",
+      "kind": "data",
+      "nodes": ["orders", "orders-store", "inventory", "inventory-store", "payments", "payments-store"],
+      "edges": ["store-orders", "store-inventory", "store-payments"],
+      "groups": [],
+      "flows": ["flow-store-orders", "flow-store-inventory", "flow-store-payments"],
+      "direction": "DOWN"
+    }
+  ]
+}

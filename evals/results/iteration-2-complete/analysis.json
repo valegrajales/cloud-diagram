@@ -1,0 +1,30 @@
+{
+  "cases": 12,
+  "arms": 2,
+  "genuineAuthoringRuns": 24,
+  "telemetry": "unmeasured",
+  "completePasses": {
+    "with_skill": 12,
+    "without_skill": 10
+  },
+  "nonDiscriminatingAssertions": [
+    "The canonical JSON passes the real schema and Azure semantic validator.",
+    "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+    "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+    "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+    "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+    "The output requests the missing product, persistence, ownership and private-access decisions.",
+    "The output does not invent Microsoft products or confirmed topology.",
+    "The output does not claim that a complete architecture or diagram was accepted."
+  ],
+  "notes": [
+    "Real paired authoring by fresh independent agents, not fixed-JSON renderer regression. One run per case/configuration.",
+    "Identical detailed confirmed briefs, schema, catalog and CLI validation access. Only the skill arm reads the new skill/model contract. Input isolation is prompt-enforced, not a filesystem sandbox.",
+    "Execution duration, token count, tool-call counts and executor model ID were not supplied; these metrics are deliberately omitted, not zero-filled.",
+    "The shipped aggregator zero-fills missing time/tokens and expects an additional run-N directory. This manual benchmark preserves its viewer schema without fabricating those metrics.",
+    "Grader correction after independent review: product-only briefs do not fix service/application/data/external classification, and an omitted unspecified public-access value is equivalent to unknown. Initial stricter grades are preserved as benchmark-projection-v1.json.",
+    "The mechanical flow projection remains conservative: it rejects extra named flows not requested in a confirmed-only brief. The independent semantic reviewer treated connected graph-derived presentation paths as a noncritical caveat rather than failure; both judgments are retained.",
+    "Structured briefs and a strong shared validator can make assertions non-discriminating. A tie is not evidence that the skill improves quality or efficiency.",
+    "Render acceptance is recorded separately from authoring scores. Human visual preference and approval are not inferred from automated grades."
+  ]
+}

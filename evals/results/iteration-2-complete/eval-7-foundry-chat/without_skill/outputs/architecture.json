@@ -1,0 +1,420 @@
+{
+  "schemaVersion": "1.0",
+  "id": "baseline-microsoft-foundry-chat",
+  "title": "Baseline Microsoft Foundry chat",
+  "purpose": "Represent only the confirmed chat components, ownership, boundaries, directed operations, views and routes in the supplied brief.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "The confirmed components, owners and subscription, VNet and subnet boundaries.",
+      "The confirmed directed operations, overview, network and data views, and chat-request and model-request flows."
+    ],
+    "excluded": [
+      "Unlisted products, protocols, regions, redundancy, public-access settings and connections.",
+      "Deployments and graphical outputs."
+    ]
+  },
+  "owners": [
+    { "id": "workload", "name": "Workload team" },
+    { "id": "platform", "name": "Platform team" },
+    { "id": "consumer", "name": "Consumers" }
+  ],
+  "evidence": [
+    {
+      "id": "brief-owners",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-7-foundry-chat\\inputs\\requirements.md",
+      "statement": "Owners: workload = Workload team; platform = Platform team; consumer = Consumers."
+    },
+    {
+      "id": "brief-boundaries",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-7-foundry-chat\\inputs\\requirements.md",
+      "statement": "The Boundaries section confirms the eight boundary IDs, names, types, owners and stated parent relationships."
+    },
+    {
+      "id": "brief-components",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-7-foundry-chat\\inputs\\requirements.md",
+      "statement": "The Confirmed components section confirms the eleven component IDs, names, exact products where supplied, owners, scopes, responsibilities and stated configurations. Public access for app and foundry is unknown."
+    },
+    {
+      "id": "brief-operations",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-7-foundry-chat\\inputs\\requirements.md",
+      "statement": "The Directed operations (initiator -> destination) section confirms the twelve operation IDs, initiators, destinations, kinds, labels, access values and optional false values. HTTPS is specified only for chat-ingress and model-call."
+    },
+    {
+      "id": "brief-views-routes",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-7-foundry-chat\\inputs\\requirements.md",
+      "statement": "The Required views and routes section confirms the overview, network and data view selections and directions. Flow chat-request uses chat-ingress -> private-ingress -> app-link. Flow model-request uses model-call -> foundry-link."
+    },
+    {
+      "id": "brief-constraints",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-7-foundry-chat\\inputs\\requirements.md",
+      "statement": "Unlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "workload-subscription",
+      "name": "Workload subscription",
+      "kind": "subscription",
+      "owner": "workload",
+      "evidence": ["brief-boundaries", "brief-owners"]
+    },
+    {
+      "id": "spoke",
+      "name": "Workload spoke VNet",
+      "kind": "vnet",
+      "owner": "workload",
+      "parent": "workload-subscription",
+      "evidence": ["brief-boundaries", "brief-owners"]
+    },
+    {
+      "id": "ingress-subnet",
+      "name": "Gateway subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "spoke",
+      "evidence": ["brief-boundaries", "brief-owners"]
+    },
+    {
+      "id": "pe-subnet",
+      "name": "Private Endpoint subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "spoke",
+      "evidence": ["brief-boundaries", "brief-owners"]
+    },
+    {
+      "id": "integration-subnet",
+      "name": "App integration subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "spoke",
+      "evidence": ["brief-boundaries", "brief-owners"]
+    },
+    {
+      "id": "platform-subscription",
+      "name": "Platform subscription",
+      "kind": "subscription",
+      "owner": "platform",
+      "evidence": ["brief-boundaries", "brief-owners"]
+    },
+    {
+      "id": "hub",
+      "name": "Platform hub VNet",
+      "kind": "vnet",
+      "owner": "platform",
+      "parent": "platform-subscription",
+      "evidence": ["brief-boundaries", "brief-owners"]
+    },
+    {
+      "id": "firewall-subnet",
+      "name": "AzureFirewallSubnet",
+      "kind": "subnet",
+      "owner": "platform",
+      "parent": "hub",
+      "evidence": ["brief-boundaries", "brief-owners"]
+    }
+  ],
+  "components": [
+    {
+      "id": "users",
+      "name": "Chat users",
+      "kind": "actor",
+      "role": "Initiate chat requests.",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": ["brief-components", "brief-owners"]
+    },
+    {
+      "id": "gateway",
+      "name": "Chat web gateway",
+      "kind": "service",
+      "service": "azure.application-gateway",
+      "role": "Inspect and proxy chat.",
+      "owner": "workload",
+      "memberships": ["ingress-subnet"],
+      "evidence": ["brief-components", "brief-owners"],
+      "config": { "waf": true }
+    },
+    {
+      "id": "app",
+      "name": "Chat application",
+      "kind": "application",
+      "service": "azure.app-service",
+      "role": "Serve chat UI.",
+      "owner": "workload",
+      "memberships": ["workload-subscription"],
+      "evidence": ["brief-components", "brief-owners", "brief-constraints"],
+      "publicAccess": "unknown",
+      "config": {
+        "hosting": "multitenant",
+        "integrationSubnet": "integration-subnet"
+      }
+    },
+    {
+      "id": "app-pe",
+      "name": "App private endpoint",
+      "kind": "service",
+      "service": "azure.private-endpoint",
+      "role": "Private chat ingress.",
+      "owner": "workload",
+      "memberships": ["pe-subnet"],
+      "evidence": ["brief-components", "brief-owners"],
+      "config": { "target": "app" }
+    },
+    {
+      "id": "foundry",
+      "name": "Workload Foundry resource",
+      "kind": "service",
+      "service": "azure.foundry",
+      "role": "Own workload models.",
+      "owner": "workload",
+      "memberships": ["workload-subscription"],
+      "evidence": ["brief-components", "brief-owners", "brief-constraints"],
+      "publicAccess": "unknown"
+    },
+    {
+      "id": "project",
+      "name": "Chat Foundry project",
+      "kind": "service",
+      "service": "azure.foundry-project",
+      "role": "Expose workload AI project.",
+      "owner": "workload",
+      "memberships": ["workload-subscription"],
+      "evidence": ["brief-components", "brief-owners"],
+      "config": { "parentResource": "foundry" }
+    },
+    {
+      "id": "foundry-pe",
+      "name": "Foundry private endpoint",
+      "kind": "service",
+      "service": "azure.private-endpoint",
+      "role": "Private model ingress.",
+      "owner": "workload",
+      "memberships": ["pe-subnet"],
+      "evidence": ["brief-components", "brief-owners"],
+      "config": { "target": "foundry" }
+    },
+    {
+      "id": "dns",
+      "name": "Private DNS zones",
+      "kind": "service",
+      "service": "azure.private-dns",
+      "role": "Resolve private service endpoints.",
+      "owner": "platform",
+      "memberships": ["workload-subscription"],
+      "evidence": ["brief-components", "brief-owners"]
+    },
+    {
+      "id": "firewall",
+      "name": "Controlled egress",
+      "kind": "service",
+      "service": "azure.firewall",
+      "role": "Inspect workload egress.",
+      "owner": "platform",
+      "memberships": ["firewall-subnet"],
+      "evidence": ["brief-components", "brief-owners"]
+    },
+    {
+      "id": "agent",
+      "name": "Chat agent runtime",
+      "kind": "service",
+      "service": "azure.agent-service",
+      "role": "Orchestrate chat operations.",
+      "owner": "workload",
+      "memberships": ["workload-subscription"],
+      "evidence": ["brief-components", "brief-owners"]
+    },
+    {
+      "id": "state",
+      "name": "Exclusive agent state",
+      "kind": "data",
+      "service": "azure.cosmos-db",
+      "role": "Persist only agent state.",
+      "owner": "workload",
+      "memberships": ["workload-subscription"],
+      "evidence": ["brief-components", "brief-owners"],
+      "config": { "persists": true }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "chat-ingress",
+      "from": "users",
+      "to": "gateway",
+      "kind": "request",
+      "label": "1 Chat request",
+      "protocol": "HTTPS",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "private-ingress",
+      "from": "gateway",
+      "to": "app-pe",
+      "kind": "request",
+      "label": "2 Proxy chat",
+      "access": "private",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "app-link",
+      "from": "app-pe",
+      "to": "app",
+      "kind": "private-link",
+      "label": "3 Private Link",
+      "access": "private",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "app-integration",
+      "from": "app",
+      "to": "integration-subnet",
+      "kind": "vnet-integration",
+      "label": "Outbound integration",
+      "access": "private",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "model-call",
+      "from": "app",
+      "to": "foundry-pe",
+      "kind": "request",
+      "label": "Call AI model",
+      "protocol": "HTTPS",
+      "access": "private",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "foundry-link",
+      "from": "foundry-pe",
+      "to": "foundry",
+      "kind": "private-link",
+      "label": "Private Link",
+      "access": "private",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "project-association",
+      "from": "foundry",
+      "to": "project",
+      "kind": "association",
+      "label": "Contains project",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "dns-spoke",
+      "from": "dns",
+      "to": "spoke",
+      "kind": "dns-link",
+      "label": "DNS VNet link",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "peering",
+      "from": "spoke",
+      "to": "hub",
+      "kind": "peering",
+      "label": "Hub-spoke peering",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "egress",
+      "from": "integration-subnet",
+      "to": "firewall",
+      "kind": "request",
+      "label": "Controlled outbound",
+      "access": "private",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "agent-project",
+      "from": "project",
+      "to": "agent",
+      "kind": "request",
+      "label": "Invoke chat agent",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "agent-state",
+      "from": "agent",
+      "to": "state",
+      "kind": "write",
+      "label": "Write agent state",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    }
+  ],
+  "flows": [
+    {
+      "id": "chat-request",
+      "name": "chat-request",
+      "steps": ["chat-ingress", "private-ingress", "app-link"]
+    },
+    {
+      "id": "model-request",
+      "name": "model-request",
+      "steps": ["model-call", "foundry-link"]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "overview",
+      "question": "How do chat requests reach the application and its workload AI project?",
+      "kind": "overview",
+      "nodes": ["users", "gateway", "app-pe", "app", "foundry-pe", "foundry", "project"],
+      "edges": ["chat-ingress", "private-ingress", "app-link", "model-call", "foundry-link", "project-association"],
+      "groups": [],
+      "flows": ["chat-request", "model-request"],
+      "direction": "DOWN"
+    },
+    {
+      "id": "network",
+      "title": "network",
+      "question": "What confirmed boundaries, private connectivity, DNS links, peering and egress support the workload?",
+      "kind": "network",
+      "nodes": ["gateway", "app", "app-pe", "foundry-pe", "foundry", "dns", "firewall"],
+      "edges": ["private-ingress", "app-link", "app-integration", "model-call", "foundry-link", "dns-spoke", "peering", "egress"],
+      "groups": ["workload-subscription", "spoke", "ingress-subnet", "pe-subnet", "integration-subnet", "platform-subscription", "hub", "firewall-subnet"],
+      "flows": ["model-request"],
+      "direction": "RIGHT"
+    },
+    {
+      "id": "data",
+      "title": "data",
+      "question": "How does the application call its AI project and write exclusive agent state?",
+      "kind": "data",
+      "nodes": ["app", "foundry-pe", "foundry", "project", "agent", "state"],
+      "edges": ["model-call", "foundry-link", "project-association", "agent-project", "agent-state"],
+      "groups": [],
+      "flows": ["model-request"],
+      "direction": "RIGHT"
+    }
+  ]
+}

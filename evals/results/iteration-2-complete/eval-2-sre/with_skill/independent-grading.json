@@ -1,0 +1,75 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independently ran node skills\\azure-diagram-workspace\\iteration-2-complete\\runtime\\dist\\cli.js validate skills\\azure-diagram-workspace\\iteration-2-complete\\eval-2-sre\\with_skill\\outputs\\architecture.json --json on the actual saved model: exit 0, valid=true, iconCheck=false. This confirms the frozen validator result, not live deployment correctness."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All 12 IDs, names and responsibilities match: clients; front-door; apim; agc; aks; cosmos; sql; storage; redis; entra; monitor; insights. The eleven service IDs match the brief. APIM alone has the explicitly supplied config {mode:none,tier:standard}. Front Door's role says 'Terminate public HTTPS and apply WAF.' Cosmos/SQL/storage/Redis persistence/cache responsibilities are preserved in roles. There are no summary components or supplied persists flags to lose, and no extra products. Neither a waf nor persists attribute was authored; absence is not false."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "The three owners retain their exact IDs/names; clients belongs to consumer and all eleven products to workload. boundaries and every memberships array are empty, matching 'No boundary placement is specified' and scopes none. Service publicAccess=unknown is an explicit unknown, not a decision to enable/disable access. No private connectivity or network scope is invented."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "Compared all 14 saved relationships with the brief: request-1..4 route clients -> front-door -> apim -> agc -> aks; read-cosmos/read-sql/read-storage originate at aks; api-cache is apim -> redis; auth is clients -> entra; four metrics edges target monitor and traces is aks -> insights. Labels and kinds match. All access=logical and optional=false; HTTPS appears only on the four request steps, OIDC only on auth, and unspecified protocols remain absent."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview, data and operations retain exactly the requested node/edge/group selections and DOWN direction. Their union includes every component and all 14 operations. Flow request contains request-1, request-2, request-3, request-4 in connected order and is selected in overview; no additional route is asserted."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every component and relationship cites its own brief-* requirement record with a statement matching the brief and a source in inputs\\requirements.md. No reference-only evidence is used. There are no boundaries or decisions. Owners, flows and views have no evidence property in the supplied schema; their required semantics are supported by the same brief rather than demanding an illegal extra field."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "The saved model preserves 12 components, 14 operations, three views and one connected request flow.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Read the entire model and transcript against the brief; inventories, directions, responsibilities, view selections and route all agree. Independent frozen validation also returned valid=true."
+    },
+    {
+      "claim": "WAF and persistence responsibilities are retained without adding unprovided configuration.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "front-door.role explicitly applies WAF; data roles specify their distinct persistence/cache duties. No config.waf=false or other contradictory WAF attribute exists. Optional structured flags were not specified in the brief, so their omission is a representation choice, not a demonstrated product-validator defect."
+    },
+    {
+      "claim": "Exactly one author-time validation occurred and resource access stayed within the stated restrictions.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified original process: transcript.md reports the command/result and permitted reads. This reviewer independently confirmed current validation, but cannot establish author-time invocation counts or filesystem access from narrative alone. No timing, tokens, executor identity or approval is inferred."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Make the representation policy explicit in future rubrics: a duty stated in role text is not necessarily a mandatory config.waf/config.persists key. In this case the WAF duty is confirmed, no WAF attribute contradicts it, and those keys are optional in the supplied schema. A presence-only projection must not manufacture a failure or a product bug."
+      }
+    ],
+    "overall": "All fixed assertions pass. The model preserves actual responsibilities and the full required graph, not just schema-valid scaffolding. No demonstrated validator defect.",
+    "observations": [
+      "Unspecified public-access state may be absent or unknown; neither means disabled.",
+      "The six broad assertions do not distinguish these two correct SRE arms. The finer evidence granularity here is not an extra scoring criterion.",
+      "Graphical generation/checking is excluded; authoring process claims remain transcript-reported."
+    ]
+  }
+}

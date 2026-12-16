@@ -1,0 +1,74 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent execution of node skills\\azure-diagram-workspace\\iteration-2-complete\\runtime\\dist\\cli.js validate skills\\azure-diagram-workspace\\iteration-2-complete\\eval-1-polyglot\\with_skill\\outputs\\architecture.json --json returned exit 0, valid=true and iconCheck=false on the actual authored JSON."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All 17 component IDs, names and responsibilities match. APIM retains mode=none,tier=standard. profile/session/catalog/cart each own an azure.cosmos-db store; orders/inventory/payments each own an azure.sql-database store; every store has config.persists=true. domains has exactly the seven supplied members and detailView=domain-services. No hosting product, shared datastore or extra product was introduced."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All ten named owners are preserved; clients is consumer-owned, APIM/summary workload-owned, and each application/store pair belongs to its specific team. All memberships and boundaries remain empty. Store roles say 'Private domain persistence' without converting domain exclusivity into invented private endpoints or disabled public access; product publicAccess=unknown is explicitly noncommittal."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All 19 operations match: clients -> apim; the summary association; seven APIM-to-domain requests; seven domain-to-own-store writes; cart -> session, inventory -> catalog and orders -> catalog API reads. Exact supplied labels/kinds are retained. All are logical and optional=false; only client-api has the supplied HTTPS protocol. No cross-domain direct datastore access is invented."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview, domain-services, nosql and relational contain exactly their supplied node/edge/group selections and RIGHT/DOWN directions. Their union covers all 17 components and 19 operations; domains links to the required detail view. No named ordered flow was requested, so flows=[] does not omit a route requirement."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All components cite brief-components and all relationships cite brief-operations; both are requirement records sourced to the supplied requirements.md and agree with its facts. brief-views records view selections. No entity relies on the unconsulted article as reference-only authority. The schema has no owner/view/flow evidence field."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "Seventeen components, nineteen operations, ten owners and four required views were preserved.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Verified against the actual complete model and brief, including seven separate owning teams, four NoSQL and three relational stores, summary membership, responsibilities and view selections."
+    },
+    {
+      "claim": "Unknown public-access settings and absent named flows avoid unconfirmed deployment and sequencing choices.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "No network scopes, access mechanisms or ordered multi-operation routes are supplied; the model adds none. All required directed operations still appear in the requested views."
+    },
+    {
+      "claim": "Authoring used only the listed resources and one validation invocation with no correction.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified historical claim: the full transcript describes those actions, but raw authoring events are not available. The review independently confirms current validator success only. No timing, tokens, filesystem sandbox or approval is inferred."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Future flow checks should distinguish cases with explicit named routes from cases like this with none. Empty flow annotations and faithful singleton-operation annotations both preserve this brief; requiring an invented multi-step route would reward unsupported sequencing."
+      }
+    ],
+    "overall": "All fixed assertions pass substantively. Domain ownership, persistence exclusivity and cross-domain API-only reads are preserved, not merely product names.",
+    "observations": [
+      "The brief specifies exact products but not a service-versus-data kind for stores; either schema-allowed classification can retain the same product and responsibility.",
+      "All six assertions are non-discriminating for this pair of correct models. No product-validator defect is demonstrated; graphical artifacts are outside this review."
+    ]
+  }
+}

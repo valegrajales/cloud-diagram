@@ -1,0 +1,70 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independently validated the retained eval-11-event-driven-research\\without_skill\\outputs\\architecture.json with the permitted iteration-2-complete frozen cli.js and --json: exit 0, valid=true, iconCheck=false. No authoring run was re-executed."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All six component IDs/names/roles and five exact products match. Intake captures requests, workflow approves/publishes, Event Hubs buffers, eventstream ingests and eventhouse persists history with persists=true. intake.kind=application and store.kind=data are allowed where the brief specifies a product but no kind. No added product, summary or unprovided persistence setting appears."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All three named owners match; researcher remains consumer-owned and all products/workspace workload-owned. Research workspace is kind=workspace; only stream/store have that membership. Intake/workflow/events remain unscoped. Public-access settings and unprovided access mechanisms are omitted rather than chosen."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All five exact operations match endpoint direction, kind and label: submit researcher -> intake; approve intake -> workflow; publish workflow -> events; consume events -> stream; persist stream -> store. The first two are requests, next two events and last a write. All access=logical and optional=false; no protocol was supplied or invented."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview and data have exactly the requested node/edge/group selections and DOWN/RIGHT directions. The full graph is covered by overview and the workspace group appears in data. study preserves its five connected steps in exact order and is selected only in overview; data correctly leaves flows empty because it contains only consume/persist."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every boundary/component/relationship cites a specific req-* requirement record with a statement matching the current allowed brief. Historical iteration-2 source strings remain from the retained run and were not followed or changed. Owner/view/flow requirements are also recorded. No reference-only evidence is used and no illegal schema field is demanded."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "The model preserves supplied responsibilities, exact products, workspace membership, operations and study route.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Verified using the complete retained model and full transcript against the allowed brief, including actual owners, five exact operation labels, history persistence and the intentionally partial data view."
+    },
+    {
+      "claim": "Only stream/store belong to workspace and the full study flow is not selected in the partial data view.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The actual memberships are exact; overview.flows=[study] while data.flows=[] with only consume/persist edges. No incomplete route is presented as complete."
+    },
+    {
+      "claim": "The historical baseline used only the permitted resources and passed one validation without correction.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified original process: transcript.md reports iteration-2 inputs and command/results, not raw events. Old files were not read and authoring was not rerun. Independent current validity does not establish historical invocation counts, prompt-only isolation compliance, timings, tokens or human acceptance."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All six fixed assertions pass under the same evidence standard as the with-skill retained model. The assertions do not discriminate this successful pair.",
+    "observations": [
+      "Application/data versus service classifications are schema-allowed for these exact products; products and actual responsibilities are unchanged.",
+      "Business approval semantics do not constitute human architecture acceptance. No real product-validator defect was found; graphical quality, live infrastructure and human sign-off remain unmeasured."
+    ]
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "method": "Playwright, installed browser, standalone file URL, offline context; no feedback submitted",
+  "viewerSha256": "a272759539876f48e6135c9d75540176d35d212b0eb25238a9380b8cbe855ca9",
+  "viewport": "1600x1000",
+  "outputs": [
+    {
+      "progress": "1 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "2 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "3 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "4 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "5 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "6 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "7 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "8 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "9 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "10 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "11 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "12 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "13 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "14 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "15 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "16 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "17 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "18 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "19 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "20 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "21 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "22 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "23 of 24",
+      "imageCount": 0,
+      "decoded": true
+    },
+    {
+      "progress": "24 of 24",
+      "imageCount": 0,
+      "decoded": true
+    }
+  ],
+  "externalRequests": [
+    "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap",
+    "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+  ],
+  "pageErrors": [],
+  "failures": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap',\n+   'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'\n+ ]\n- []\n\n    at file:///C:/Users/valentinag/microsoft/copilot-worktrees/cloud-diagram/valegrajales-symmetrical-system/[eval1]:59:10"
+  ],
+  "forwardBoundaryDisabled": true,
+  "backwardTraversalReturnedToStart": true,
+  "benchmarkMetrics": [
+    [
+      "Pass Rate",
+      "100% ± 0%",
+      "97% ± 6%",
+      "0.0278"
+    ]
+  ],
+  "perEvalSections": 12,
+  "unavailableTimeAndTokenRowsOmitted": true,
+  "status": "failed"
+}

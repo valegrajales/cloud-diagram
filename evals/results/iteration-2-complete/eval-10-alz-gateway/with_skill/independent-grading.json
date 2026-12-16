@@ -1,0 +1,71 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent frozen cli.js validate of eval-10-alz-gateway\\with_skill\\outputs\\architecture.json with --json returned exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All ten IDs/names/products and responsibilities match. ai-gateway is exactly azure.ai-gateway with mode=internal,tier=premium and governs shared model consumption; it is not substituted with azure.apim. Gateway WAF, multitenant app/integrationSubnet, PE targets and project.parentResource are preserved. No additional product, agent/state store, summary or persistence configuration is invented; role punctuation changes do not alter duties."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All three owner identities and eleven boundary names/kinds/parents/owners match. ai-gateway belongs to platform and ai-subnet under the shared AI subscription/VNet; DNS remains platform-owned in workload-subscription; firewall remains in platform firewall-subnet. Workload PaaS is subscription-scoped, gateway/PEs in their supplied subnets. app/foundry publicAccess remains unknown despite private links."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All eleven exact operations match. Crucially model-call is app -> ai-gateway, not the direct Foundry-PE call of other variants; ai-forward is ai-gateway -> foundry-pe; foundry-link is PE -> foundry. Chat ingress, outbound integration, project association, DNS link, peering and egress also match. All kinds/labels/access/optional=false are exact. HTTPS occurs only on chat-ingress, model-call and ai-forward."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview/network/data/ai-network have exactly the requested node/edge/group selections and DOWN/RIGHT directions, jointly covering the required graph. chat-request preserves its three ingress steps; model-request preserves model-call -> ai-forward -> foundry-link in connected order. overview selects both, data only model-request, while network and ai-network select neither because neither contains a complete named route."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every boundary, component and relationship cites the matching brief-boundaries/brief-components/brief-operations requirement record, sourced to this requirements.md with faithful statements. brief-views-routes records the four view selections and named flows. No reference-only evidence is used. Owners/views/flows have no evidence property in the schema."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "Eleven boundaries, ten components, eleven operations, two named routes and four views preserve the gateway variant.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Read the entire model/transcript against the brief, including shared AI ownership/placement, exact AI gateway product/config, routing through ai-forward and omission of incomplete flow annotations from network views."
+    },
+    {
+      "claim": "No alternate product or unconfirmed network access mechanism was selected.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "The shared product remains azure.ai-gateway. No extra AI-VNet peering, gateway private endpoint or transit mechanism is added beyond the specified private request edges; the underlying implementation was not supplied by the brief."
+    },
+    {
+      "claim": "A skill-loader failure was followed by direct reads of the allowed skill/contract, and one author-time validation passed.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified original process: transcript.md discloses 'Skill azure-diagram not found', then direct permitted reads and a passing command. This review did not inspect those skill files or raw events. Independent current validity does not prove original loading/access history, invocation counts, metrics or approval."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All six unchanged assertions pass substantively and do not distinguish this successful pair.",
+    "observations": [
+      "Private cross-scope requests are confirmed, but their unprovided underlying transit implementation is left open rather than invented or penalized.",
+      "The transcript-reported loader fallback is not a semantic output failure or proof of a product-validator defect.",
+      "No real product-validator defect was observed. Graphics, actual reachability, timings, tokens, filesystem isolation and human sign-off remain unmeasured."
+    ]
+  }
+}

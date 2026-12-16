@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "1.0",
+  "id": "protect-apis",
+  "title": "Protect APIs",
+  "purpose": "Describe only the confirmed API protection topology, ownership, directed operations and required routes from the supplied brief.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "The confirmed owners, boundaries, components, configurations and directed operations in the Protect APIs brief.",
+      "The required overview and network views and the external-api and internal-api flows."
+    ],
+    "excluded": [
+      "Unlisted products, protocols, regions, redundancy, public-access settings and connections.",
+      "Deployment and graphical deliverables."
+    ]
+  },
+  "owners": [
+    {
+      "id": "workload",
+      "name": "Workload team"
+    },
+    {
+      "id": "platform",
+      "name": "Platform team"
+    },
+    {
+      "id": "consumer",
+      "name": "Consumers"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "brief-boundaries",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-3-protect-apis\\inputs\\requirements.md",
+      "statement": "The Boundaries section confirms API VNet and its AG, APIM, AKS and ASE subnets, all owned by workload, with each subnet parented to vnet."
+    },
+    {
+      "id": "brief-components",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-3-protect-apis\\inputs\\requirements.md",
+      "statement": "The Confirmed components section specifies eight entities with exact names, products or neutral kinds, owners, scopes and responsibilities. gateway has waf true and public access enabled; apim uses internal mode and premium tier."
+    },
+    {
+      "id": "brief-operations",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-3-protect-apis\\inputs\\requirements.md",
+      "statement": "The Directed operations section confirms seven initiator-to-destination operations, their exact labels, kinds, access and optionality, with HTTPS specified only for external-ingress, internal-ingress and proxy-apim."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "vnet",
+      "name": "API VNet",
+      "kind": "vnet",
+      "owner": "workload",
+      "evidence": ["brief-boundaries"]
+    },
+    {
+      "id": "ag-subnet",
+      "name": "AG subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "vnet",
+      "evidence": ["brief-boundaries"]
+    },
+    {
+      "id": "apim-subnet",
+      "name": "APIM subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "vnet",
+      "evidence": ["brief-boundaries"]
+    },
+    {
+      "id": "aks-subnet",
+      "name": "AKS subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "vnet",
+      "evidence": ["brief-boundaries"]
+    },
+    {
+      "id": "ase-subnet",
+      "name": "ASE subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "vnet",
+      "evidence": ["brief-boundaries"]
+    }
+  ],
+  "components": [
+    {
+      "id": "external",
+      "name": "External clients",
+      "kind": "actor",
+      "role": "Call external API URLs.",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": ["brief-components"]
+    },
+    {
+      "id": "internal",
+      "name": "Internal clients",
+      "kind": "actor",
+      "role": "Call internal API URLs.",
+      "owner": "consumer",
+      "memberships": ["vnet"],
+      "evidence": ["brief-components"]
+    },
+    {
+      "id": "gateway",
+      "name": "API web gateway",
+      "kind": "service",
+      "service": "azure.application-gateway",
+      "role": "Proxy approved URL patterns.",
+      "owner": "workload",
+      "memberships": ["ag-subnet"],
+      "evidence": ["brief-components"],
+      "publicAccess": "enabled",
+      "config": {
+        "waf": true
+      }
+    },
+    {
+      "id": "waf",
+      "name": "API WAF policy",
+      "kind": "service",
+      "service": "azure.waf",
+      "role": "Inspect incoming requests.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-components"]
+    },
+    {
+      "id": "apim",
+      "name": "Internal API gateway",
+      "kind": "service",
+      "service": "azure.apim",
+      "role": "Apply internal API policies.",
+      "owner": "workload",
+      "memberships": ["apim-subnet"],
+      "evidence": ["brief-components"],
+      "config": {
+        "mode": "internal",
+        "tier": "premium"
+      }
+    },
+    {
+      "id": "aks",
+      "name": "Container APIs",
+      "kind": "service",
+      "service": "azure.aks",
+      "role": "Host container backends.",
+      "owner": "workload",
+      "memberships": ["aks-subnet"],
+      "evidence": ["brief-components"]
+    },
+    {
+      "id": "ase",
+      "name": "Isolated web APIs",
+      "kind": "service",
+      "service": "azure.ase",
+      "role": "Host isolated web backends.",
+      "owner": "workload",
+      "memberships": ["ase-subnet"],
+      "evidence": ["brief-components"]
+    },
+    {
+      "id": "sinkpool",
+      "name": "Empty sinkpool",
+      "kind": "data",
+      "role": "No target; reject unmatched URLs.",
+      "owner": "workload",
+      "memberships": ["ag-subnet"],
+      "evidence": ["brief-components"]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "external-ingress",
+      "from": "external",
+      "to": "gateway",
+      "kind": "request",
+      "label": "External URLs",
+      "access": "public",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "internal-ingress",
+      "from": "internal",
+      "to": "gateway",
+      "kind": "request",
+      "label": "Internal URLs",
+      "access": "private",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "proxy-apim",
+      "from": "gateway",
+      "to": "apim",
+      "kind": "request",
+      "label": "Proxy approved API",
+      "access": "private",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "apply-waf",
+      "from": "waf",
+      "to": "gateway",
+      "kind": "association",
+      "label": "Apply WAF policy",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "unmatched",
+      "from": "gateway",
+      "to": "sinkpool",
+      "kind": "request",
+      "label": "Unmatched URLs",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "api-aks",
+      "from": "apim",
+      "to": "aks",
+      "kind": "request",
+      "label": "Call container API",
+      "access": "private",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    },
+    {
+      "id": "api-ase",
+      "from": "apim",
+      "to": "ase",
+      "kind": "request",
+      "label": "Call web API",
+      "access": "private",
+      "optional": false,
+      "evidence": ["brief-operations"]
+    }
+  ],
+  "flows": [
+    {
+      "id": "external-api",
+      "name": "external-api",
+      "steps": ["external-ingress", "proxy-apim", "api-aks"]
+    },
+    {
+      "id": "internal-api",
+      "name": "internal-api",
+      "steps": ["internal-ingress", "proxy-apim", "api-ase"]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "Protect APIs overview",
+      "question": "How do external and internal clients reach the confirmed API backends?",
+      "kind": "overview",
+      "nodes": ["external", "internal", "gateway", "apim", "aks", "ase"],
+      "edges": ["external-ingress", "internal-ingress", "proxy-apim", "api-aks", "api-ase"],
+      "groups": [],
+      "flows": ["external-api", "internal-api"],
+      "direction": "DOWN"
+    },
+    {
+      "id": "network",
+      "title": "Protect APIs network",
+      "question": "Where are the confirmed components placed, and how are API requests, WAF policy and unmatched URLs connected?",
+      "kind": "network",
+      "nodes": ["external", "internal", "gateway", "waf", "apim", "aks", "ase", "sinkpool"],
+      "edges": ["external-ingress", "internal-ingress", "proxy-apim", "apply-waf", "unmatched", "api-aks", "api-ase"],
+      "groups": ["vnet", "ag-subnet", "apim-subnet", "aks-subnet", "ase-subnet"],
+      "flows": ["external-api", "internal-api"],
+      "direction": "DOWN"
+    }
+  ]
+}

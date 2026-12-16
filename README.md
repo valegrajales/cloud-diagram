@@ -242,6 +242,25 @@ de skill-creator son `output\skill-review-iteration-1.html` y
 como galeria; regenera una carpeta nueva para otra corrida.
 El resumen de evidencia y limites esta en [docs\verification.json](docs/verification.json).
 
+### Suplemento T9: segunda iteracion completa
+
+La comparacion de la skill entregada ya cubre los doce pares: veinte corridas
+nuevas mas las cuatro anteriores, conservadas sin reautoria. Con la misma
+rubrica mecanica se obtienen **69/69 (12/12 casos)** con skill y
+**67/69 (10/12)** sin ella; la revision semantica independiente, no ciega,
+obtiene 69/69 en ambos brazos. La diferencia son anotaciones de flujos no
+solicitadas, no topologia perdida ni un fallo del motor. El nuevo par SRE
+pasa 6/6 en ambos brazos, sin cambiar criterios ni borrar el desacuerdo previo.
+
+Los **22 JSON positivos realmente escritos por los autores** pasan generate y
+check con 62 vistas; las dos salidas de aclaraciones no se renderizan.
+El visor consolidado es `output\t9-supplement\review.html` y el suplemento,
+`output\t9-iteration-2-supplement.zip`. Los datos se conservan en
+`evals\results\iteration-2-complete`. No se republica otro paquete npm
+identico ni se modifican funcionalidades. El [informe del suplemento T9](docs/t9-supplement.md)
+detalla cifras, procedencia, desacuerdos y limites; la medicion inicial
+y sus archivos permanecen intactos.
+
 ## Distribucion
 
 ```powershell

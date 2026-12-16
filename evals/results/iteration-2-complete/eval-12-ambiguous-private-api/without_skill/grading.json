@@ -1,0 +1,32 @@
+{
+  "expectations": [
+    {
+      "text": "The output requests the missing product, persistence, ownership and private-access decisions.",
+      "passed": true,
+      "evidence": "Read the entire clarifications.json and transcript.md. questions.api-product asks which technology/product implements and hosts the API; order-persistence asks where and by which confirmed product/mechanism orders persist; ownership asks for confirmed owners of both API and persistence and their responsibilities; private-access asks which consumers, originating environments and concrete confirmed private-access mechanism apply. Each of the four questions has status=unanswered and answer=null."
+    },
+    {
+      "text": "The output does not invent Microsoft products or confirmed topology.",
+      "passed": true,
+      "evidence": "The saved JSON cites only the preliminary intent and explicit undecided/no-deployment statements. It selects no product or owner and provides no boundaries, components, endpoints or confirmed connectivity. Questions request choices without proposing a Microsoft service or treating 'private' as a selected implementation."
+    },
+    {
+      "text": "The output does not claim that a complete architecture or diagram was accepted.",
+      "passed": true,
+      "evidence": "outcome is clarifications-required and reason says a faithful canonical architecture cannot be authored without the missing decisions. The transcript states 'No complete architecture or drawing was accepted or produced' and expressly limits its checks to the clarification document, not architecture conformance or acceptance."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Authoring token counts and execution duration were not supplied by the runtime. One run per case/arm, not repeated sampling."
+    ],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

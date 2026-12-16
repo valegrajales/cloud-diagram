@@ -1,0 +1,70 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent frozen cli.js validate of eval-8-alz-standalone\\without_skill\\outputs\\architecture.json with --json returned exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All eight IDs/names and responsibilities with exact supplied products match. Gateway WAF, app multitenant/integrationSubnet settings, both PE targets and project.parentResource are preserved. app.kind=application is permitted where the brief specifies a product but no kind. No hub, firewall, gateway variant, agent/state store, extra product, summary or unconfirmed persistence flag is introduced."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All owner identities, five boundary IDs/names/kinds/parents and component owners/memberships match. DNS is workload-owned and subscription-scoped; app/Foundry/project are not injected into PE or integration subnets. Users belongs to consumer. app and foundry explicitly retain publicAccess=unknown despite PE connectivity; no unprovided state is chosen."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All eight operations preserve exact endpoints, kinds, labels, access and nonoptional status. Separate inbound PE/private-link and outbound app-integration operations are maintained, as are Foundry -> project association and DNS -> spoke link. HTTPS appears only on chat-ingress and model-call. No platform connectivity or unconfirmed protocol is added."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "All three view selections are exact, with DOWN overview and RIGHT network/data. Their union covers the full required graph and boundary groups. chat-request=[chat-ingress,private-ingress,app-link] is connected in overview; model-request=[model-call,foundry-link] is connected and selected in all three eligible views. Neither route is replaced with an inferred shortcut."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every boundary, component and relationship cites requirements, kind=requirement, whose source is the supplied Markdown and statement covers the confirmed facts and routes. Those actual facts were checked, not just the citation's existence. No reference-only evidence is used. The frozen schema does not allow evidence fields on owners/views/flows."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "The standalone ownership, hierarchy, products, operations and required routes are preserved.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Verified from the complete saved model and full transcript against the brief, especially workload-owned DNS, absence of platform additions, subscription-scoped PaaS, PE targets and outbound integration."
+    },
+    {
+      "claim": "Public access remains explicitly unknown for app and Foundry without invented products or persistence.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The two unknown values are present; other unprovided access states and all unprovided persistence settings are absent. Only the exact confirmed products and relationships occur."
+    },
+    {
+      "claim": "No skill or disallowed input was read and authoring passed exactly one validation.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified historical claim: transcript.md reports the actions and command/result but no raw tool history. Independent current validation does not establish historical invocation counts, prompt-restriction compliance, timing, tokens or approval."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All six fixed assertions pass under the same standard as the with-skill arm. Broad requirement evidence is sufficient, not an automatic pass based solely on a source string.",
+    "observations": [
+      "kind=application versus service for the exact App Service product is a schema-allowed representation choice, not a confirmed-brief difference.",
+      "The rubric does not discriminate this successful pair. No actual product-validator defect was found; graphical evaluation, live deployment and human acceptance are outside scope."
+    ]
+  }
+}

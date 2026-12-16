@@ -1,0 +1,143 @@
+{
+  "method": "Playwright, installed browser, standalone file URL, offline context; no feedback submitted",
+  "viewerSha256": "29cacba8a0bb9588cd72ff18c8029bb173d50cdbd3020c68211205a7e65ff7b0",
+  "viewport": "1600x1000",
+  "outputs": [
+    {
+      "progress": "1 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "2 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "3 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "4 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "5 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "6 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "7 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "8 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "9 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "10 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "11 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "12 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "13 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "14 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "15 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "16 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "17 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "18 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "19 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "20 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "21 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "22 of 24",
+      "imageCount": 2,
+      "decoded": true
+    },
+    {
+      "progress": "23 of 24",
+      "imageCount": 0,
+      "decoded": true
+    },
+    {
+      "progress": "24 of 24",
+      "imageCount": 0,
+      "decoded": true
+    }
+  ],
+  "externalRequests": [],
+  "pageErrors": [],
+  "failures": [],
+  "forwardBoundaryDisabled": true,
+  "backwardTraversalReturnedToStart": true,
+  "benchmarkMetrics": [
+    [
+      "Pass Rate",
+      "100% ± 0%",
+      "97% ± 6%",
+      "0.0278"
+    ]
+  ],
+  "perEvalSections": 12,
+  "unavailableTimeAndTokenRowsOmitted": true,
+  "status": "passed"
+}
