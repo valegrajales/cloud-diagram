@@ -9,8 +9,10 @@ import { geometryErrors } from '../src/layout/geometry.js';
 import { generate, check, type Manifest } from '../src/delivery.js';
 import { json, readJson, sha256 } from '../src/paths.js';
 import { svg } from '../src/render/svg.js';
+import type { ExcalidrawFile } from '../src/render/excalidraw.js';
 import { Resvg } from '@resvg/resvg-js';
 import type { Scene } from '../src/types.js';
+import { validate } from '../src/validate.js';
 
 function smallModel() {
   const model = base('local-flow', 'Local flow', 'https://example.invalid/reference');
@@ -45,6 +47,27 @@ test('overflowing display names are blocked, and diagonal routes are rejected', 
   const scene = await compose(model, view, new Map());
   scene.edges[0].points[1].y += 1;
   assert.ok(geometryErrors(scene).some(error => error.startsWith('ROUTE_DIAGONAL')));
+});
+
+test('selected containment rejects unrelated scopes even at different depths', async () => {
+  const model = smallModel(), view = model.views[0];
+  model.boundaries = [
+    { id: 'subscription', name: 'Subscription', kind: 'subscription', owner: 'workload', evidence: ['requirements'] },
+    { id: 'resources', name: 'Resources', kind: 'resource-group', parent: 'subscription', owner: 'workload', evidence: ['requirements'] },
+    { id: 'network', name: 'Network', kind: 'vnet', owner: 'platform', evidence: ['requirements'] }
+  ];
+  model.components[0].memberships = ['resources', 'network'];
+  view.groups = model.boundaries.map(boundary => boundary.id);
+  assert.deepEqual(await validate(model), []);
+  await assert.rejects(compose(model, view, new Map()), /GROUP_AXIS client/);
+  view.groups = ['subscription', 'resources'];
+  const scene = await compose(model, view, new Map());
+  assert.deepEqual(geometryErrors(scene), []);
+  const node = scene.nodes.find(node => node.id === 'client')!;
+  for (const group of scene.groups) {
+    assert.ok(node.x > group.x && node.y > group.y &&
+      node.x + node.width < group.x + group.width && node.y + node.height < group.y + group.height);
+  }
 });
 
 test('rasterized arrowheads retain both wings in all four directions', async () => {
@@ -102,6 +125,50 @@ test('fresh deliveries preserve prior retouches and block incomplete generation'
     await assert.rejects(generate(source, join(directory, 'failed'), join(directory, 'empty-icons')), /CLARIFICATION_REQUIRED/);
     assert.ok(!(await readdir(directory)).includes('failed'));
     assert.equal(await readFile(editedPath, 'utf8'), edited);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('URL-like display text stays offline and altered resource references are rejected', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-display-url-'));
+  try {
+    const model = smallModel(), source = join(directory, 'architecture.json'), output = join(directory, 'delivery');
+    model.title = 'https://api.example';
+    model.revision = 'file://revision';
+    await writeFile(source, json(model));
+    await generate(source, output, join(directory, 'empty-icons'));
+    assert.equal((await check(output)).views, 1);
+    const pagePath = join(output, 'index.html'), page = await readFile(pagePath, 'utf8');
+    assert.match(page, /<h1>https:\/\/api\.example<\/h1>/);
+    const altered = page.replace('</head>', '<script src="https://example.invalid/remote.js"></script></head>');
+    await writeFile(pagePath, altered);
+    const manifest = await readJson<Manifest>(join(output, 'manifest.json'));
+    const entry = manifest.files.find(file => file.path === 'index.html')!;
+    entry.bytes = Buffer.byteLength(altered); entry.sha256 = sha256(altered);
+    await writeFile(join(output, 'manifest.json'), json(manifest));
+    await assert.rejects(check(output), /HTML_EXTERNAL|HTML_FIDELITY/);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('native elements stay unique when semantic IDs overlap other entity and decoration IDs', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-native-ids-'));
+  try {
+    const model = smallModel(), source = join(directory, 'architecture.json'), output = join(directory, 'delivery');
+    model.components[1].id = 'name-client';
+    model.relationships[0].id = 'client';
+    model.relationships[0].to = 'name-client';
+    model.boundaries = [{ id: 'view-title', name: 'Resource scope', kind: 'resource-group', owner: 'workload', evidence: ['requirements'] }];
+    model.components[0].memberships = ['view-title'];
+    model.views[0].nodes = ['client', 'name-client'];
+    model.views[0].edges = ['client'];
+    model.views[0].groups = ['view-title'];
+    assert.deepEqual(await validate(model), []);
+    await writeFile(source, json(model));
+    await generate(source, output, join(directory, 'empty-icons'));
+    assert.equal((await check(output)).views, 1);
+    const drawing = await readJson<ExcalidrawFile>(join(output, 'overview.excalidraw'));
+    assert.equal(new Set(drawing.elements.map(element => element.id)).size, drawing.elements.length);
+    const arrow = drawing.elements.find(element => element.type === 'arrow')!;
+    assert.deepEqual(arrow.customData, { semanticId: 'client', from: 'client', to: 'name-client', kind: 'request' });
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 

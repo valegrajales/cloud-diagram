@@ -59,13 +59,16 @@ try {
   const before = await page.evaluate(() => {
     const all = window.editor.getSceneElements();
     const candidates = all.filter(e => e.customData?.kind === 'component' && e.boundElements?.some(bound => bound.type === 'arrow'));
-    const node = candidates.find(e => e.id === 'app') ?? candidates[0];
+    const node = candidates.find(e => e.customData?.semanticId === 'app') ?? candidates[0];
     if (!node) throw new Error('No component with bound arrows is available for an editor movement check.');
     const arrow = all.find(e => e.type === 'arrow' && (e.startBinding?.elementId === node.id || e.endBinding?.elementId === node.id));
     if (!arrow || arrow.type !== 'arrow') throw new Error(`Missing bound arrow for ${node.id}.`);
-    const group = node.groupIds[0], selectedElementIds = Object.fromEntries(all.filter(e => e.groupIds.includes(group)).map(e => [e.id, true]));
+    const label = all.find(e => e.type === 'text' &&
+      ((e.customData?.role === 'name' && e.customData.semanticId === node.customData?.semanticId) || e.id === `name-${node.id}`));
+    if (!label) throw new Error(`Missing component label for ${node.id}.`);
+    const group = node.groupIds[0], selectedElementIds = Object.fromEntries(all.filter(e => e.groupIds.includes(group)).map(e => [e.id, true] as const));
     window.editor.updateScene({ appState: { selectedElementIds, selectedGroupIds: { [group]: true } } });
-    return { nodeId: node.id, arrowId: arrow.id, node: { x: node.x, y: node.y },
+    return { nodeId: node.id, labelId: label.id, arrowId: arrow.id, node: { x: node.x, y: node.y },
       arrow: JSON.stringify({ x: arrow.x, y: arrow.y, points: arrow.points }), images: all.filter(e => e.type === 'image').length };
   });
   await page.keyboard.press('ArrowRight');
@@ -77,22 +80,24 @@ try {
   }, before);
   assert.notEqual(after.arrow, before.arrow, 'Bound arrow did not follow actual editor movement');
   assert.equal(after.images, before.images);
-  await page.evaluate(nodeId => {
-    const all = window.editor.getSceneElements(), label = all.find(e => e.id === `name-${nodeId}`)!;
+  await page.evaluate(labelId => {
+    const all = window.editor.getSceneElements(), label = all.find(e => e.id === labelId)!;
     window.editor.updateScene({ elements: all.map(e => e.id === label.id ? { ...e, text: 'Edited locally', originalText: 'Edited locally', version: e.version + 1 } : e) });
-  }, before.nodeId);
+  }, before.labelId);
   const saved = await page.evaluate(() => window.serializeScene(window.editor.getSceneElements(), window.editor.getAppState(), window.editor.getFiles(), 'local'));
   await writeFile(join(directory, 'edited-and-saved.excalidraw'), saved);
-  const reopened = await page.evaluate(async ({ saved, nodeId }) => {
+  const reopened = await page.evaluate(async ({ saved, labelId }) => {
     const data = await window.reopenScene(new Blob([saved], { type: 'application/json' }), null, null);
     window.editor.updateScene({ elements: data.elements });
     if (data.files) window.editor.addFiles(Object.values(data.files));
+    const label = data.elements.find(e => e.id === labelId);
     return {
-      editedLabel: data.elements.find(e => e.id === `name-${nodeId}`)?.type === 'text' && (data.elements.find(e => e.id === `name-${nodeId}`) as { text: string }).text,
+      editedLabel: label?.type === 'text' && label.text,
       images: data.elements.filter(e => e.type === 'image').length,
-      arrows: data.elements.filter(e => e.type === 'arrow').map(e => ({ id: e.id, start: e.startBinding?.elementId, end: e.endBinding?.elementId })),
-      endpointChecks: data.elements.filter(e => e.type === 'arrow').flatMap(arrow =>
-        (['start', 'end'] as const).map(end => {
+      arrows: data.elements.flatMap(e => e.type === 'arrow' ? [{ id: e.id, start: e.startBinding?.elementId, end: e.endBinding?.elementId }] : []),
+      endpointChecks: data.elements.flatMap(arrow => {
+        if (arrow.type !== 'arrow') return [];
+        return (['start', 'end'] as const).map(end => {
           const target = data.elements.find(e => e.id === arrow[end === 'start' ? 'startBinding' : 'endBinding']?.elementId);
           if (!target) throw new Error(`Missing ${end} binding for ${arrow.id}.`);
           const point = arrow.points[end === 'start' ? 0 : arrow.points.length - 1];
@@ -102,10 +107,11 @@ try {
           const nearOutline = ((Math.abs(x - target.x) <= 2 || Math.abs(x - right) <= 2) && y >= target.y - 2 && y <= bottom + 2) ||
             ((Math.abs(y - target.y) <= 2 || Math.abs(y - bottom) <= 2) && x >= target.x - 2 && x <= right + 2);
           return { arrow: arrow.id, end, target: target.id, x, y, inside, nearOutline };
-        })),
+        });
+      }),
       files: Object.keys(data.files ?? {}).length
     };
-  }, { saved, nodeId: before.nodeId });
+  }, { saved, labelId: before.labelId });
   assert.equal(reopened.editedLabel, 'Edited locally');
   assert.equal(reopened.images, before.images);
   assert.ok(reopened.arrows.every(arrow => arrow.start && arrow.end));

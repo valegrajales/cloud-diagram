@@ -9,7 +9,7 @@ import { compose } from './layout/scene.js';
 import { geometryErrors } from './layout/geometry.js';
 import { svg } from './render/svg.js';
 import { png } from './render/png.js';
-import { excalidraw, type ExcalidrawFile } from './render/excalidraw.js';
+import { excalidraw, nativeId, type ExcalidrawFile } from './render/excalidraw.js';
 import { html, type ViewArtifact } from './viewer/html.js';
 import type { Architecture, IconLock, Scene } from './types.js';
 
@@ -94,25 +94,27 @@ function assertEqual(actual: unknown, expected: unknown, code: string): void {
 function assertExcalidraw(file: ExcalidrawFile, scene: Scene): void {
   if (file.type !== 'excalidraw' || file.version !== 2) throw new Error(`EXCALIDRAW_FORMAT ${scene.id}`);
   const elements = new Map(file.elements.map(element => [element.id, element]));
+  if (elements.size !== file.elements.length) throw new Error(`EXCALIDRAW_ID ${scene.id}: native element IDs must be unique.`);
+  const endpointId = (id: string): string => nativeId(scene.nodes.some(node => node.id === id) ? 'component' : 'boundary', id);
   for (const node of scene.nodes) {
-    const element = elements.get(node.id);
+    const element = elements.get(nativeId('component', node.id));
     if (!element || element.type !== 'rectangle') throw new Error(`EXCALIDRAW_NODE ${node.id}`);
     for (const field of ['x', 'y', 'width', 'height'] as const) if (element[field] !== node[field]) throw new Error(`EXCALIDRAW_GEOMETRY ${node.id}/${field}`);
-    const label = elements.get(`name-${node.id}`);
+    const label = elements.get(nativeId('name', node.id));
     if (!label || label.text !== node.lines.join('\n') || !label.width || !label.height) throw new Error(`EXCALIDRAW_TEXT ${node.id}`);
     if (node.icon) {
-      const image = elements.get(`icon-${node.id}`), asset = file.files[String(image?.fileId)];
+      const image = elements.get(nativeId('icon', node.id)), asset = file.files[String(image?.fileId)];
       if (!image || image.type !== 'image' || !asset || sha256(Buffer.from(asset.dataURL.split(',')[1], 'base64')) !== node.icon.sha256) throw new Error(`EXCALIDRAW_ICON ${node.id}`);
     }
   }
   for (const edge of scene.edges) {
-    const element = elements.get(edge.id);
+    const arrowId = nativeId('arrow', edge.id), element = elements.get(arrowId);
     const start = element?.startBinding as { elementId: string } | undefined;
     const end = element?.endBinding as { elementId: string } | undefined;
-    if (element?.type !== 'arrow' || start?.elementId !== edge.relationship.from || end?.elementId !== edge.relationship.to) throw new Error(`EXCALIDRAW_BINDING ${edge.id}`);
+    if (element?.type !== 'arrow' || start?.elementId !== endpointId(edge.relationship.from) || end?.elementId !== endpointId(edge.relationship.to)) throw new Error(`EXCALIDRAW_BINDING ${edge.id}`);
     for (const id of [edge.relationship.from, edge.relationship.to]) {
-      const bound = elements.get(id)?.boundElements as { id: string; type: string }[] | undefined;
-      if (!bound?.some(binding => binding.id === edge.id && binding.type === 'arrow')) throw new Error(`EXCALIDRAW_RECIPROCAL ${edge.id}/${id}`);
+      const bound = elements.get(endpointId(id))?.boundElements as { id: string; type: string }[] | undefined;
+      if (!bound?.some(binding => binding.id === arrowId && binding.type === 'arrow')) throw new Error(`EXCALIDRAW_RECIPROCAL ${edge.id}/${id}`);
     }
     const startPoint = edge.points[0];
     assertEqual(element.points, edge.points.map(point => [point.x - startPoint.x, point.y - startPoint.y]), `EXCALIDRAW_ROUTE ${edge.id}`);
@@ -139,11 +141,14 @@ export async function check(directory: string): Promise<{ views: number; files: 
   const model: Architecture = await assertArchitecture(JSON.parse(source.toString('utf8')));
   assertEqual(manifest.views.map(view => view.id), model.views.map(view => view.id), 'VIEW_SET');
   const page = await readFile(join(directory, 'index.html'), 'utf8');
-  const data = page.match(/<script type="application\/json" id="architecture-data">([\s\S]*?)<\/script>/);
+  const payloadPattern = /<script type="application\/json" id="architecture-data">([\s\S]*?)<\/script>/;
+  const data = page.match(payloadPattern);
   if (!data) throw new Error('HTML_PAYLOAD: missing offline model.');
   const embedded = JSON.parse(data[1]) as { views: { id: string; svg: string; png: string; excalidraw: ExcalidrawFile }[] };
   const artifacts: ViewArtifact[] = [];
-  if (/https?:\/\/|file:\/\//.test(page.replace(data[0], '').replace(/http:\/\/www\.w3\.org\/2000\/svg/g, ''))) throw new Error('HTML_EXTERNAL: viewer shell references an external URL.');
+  // Display text is escaped, not a resource; exact page parity is checked below.
+  const shell = html({ ...model, title: '', revision: '' }, []).replace(payloadPattern, '');
+  if (/https?:\/\/|file:\/\//.test(shell.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, ''))) throw new Error('HTML_EXTERNAL: viewer shell references an external URL.');
   assertEqual(embedded.views.map(view => view.id), model.views.map(view => view.id), 'HTML_VIEWS');
   for (const view of model.views) {
     const receipt = manifest.views.find(item => item.id === view.id)!;

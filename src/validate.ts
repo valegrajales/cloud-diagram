@@ -128,7 +128,9 @@ export async function validate(input: unknown): Promise<Diagnostic[]> {
       const injected = mode === 'internal' || mode === 'external';
       if (injected && !['developer', 'premium', 'premium-v2'].includes(tier ?? '')) add('APIM_INJECTION_TIER', path, node.name, `Classic injection requires Developer/Premium; Premium v2 injection has its own support. See ${RULE_SOURCES.apim}`);
       if (injected && subnets.length !== 1) add('APIM_INJECTION_SUBNET', path, node.name, 'Place the injected gateway in exactly one declared subnet.');
-      if (!injected && subnets.length) add('APIM_MODE_PLACEMENT', path, node.name, 'Outbound integration or a private endpoint does not inject APIM into that subnet.');
+      if (!injected && all.some(boundary => boundary.kind === 'vnet' || boundary.kind === 'subnet')) {
+        add('APIM_MODE_PLACEMENT', path, node.name, 'Outbound integration or a private endpoint does not deploy APIM inside a VNet or subnet.');
+      }
       if (mode === 'outbound-integration' && !['standard-v2', 'premium-v2'].includes(tier ?? '')) add('APIM_INTEGRATION_TIER', path, node.name, 'Confirm a supported v2 tier for outbound VNet integration.');
     }
     if (node.service === 'azure.foundry-project' &&
@@ -149,7 +151,14 @@ export async function validate(input: unknown): Promise<Diagnostic[]> {
     if (edge.from === edge.to) add('SELF_EDGE', path, edge.id, 'Represent distinct operations as separate components; self routes are unsupported.');
     if (edge.kind === 'dns-link' && !(nodes.get(edge.from)?.service === 'azure.private-dns' && boundaries.get(edge.to)?.kind === 'vnet')) add('DNS_LINK', path, edge.id, 'Use Private DNS zone -> VNet with kind dns-link; this is an association, not request traffic.');
     if (edge.kind === 'peering' && !(boundaries.get(edge.from)?.kind === 'vnet' && boundaries.get(edge.to)?.kind === 'vnet')) add('PEERING_ENDPOINT', path, edge.id, 'Peering connects two distinct VNets, not workloads.');
-    if (edge.kind === 'vnet-integration' && !(nodes.get(edge.from)?.service === 'azure.app-service' && boundaries.get(edge.to)?.kind === 'subnet')) add('INTEGRATION_DIRECTION', path, edge.id, 'VNet integration is outbound App Service -> integration subnet, never inbound access.');
+    if (edge.kind === 'vnet-integration') {
+      const app = nodes.get(edge.from);
+      if (!(app?.service === 'azure.app-service' && boundaries.get(edge.to)?.kind === 'subnet')) {
+        add('INTEGRATION_DIRECTION', path, edge.id, 'VNet integration is outbound App Service -> integration subnet, never inbound access.');
+      } else if (app.config?.integrationSubnet !== edge.to) {
+        add('INTEGRATION_SUBNET', `${path}/to`, edge.id, 'Target the App Service config.integrationSubnet; confirm and record that subnet before drawing integration.');
+      }
+    }
     if ((nodes.get(edge.from)?.kind === 'summary' || nodes.get(edge.to)?.kind === 'summary') && edge.kind !== 'association') add('SUMMARY_SHORTCUT', path, edge.id, 'Use a labeled logical association, not an invented direct runtime hop, for a collapsed group.');
     if (edge.access === 'public' && nodes.get(edge.to)?.publicAccess === 'disabled') add('PUBLIC_CONTRADICTION', path, edge.id, 'Resolve the public route versus disabled public endpoint contradiction.');
     if (edge.kind === 'private-link' && (nodes.get(edge.from)?.service !== 'azure.private-endpoint' || nodes.get(edge.from)?.config?.target !== edge.to)) add('PRIVATE_LINK_TARGET', path, edge.id, 'Private-link must point from its declared Private Endpoint to that endpoint target.');

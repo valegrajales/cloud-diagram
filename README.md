@@ -98,6 +98,10 @@ de resumenes y trazado de rutas dirigidas. Atajos: `/` busca, `f` ajusta,
 flechas desplazan, `[` / `]` cambian de vista y `Esc` limpia la seleccion.
 La leyenda muestra muestras de linea; los puentes significan cruce, no union.
 El inspector conserva responsabilidad, propietario, producto y acceso publico.
+Una URL en un titulo o revision es texto, no una dependencia externa.
+Los IDs internos de Excalidraw separan componentes, limites, flechas y
+decoraciones; `customData.semanticId` conserva el ID del modelo. No uses
+el ID nativo como identificador de dominio.
 
 Cada destino debe ser **nuevo**. Una carpeta existente se rechaza aunque
 parezca incompleta: usa `pilot-02`, nunca regeneres encima de una copia retocada.
@@ -148,12 +152,17 @@ Entre las reglas implementadas:
 - Un Private Endpoint pertenece a su subnet y apunta a un recurso exacto.
   No coloca el PaaS en la VNet ni demuestra que su acceso publico este desactivado.
 - La integracion **saliente** de App Service no representa entrada privada;
-  su subnet se separa de la de Private Endpoints.
+  su subnet se separa de la de Private Endpoints y cada relacion de integracion
+  debe apuntar exactamente a `config.integrationSubnet`.
 - DNS enlaza una zona con una VNet como configuracion, no como salto HTTP.
   APIM declara modo y tier; no se deduce su inyeccion por decir "privado".
+  APIM y AI Gateway no inyectados no pueden pertenecer a una VNet ni subnet.
 - Los limites funcionales de Fabric no son subnets. Foundry resource y project
   son distintos. Un resumen enlaza miembros reales a su detalle, no inventa
   un salto de ejecucion.
+- Los limites seleccionados para contener un componente deben formar una
+  cadena de ancestros. Se rechazan ejes de contencion competidores aunque
+  tengan distinta profundidad; usa vistas separadas.
 - Cada operacion tiene iniciador y destino; leer de un almacen no invierte
   automaticamente la flecha. Una ruta debe ser conexa y dirigida.
 

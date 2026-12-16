@@ -58,7 +58,7 @@ export async function compose(model: Architecture, view: View, icons: Map<string
       }
     }
     const candidates = [...scopes].sort((a, b) => depth(b) - depth(a) || a.localeCompare(b));
-    if (candidates.length > 1 && depth(candidates[0]) === depth(candidates[1])) {
+    if (candidates.some(candidate => !within(candidates[0], candidate))) {
       throw new Error(`GROUP_AXIS ${node.id}: multiple unrelated selected boundaries compete for visual containment. Choose one axis per view.`);
     }
     parentById.set(node.id, candidates[0]);
