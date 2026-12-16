@@ -96,6 +96,8 @@ Incluye:
 El HTML permite zoom, arrastre, ajuste, seleccion y foco, navegacion al detalle
 de resumenes y trazado de rutas dirigidas. Atajos: `/` busca, `f` ajusta,
 flechas desplazan, `[` / `]` cambian de vista y `Esc` limpia la seleccion.
+Atras/Adelante restaura la vista y seleccion del enlace sin agregar entradas
+al historial durante esa restauracion.
 La leyenda muestra muestras de linea; los puentes significan cruce, no union.
 El inspector conserva responsabilidad, propietario, producto y acceso publico.
 Una URL en un titulo o revision es texto, no una dependencia externa.
@@ -153,7 +155,8 @@ Entre las reglas implementadas:
   No coloca el PaaS en la VNet ni demuestra que su acceso publico este desactivado.
 - La integracion **saliente** de App Service no representa entrada privada;
   su subnet se separa de la de Private Endpoints y cada relacion de integracion
-  debe apuntar exactamente a `config.integrationSubnet`.
+  debe apuntar exactamente a `config.integrationSubnet`. La separacion tambien
+  comprueba Private Endpoints contenidos en limites hijos de esa subnet.
 - DNS enlaza una zona con una VNet como configuracion, no como salto HTTP.
   APIM declara modo y tier; no se deduce su inyeccion por decir "privado".
   APIM y AI Gateway no inyectados no pueden pertenecer a una VNet ni subnet.
@@ -164,7 +167,8 @@ Entre las reglas implementadas:
   cadena de ancestros. Se rechazan ejes de contencion competidores aunque
   tengan distinta profundidad; usa vistas separadas.
 - Cada operacion tiene iniciador y destino; leer de un almacen no invierte
-  automaticamente la flecha. Una ruta debe ser conexa y dirigida.
+  automaticamente la flecha. Una ruta debe ser conexa y dirigida; su primer
+  punto debe estar en el borde del origen y el ultimo en el del destino.
 
 Estas reglas son un subconjunto explicito, no una certificacion de seguridad,
 red, disponibilidad, cumplimiento ni desplegabilidad de Azure. El catalogo y
@@ -215,6 +219,11 @@ describen las corridas pareadas y su visor estatico `eval-viewer\generate_review
 El visor no es una dependencia del producto. La revision independiente de modelos
 y la revision perceptual de imagenes no se sustituyen por un test de existencia
 de archivos ni por la igualdad entre dos renderizadores.
+
+El calificador compara tambien los flujos seleccionados en cada vista:
+conservar una definicion global no compensa quitar su ruta interactiva.
+Las cifras archivadas conservan su calificador congelado y no se recalculan
+al corregir el script actual; no prueban la completitud de las rutas por vista.
 
 ### Resultado de esta implementacion
 

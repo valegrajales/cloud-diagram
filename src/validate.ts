@@ -114,7 +114,7 @@ export async function validate(input: unknown): Promise<Diagnostic[]> {
       if (node.config?.integrationSubnet) {
         const subnet = boundaries.get(node.config.integrationSubnet);
         if (subnet?.kind !== 'subnet') add('APP_INTEGRATION_SUBNET', path, node.name, 'Reference a declared integration subnet, not an inbound private endpoint.');
-        if (model.components.some(n => n.service === 'azure.private-endpoint' && n.memberships.includes(node.config!.integrationSubnet!))) {
+        if (model.components.some(n => n.service === 'azure.private-endpoint' && memberships(n).some(boundary => boundary.id === node.config!.integrationSubnet))) {
           add('APP_INTEGRATION_SHARED', path, node.name, 'App Service outbound integration and Private Endpoints require separate subnets.');
         }
         if (!model.relationships.some(e => e.kind === 'vnet-integration' && e.from === node.id && e.to === subnet?.id)) add('APP_INTEGRATION_EDGE', path, node.name, 'Show outbound integration from app to integration subnet.');

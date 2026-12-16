@@ -8,6 +8,7 @@ import type { Architecture } from '../src/types.js';
 
 const directory = resolve(process.argv[2] ?? 'output\\pilot-iteration-2');
 const evidence = resolve(process.argv[3] ?? join(directory, 'browser-evidence'));
+const historyOnly = process.argv[4] === '--history-only';
 await mkdir(evidence, { recursive: false });
 const model = await readJson<Architecture>(join(directory, 'architecture.json'));
 let executablePath: string | undefined;
@@ -17,8 +18,92 @@ for (const path of ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msed
 }
 const browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
 const results: object[] = [], failures: string[] = [];
+
+async function checkHistory(page: Page): Promise<void> {
+  const first = model.views[0];
+  const detail = model.views.find(view => view.id !== first.id && view.nodes.some(id => first.nodes.includes(id)))
+    ?? model.views.find(view => view.id !== first.id);
+  if (!detail) return;
+  const shared = first.nodes.find(id => detail.nodes.includes(id));
+  const hash = (view: string, node?: string): string => `#view=${encodeURIComponent(view)}${node ? `&node=${encodeURIComponent(node)}` : ''}`;
+  const watchRenders = async (): Promise<void> => {
+    await page.evaluate(() => {
+      const viewport = document.getElementById('viewport')!;
+      viewport.dataset.historyRenders = '0';
+      new MutationObserver(records => {
+        viewport.dataset.historyRenders = String(Number(viewport.dataset.historyRenders) + records.length);
+      }).observe(viewport, { childList: true });
+    });
+  };
+  const state = async (step: string, view: typeof first, node: string | null, renders?: number): Promise<void> => {
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
+    const actual = await page.evaluate(() => ({
+      url: location.href, historyLength: history.length,
+      tabs: [...document.querySelectorAll('#views [aria-selected="true"]')].map(tab => (tab as HTMLElement).dataset.view),
+      nodes: [...document.querySelectorAll('#viewport [data-node]')].map(node => (node as SVGElement).dataset.node),
+      selected: [...document.querySelectorAll('#viewport [data-node].selected')].map(node => (node as SVGElement).dataset.node),
+      selection: document.getElementById('selection')!.textContent,
+      renders: Number(document.getElementById('viewport')!.dataset.historyRenders)
+    }));
+    results.push({ check: 'history', step, expectedView: view.id, expectedSelection: node, ...actual });
+    await page.screenshot({ path: join(evidence, `history-${step}.png`), fullPage: true });
+    assert.deepEqual(actual.tabs, [view.id], `History selected tab: ${step}`);
+    assert.deepEqual(actual.nodes, view.nodes, `History SVG: ${step}`);
+    assert.deepEqual(actual.selected, node ? [node] : [], `History selection: ${step}`);
+    assert.equal(actual.selection, node ? model.components.find(item => item.id === node)!.name : 'Solution explorer', `History explorer: ${step}`);
+    if (renders !== undefined) assert.equal(actual.renders, renders, `Duplicate history rendering: ${step}`);
+  };
+  await watchRenders();
+  await state('initial', first, null, 0);
+  await page.locator(`[data-view="${detail.id}"]`).click();
+  await state('switch-detail', detail, null, 1);
+  await page.locator('#viewport [data-node]').first().click();
+  const length = await page.evaluate(() => history.length);
+  await page.goBack();
+  await state('back-overview', first, null, 2);
+  assert.equal(await page.evaluate(() => history.length), length, 'Back pushed another history entry');
+  await page.goForward();
+  await state('forward-detail', detail, null, 3);
+  assert.equal(await page.evaluate(() => history.length), length, 'Forward pushed another history entry');
+  if (shared) {
+    await page.evaluate(fragment => { location.hash = fragment; }, hash(first.id, shared));
+    await page.waitForURL(url => url.hash === hash(first.id, shared));
+    await state('fragment-selection', first, shared, 4);
+    await page.locator(`[data-view="${detail.id}"]`).click();
+    await state('switch-selected', detail, shared, 5);
+    const transient = detail.nodes.find(id => id !== shared);
+    if (transient) await page.locator(`#viewport [data-node="${transient}"]`).click();
+    await page.goBack();
+    await state('back-selection', first, shared, 6);
+    await page.goForward();
+    await state('forward-selection', detail, shared, 7);
+  } else {
+    await page.evaluate(fragment => { location.hash = fragment; }, hash(detail.id, detail.nodes[0]));
+    await page.waitForURL(url => url.hash === hash(detail.id, detail.nodes[0]));
+  }
+  const deepLink = page.url();
+  await page.goto('about:blank');
+  const deepLinkLength = await page.evaluate(() => history.length);
+  await page.goto(deepLink);
+  await state('initial-deep-link', detail, shared ?? detail.nodes[0]);
+  assert.equal(page.url(), deepLink, 'Initialization discarded the deep-link fragment');
+  assert.equal(await page.evaluate(() => history.length), deepLinkLength + 1, 'Initialization pushed another history entry');
+  if (shared) {
+    await watchRenders();
+    await page.locator(`[data-view="${first.id}"]`).click();
+    await state('deep-link-switch', first, shared, 1);
+    await page.goBack();
+    await state('deep-link-back', detail, shared, 2);
+    await page.goForward();
+    await state('deep-link-forward', first, shared, 3);
+  }
+  results.push({ check: 'history-navigation', status: 'passed', offline: true, sharedSelection: shared ?? null, initialDeepLink: deepLink });
+  await page.locator('#clear').click();
+  await page.locator(`[data-view="${first.id}"]`).click();
+}
+
 try {
-  for (const [width, height] of [[1440, 900], [1600, 1000], [1920, 1080]]) {
+  for (const [width, height] of historyOnly ? [[1440, 900]] : [[1440, 900], [1600, 1000], [1920, 1080]]) {
     const context = await browser.newContext({ viewport: { width, height }, offline: true });
     const page = await context.newPage(), requests: string[] = [], errors: string[] = [];
     page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
@@ -27,6 +112,14 @@ try {
     await page.evaluate(() => document.fonts.ready);
     assert.ok((await page.locator('#details').textContent())!.includes('directed relationships'), 'Initial explorer has no view summary');
     assert.ok((await page.locator('#details').textContent())!.includes('Responsible owners'), 'Initial explorer has no ownership facts');
+    if (width === 1440) await checkHistory(page);
+    if (historyOnly) {
+      assert.deepEqual(requests, [], 'Standalone HTML attempted external communication');
+      assert.deepEqual(errors, [], 'Browser runtime errors');
+      results.push({ viewport: `${width}x${height}`, interactions: ['history', 'initial-deep-link'], offline: true, externalRequests: 0 });
+      await context.close();
+      continue;
+    }
     for (const view of model.views) {
       await page.locator(`[data-view="${view.id}"]`).click();
       const actual = await page.locator('#viewport [data-node]').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-node')));

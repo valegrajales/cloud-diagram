@@ -53,14 +53,31 @@ export function simplify(points: Point[]): Point[] {
     return !((previous.x === point.x && point.x === next.x) || (previous.y === point.y && point.y === next.y));
   });
 }
+function onOutline(point: Point, rect: Rect | undefined): boolean {
+  if (!rect) return false;
+  const right = rect.x + rect.width, bottom = rect.y + rect.height;
+  // Match the native editor check's outline gap and interior epsilon.
+  const inside = point.x > rect.x + 0.01 && point.x < right - 0.01 &&
+    point.y > rect.y + 0.01 && point.y < bottom - 0.01;
+  const nearOutline = ((Math.abs(point.x - rect.x) <= 2 || Math.abs(point.x - right) <= 2) &&
+    point.y >= rect.y - 2 && point.y <= bottom + 2) ||
+    ((Math.abs(point.y - rect.y) <= 2 || Math.abs(point.y - bottom) <= 2) &&
+    point.x >= rect.x - 2 && point.x <= right + 2);
+  return nearOutline && !inside;
+}
 export function geometryErrors(scene: Scene): string[] {
   const errors: string[] = [];
   const borders = scene.groups.flatMap(perimeter);
+  const endpoints = new Map([...scene.nodes, ...scene.groups].map(rect => [rect.id, rect]));
   for (let i = 0; i < scene.nodes.length; i++) {
     for (const other of scene.nodes.slice(i + 1)) if (overlaps(scene.nodes[i], other, 8)) errors.push(`NODE_OVERLAP ${scene.nodes[i].id}/${other.id}`);
   }
   for (const edge of scene.edges) {
     if (edge.points.length < 2) errors.push(`ROUTE_EMPTY ${edge.id}`);
+    else {
+      if (!onOutline(edge.points[0], endpoints.get(edge.relationship.from))) errors.push(`ROUTE_START ${edge.id}/${edge.relationship.from}`);
+      if (!onOutline(edge.points.at(-1)!, endpoints.get(edge.relationship.to))) errors.push(`ROUTE_END ${edge.id}/${edge.relationship.to}`);
+    }
     for (let i = 1; i < edge.points.length; i++) {
       const a = edge.points[i - 1], b = edge.points[i];
       if (a.x !== b.x && a.y !== b.y) errors.push(`ROUTE_DIAGONAL ${edge.id}`);

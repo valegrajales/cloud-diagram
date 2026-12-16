@@ -75,6 +75,13 @@ el cambio de representacion.
 - Los resultados de la primera iteracion y la segunda iteracion parcial
   permanecen intactos. Sus visores y el ZIP/paquete originales no se reemplazan.
 
+Nota de mantenimiento posterior a esta medicion: el calificador actual incluye
+las selecciones `views[].flows` en la comparacion factual. El proyector congelado
+las omitia aunque comprobara los flujos globales. Se corrige esa omision para
+futuras calificaciones; los puntajes, SHA256 y archivos de esta medicion historica
+permanecen intactos y no representan una recalificacion con el script corregido.
+Esas calificaciones historicas no prueban la completitud de las rutas por vista.
+
 La revision independiente inspecciono los 24 registros, los doce briefs y
 los resultados reales, sin consultar skills, oraculos ni notas mecanicas.
 Valido los 22 modelos con el runtime permitido y califico sustantivamente

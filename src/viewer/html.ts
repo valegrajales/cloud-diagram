@@ -71,6 +71,7 @@ footer{display:flex;gap:16px;justify-content:space-between;font-size:11px;line-h
   let current = data.views[0], selected = null, activeRoute = '', dragging = null;
   const viewport = $('viewport');
   const getSvg = () => viewport.querySelector('svg');
+  const viewHash = () => '#view='+encodeURIComponent(current.id)+(selected?'&node='+encodeURIComponent(selected):'');
   const announce = text => { $('live').textContent = text; };
   const button = (text, action) => { const element = document.createElement('button'); element.textContent = text; element.addEventListener('click', action); return element; };
   const setBox = (x,y,w,h) => getSvg().setAttribute('viewBox', [x,y,w,h].join(' '));
@@ -121,7 +122,7 @@ footer{display:flex;gap:16px;justify-content:space-between;font-size:11px;line-h
     if(node.detailView)$('details').append(button('Open detail',()=>show(node.detailView)));
     emphasize();announce(node.name+' selected');
   }
-  function show(id) {
+  function show(id,recordHistory=true) {
     current=data.views.find(view=>view.id===id);viewport.innerHTML=current.svg;
     $('question').textContent=current.question;
     $('legend').textContent='Line samples are shown in the diagram. Every arrow is directed and labeled. Bridges are crossings, not junctions.';
@@ -135,7 +136,8 @@ footer{display:flex;gap:16px;justify-content:space-between;font-size:11px;line-h
       node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select(node.dataset.node);}});
       node.addEventListener('dblclick',()=>{const item=data.components.find(n=>n.id===node.dataset.node);if(item.detailView)show(item.detailView);});
     });
-    location.hash='view='+encodeURIComponent(id)+(selected?'&node='+encodeURIComponent(selected):'');
+    // User switches must not replay through the hashchange restoration handler.
+    if(recordHistory&&location.hash!==viewHash())history.pushState(null,'',viewHash());
   }
   data.views.forEach(view=>{const tab=button(view.title,()=>show(view.id));tab.dataset.view=view.id;tab.role='tab';$('views').append(tab);});
   $('search').addEventListener('input',()=>{
@@ -178,9 +180,15 @@ footer{display:flex;gap:16px;justify-content:space-between;font-size:11px;line-h
     const url=raw!==null?URL.createObjectURL(new Blob([raw],{type:type==='svg'?'image/svg+xml':'application/json'})):current.png;
     const anchor=document.createElement('a');anchor.download=current.id+'.'+type;anchor.href=url;anchor.click();if(raw!==null)setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
-  const hash=new URLSearchParams(location.hash.slice(1)),initial=data.views.find(view=>view.id===hash.get('view'));
-  show(initial?initial.id:data.views[0].id);
-  if(current.nodes.includes(hash.get('node')))select(hash.get('node'));
+  function restoreFromHash() {
+    const hash=new URLSearchParams(location.hash.slice(1)),view=data.views.find(view=>view.id===hash.get('view'));
+    selected=null;
+    show(view?view.id:data.views[0].id,false);
+    if(current.nodes.includes(hash.get('node')))select(hash.get('node'));
+  }
+  window.addEventListener('hashchange',restoreFromHash);
+  restoreFromHash();
+  history.replaceState(null,'',viewHash());
 })();
 </script></body></html>`;
 }

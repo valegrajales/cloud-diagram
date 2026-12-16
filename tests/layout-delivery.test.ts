@@ -9,7 +9,9 @@ import { geometryErrors } from '../src/layout/geometry.js';
 import { generate, check, type Manifest } from '../src/delivery.js';
 import { json, readJson, sha256 } from '../src/paths.js';
 import { svg } from '../src/render/svg.js';
-import type { ExcalidrawFile } from '../src/render/excalidraw.js';
+import { png } from '../src/render/png.js';
+import { excalidraw, type ExcalidrawFile } from '../src/render/excalidraw.js';
+import { html } from '../src/viewer/html.js';
 import { Resvg } from '@resvg/resvg-js';
 import type { Scene } from '../src/types.js';
 import { validate } from '../src/validate.js';
@@ -47,6 +49,26 @@ test('overflowing display names are blocked, and diagonal routes are rejected', 
   const scene = await compose(model, view, new Map());
   scene.edges[0].points[1].y += 1;
   assert.ok(geometryErrors(scene).some(error => error.startsWith('ROUTE_DIAGONAL')));
+});
+
+test('route endpoints stay on their declared outlines within native coordinate tolerances', async () => {
+  const model = smallModel(), original = await compose(model, model.views[0], new Map());
+  for (const index of [0, original.edges[0].points.length - 1]) {
+    for (const [offset, valid] of [[1, true], [-0.005, true], [-1, false], [3, false]] as const) {
+      const scene = structuredClone(original), points = scene.edges[0].points;
+      const point = points[index], adjacent = points[index === 0 ? 1 : index - 1];
+      point.x += Math.sign(adjacent.x - point.x) * offset;
+      point.y += Math.sign(adjacent.y - point.y) * offset;
+      const errors = geometryErrors(scene), code = index === 0 ? 'ROUTE_START' : 'ROUTE_END';
+      if (valid) assert.deepEqual(errors, [], `${code}/${offset}`);
+      else assert.ok(errors.some(error => error.startsWith(code)), `${code}/${offset}: ${errors.join('; ')}`);
+    }
+  }
+  const scene = structuredClone(original), source = scene.nodes.find(node => node.id === 'client')!;
+  const point = scene.edges[0].points[0];
+  if (point.x === source.x || point.x === source.x + source.width) point.y = source.y - 3;
+  else point.x = source.x - 3;
+  assert.ok(geometryErrors(scene).some(error => error.startsWith('ROUTE_START')));
 });
 
 test('selected containment rejects unrelated scopes even at different depths', async () => {
@@ -192,5 +214,30 @@ test('a coherently rehashed reversed receipt cannot override the canonical edge 
     entry.bytes = Buffer.byteLength(altered); entry.sha256 = sha256(altered);
     await writeFile(join(output, 'manifest.json'), json(manifest));
     await assert.rejects(check(output), /SVG_FIDELITY/);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('coherently regenerated exports cannot hide reversed route points', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-reversed-route-'));
+  try {
+    const model = smallModel(), source = join(directory, 'architecture.json'), output = join(directory, 'delivery');
+    await writeFile(source, json(model));
+    await generate(source, output, join(directory, 'empty-icons'));
+    const scene = await readJson<Scene>(join(output, 'overview.scene.json'));
+    scene.edges[0].points.reverse();
+    const drawing = await svg(scene, model), raster = await png(drawing), editable = excalidraw(scene, model);
+    const replacements = new Map<string, string | Buffer>([
+      ['overview.scene.json', json(scene)], ['overview.svg', drawing], ['overview.png', raster],
+      ['overview.excalidraw', json(editable)],
+      ['index.html', html(model, [{ scene, svg: drawing, png: raster, excalidraw: editable }])]
+    ]);
+    const manifest = await readJson<Manifest>(join(output, 'manifest.json'));
+    for (const [path, content] of replacements) {
+      await writeFile(join(output, path), content);
+      const entry = manifest.files.find(file => file.path === path)!;
+      entry.bytes = Buffer.byteLength(content); entry.sha256 = sha256(content);
+    }
+    await writeFile(join(output, 'manifest.json'), json(manifest));
+    await assert.rejects(check(output), /GEOMETRY overview: .*ROUTE_START submit\/client.*ROUTE_END submit\/worker/);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });

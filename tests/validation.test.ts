@@ -29,6 +29,18 @@ test('App Service inbound and outbound subnets remain distinct', async () => {
   model.relationships.find(e => e.id === 'outbound-integration')!.from = 'integration-subnet';
   assert.ok((await validate(model)).some(d => d.code === 'INTEGRATION_DIRECTION'));
 });
+test('App Service separates Private Endpoints with inherited subnet membership', async () => {
+  const model = pilot(), endpoint = model.components.find(node => node.id === 'app-endpoint')!;
+  const security = { id: 'endpoint-security', name: 'Endpoint security', kind: 'security' as const,
+    parent: 'integration-subnet', owner: 'workload', evidence: ['requirements'] };
+  model.boundaries.push(security);
+  endpoint.memberships = [security.id];
+  assert.deepEqual((await validate(model)).map(({ code, path }) => ({ code, path })), [
+    { code: 'APP_INTEGRATION_SHARED', path: `/components/${model.components.findIndex(node => node.id === 'app')}` }
+  ]);
+  security.parent = 'endpoints-subnet';
+  assert.deepEqual(await validate(model), []);
+});
 test('every App Service integration edge matches its confirmed outbound subnet', async () => {
   const model = pilot(), app = model.components.find(node => node.id === 'app')!;
   const integration = model.relationships.find(edge => edge.id === 'outbound-integration')!;

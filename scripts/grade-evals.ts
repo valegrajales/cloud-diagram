@@ -44,7 +44,8 @@ function facts(model: Architecture): object[] {
     rows(model.relationships, e => ({ from: e.from, to: e.to, kind: e.kind, label: e.label,
       access: e.access, protocol: e.protocol, optional: e.optional, data: e.data })),
     {
-      views: rows(model.views, v => ({ kind: v.kind, direction: v.direction, nodes: sorted(v.nodes), groups: sorted(v.groups), edges: sorted(v.edges) })),
+      views: rows(model.views, v => ({ kind: v.kind, direction: v.direction, nodes: sorted(v.nodes), groups: sorted(v.groups), edges: sorted(v.edges),
+        flows: sorted(v.flows) })),
       flows: rows(model.flows, f => f.steps)
     }
   ];
