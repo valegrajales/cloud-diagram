@@ -47,10 +47,10 @@ Owners: workload = Workload team; platform = Platform team; consumer = Consumers
 
 ## Required views and routes
 
-- overview: overview, DOWN; components [users, gateway, app-pe, app, ai-gateway, foundry-pe, foundry, project]; groups []; relationships [chat-ingress, private-ingress, app-link, model-call, foundry-link, project-association, ai-forward].
-- network: network, RIGHT; components [gateway, app, app-pe, foundry-pe, foundry, dns, firewall]; groups [workload-subscription, spoke, ingress-subnet, pe-subnet, integration-subnet, platform-subscription, hub, firewall-subnet]; relationships [private-ingress, app-link, app-integration, foundry-link, dns-spoke, peering, egress].
-- data: data, RIGHT; components [app, foundry-pe, foundry, project, ai-gateway]; groups []; relationships [model-call, foundry-link, project-association, ai-forward].
-- ai-network: network, RIGHT; components [ai-gateway, foundry-pe, foundry]; groups [ai-subscription, ai-vnet, ai-subnet, workload-subscription, spoke, pe-subnet]; relationships [foundry-link, ai-forward].
+- overview: overview, DOWN; components [users, gateway, app-pe, app, ai-gateway, foundry-pe, foundry, project]; groups []; relationships [chat-ingress, private-ingress, app-link, model-call, foundry-link, project-association, ai-forward]; flows [chat-request, model-request].
+- network: network, RIGHT; components [gateway, app, app-pe, foundry-pe, foundry, dns, firewall]; groups [workload-subscription, spoke, ingress-subnet, pe-subnet, integration-subnet, platform-subscription, hub, firewall-subnet]; relationships [private-ingress, app-link, app-integration, foundry-link, dns-spoke, peering, egress]; flows [].
+- data: data, RIGHT; components [app, foundry-pe, foundry, project, ai-gateway]; groups []; relationships [model-call, foundry-link, project-association, ai-forward]; flows [model-request].
+- ai-network: network, RIGHT; components [ai-gateway, foundry-pe, foundry]; groups [ai-subscription, ai-vnet, ai-subnet, workload-subscription, spoke, pe-subnet]; relationships [foundry-link, ai-forward]; flows [].
 - Flow chat-request: chat-ingress -> private-ingress -> app-link.
 - Flow model-request: model-call -> ai-forward -> foundry-link.
 

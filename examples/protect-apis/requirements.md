@@ -35,8 +35,8 @@ Owners: workload = Workload team; platform = Platform team; consumer = Consumers
 
 ## Required views and routes
 
-- overview: overview, DOWN; components [external, internal, gateway, apim, aks, ase]; groups []; relationships [external-ingress, internal-ingress, proxy-apim, api-aks, api-ase].
-- network: network, DOWN; components [external, internal, gateway, waf, apim, aks, ase, sinkpool]; groups [vnet, ag-subnet, apim-subnet, aks-subnet, ase-subnet]; relationships [external-ingress, internal-ingress, proxy-apim, apply-waf, unmatched, api-aks, api-ase].
+- overview: overview, DOWN; components [external, internal, gateway, apim, aks, ase]; groups []; relationships [external-ingress, internal-ingress, proxy-apim, api-aks, api-ase]; flows [external-api, internal-api].
+- network: network, DOWN; components [external, internal, gateway, waf, apim, aks, ase, sinkpool]; groups [vnet, ag-subnet, apim-subnet, aks-subnet, ase-subnet]; relationships [external-ingress, internal-ingress, proxy-apim, apply-waf, unmatched, api-aks, api-ase]; flows [external-api, internal-api].
 - Flow external-api: external-ingress -> proxy-apim -> api-aks.
 - Flow internal-api: internal-ingress -> proxy-apim -> api-ase.
 

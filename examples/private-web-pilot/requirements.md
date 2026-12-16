@@ -38,9 +38,9 @@ Owners: workload = Workload team; platform = Platform team; consumer = Consumers
 
 ## Required views and routes
 
-- overview: overview, RIGHT; components [clients, gateway, app-endpoint, app, persistence]; groups []; relationships [ingress, gateway-app-pe, app-pe-link, data-summary].
-- network: network, RIGHT; components [gateway, waf, app-endpoint, app, dns]; groups [subscription, vnet, gateway-subnet, endpoints-subnet]; relationships [waf-policy, gateway-app-pe, app-pe-link, dns-vnet].
-- data: data, RIGHT; components [app, sql-endpoint, sql]; groups [integration-subnet, vnet]; relationships [outbound-integration, integration-sql-pe, sql-pe-link].
+- overview: overview, RIGHT; components [clients, gateway, app-endpoint, app, persistence]; groups []; relationships [ingress, gateway-app-pe, app-pe-link, data-summary]; flows [web-request].
+- network: network, RIGHT; components [gateway, waf, app-endpoint, app, dns]; groups [subscription, vnet, gateway-subnet, endpoints-subnet]; relationships [waf-policy, gateway-app-pe, app-pe-link, dns-vnet]; flows [].
+- data: data, RIGHT; components [app, sql-endpoint, sql]; groups [integration-subnet, vnet]; relationships [outbound-integration, integration-sql-pe, sql-pe-link]; flows [order-write].
 - Flow web-request: ingress -> gateway-app-pe -> app-pe-link.
 - Flow order-write: outbound-integration -> integration-sql-pe -> sql-pe-link.
 

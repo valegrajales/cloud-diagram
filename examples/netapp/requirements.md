@@ -38,8 +38,8 @@ Owners: workload = Workload team; platform = Platform team; consumer = Consumers
 
 ## Required views and routes
 
-- overview: overview, DOWN; components [onelake, gateway, endpoint, files, writers, databricks, notebook]; groups []; relationships [shortcut-gateway, gateway-outbound, gateway-read, databricks-read, endpoint-files, nfs-smb-write, notebook-read].
-- network: network, RIGHT; components [gateway, endpoint, files, writers, databricks]; groups [gateway-vnet, databricks-vnet, workload-vnet, gateway-subnet, databricks-subnet, anf-subnet, apps-subnet]; relationships [gateway-read, databricks-read, endpoint-files, nfs-smb-write, gateway-peering, databricks-peering].
+- overview: overview, DOWN; components [onelake, gateway, endpoint, files, writers, databricks, notebook]; groups []; relationships [shortcut-gateway, gateway-outbound, gateway-read, databricks-read, endpoint-files, nfs-smb-write, notebook-read]; flows [fabric-read, s3a-read].
+- network: network, RIGHT; components [gateway, endpoint, files, writers, databricks]; groups [gateway-vnet, databricks-vnet, workload-vnet, gateway-subnet, databricks-subnet, anf-subnet, apps-subnet]; relationships [gateway-read, databricks-read, endpoint-files, nfs-smb-write, gateway-peering, databricks-peering]; flows [fabric-read, s3a-read].
 - Flow fabric-read: gateway-read -> endpoint-files.
 - Flow s3a-read: databricks-read -> endpoint-files.
 

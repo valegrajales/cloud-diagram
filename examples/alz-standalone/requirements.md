@@ -36,9 +36,9 @@ Owners: workload = Workload team; platform = Platform team; consumer = Consumers
 
 ## Required views and routes
 
-- overview: overview, DOWN; components [users, gateway, app-pe, app, foundry-pe, foundry, project]; groups []; relationships [chat-ingress, private-ingress, app-link, model-call, foundry-link, project-association].
-- network: network, RIGHT; components [gateway, app, app-pe, foundry-pe, foundry, dns]; groups [workload-subscription, spoke, ingress-subnet, pe-subnet, integration-subnet]; relationships [private-ingress, app-link, app-integration, model-call, foundry-link, dns-spoke].
-- data: data, RIGHT; components [app, foundry-pe, foundry, project]; groups []; relationships [model-call, foundry-link, project-association].
+- overview: overview, DOWN; components [users, gateway, app-pe, app, foundry-pe, foundry, project]; groups []; relationships [chat-ingress, private-ingress, app-link, model-call, foundry-link, project-association]; flows [chat-request, model-request].
+- network: network, RIGHT; components [gateway, app, app-pe, foundry-pe, foundry, dns]; groups [workload-subscription, spoke, ingress-subnet, pe-subnet, integration-subnet]; relationships [private-ingress, app-link, app-integration, model-call, foundry-link, dns-spoke]; flows [model-request].
+- data: data, RIGHT; components [app, foundry-pe, foundry, project]; groups []; relationships [model-call, foundry-link, project-association]; flows [model-request].
 - Flow chat-request: chat-ingress -> private-ingress -> app-link.
 - Flow model-request: model-call -> foundry-link.
 

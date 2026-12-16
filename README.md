@@ -57,6 +57,8 @@ importacion. `catalog\services.json` contiene los IDs exactos y aliases;
 `catalog\icons.lock.json` registra la correspondencia, ruta y huella de cada
 SVG original. Hay 45 correspondencias seleccionadas de Azure, Fabric, Entra y
 Power Platform; **no** es un catalogo exhaustivo de Microsoft.
+El preparador usa temporales exclusivos por ejecucion y no elimina un archivo
+cuya creacion exclusiva haya fallado.
 
 ```powershell
 node .\dist\cli.js catalog find "Azure SQL Database"
@@ -222,6 +224,8 @@ de archivos ni por la igualdad entre dos renderizadores.
 
 El calificador compara tambien los flujos seleccionados en cada vista:
 conservar una definicion global no compensa quitar su ruta interactiva.
+Los briefs actuales explicitan esa seleccion por vista, incluso `flows []`;
+`eval:prepare` copia esos requisitos a los nuevos ensayos.
 Las cifras archivadas conservan su calificador congelado y no se recalculan
 al corregir el script actual; no prueban la completitud de las rutas por vista.
 

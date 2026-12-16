@@ -42,9 +42,9 @@ No boundary placement is specified.
 
 ## Required views and routes
 
-- overview: overview, DOWN; components [clients, front-door, apim, agc, aks]; groups []; relationships [request-1, request-2, request-3, request-4].
-- data: data, DOWN; components [apim, aks, cosmos, sql, storage, redis]; groups []; relationships [read-cosmos, read-sql, read-storage, api-cache].
-- operations: operations, DOWN; components [clients, front-door, apim, agc, aks, entra, monitor, insights]; groups []; relationships [auth, metrics-front-door, metrics-apim, metrics-agc, metrics-aks, traces].
+- overview: overview, DOWN; components [clients, front-door, apim, agc, aks]; groups []; relationships [request-1, request-2, request-3, request-4]; flows [request].
+- data: data, DOWN; components [apim, aks, cosmos, sql, storage, redis]; groups []; relationships [read-cosmos, read-sql, read-storage, api-cache]; flows [].
+- operations: operations, DOWN; components [clients, front-door, apim, agc, aks, entra, monitor, insights]; groups []; relationships [auth, metrics-front-door, metrics-apim, metrics-agc, metrics-aks, traces]; flows [].
 - Flow request: request-1 -> request-2 -> request-3 -> request-4.
 
 Unlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments.

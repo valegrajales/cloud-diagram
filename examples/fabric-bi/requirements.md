@@ -43,9 +43,9 @@ Owners: workload = Workload team; platform = Platform team; consumer = Consumers
 
 ## Required views and routes
 
-- overview: overview, DOWN; components [source, pipeline, lakehouse, notebook, warehouse, semantic, powerbi, users]; groups []; relationships [extract, load, transform-read, transform-write, model-read, report-query, view-report].
-- storage: data, DOWN; components [pipeline, lakehouse, warehouse, onelake, notebook]; groups [ingest-stage, store-stage, process-stage]; relationships [load, lakehouse-storage, warehouse-storage, transform-read, transform-write].
-- realtime: data, DOWN; components [source, eventstream, eventhouse, users, powerbi, entra]; groups []; relationships [events, store-events, view-report, identity].
+- overview: overview, DOWN; components [source, pipeline, lakehouse, notebook, warehouse, semantic, powerbi, users]; groups []; relationships [extract, load, transform-read, transform-write, model-read, report-query, view-report]; flows [bi-query].
+- storage: data, DOWN; components [pipeline, lakehouse, warehouse, onelake, notebook]; groups [ingest-stage, store-stage, process-stage]; relationships [load, lakehouse-storage, warehouse-storage, transform-read, transform-write]; flows [].
+- realtime: data, DOWN; components [source, eventstream, eventhouse, users, powerbi, entra]; groups []; relationships [events, store-events, view-report, identity]; flows [realtime-path].
 - Flow bi-query: view-report -> report-query -> model-read.
 - Flow realtime-path: events -> store-events.
 

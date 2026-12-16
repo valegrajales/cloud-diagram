@@ -52,10 +52,10 @@ No boundary placement is specified.
 
 ## Required views and routes
 
-- overview: overview, RIGHT; components [clients, apim, domains]; groups []; relationships [client-api, domains-summary].
-- domain-services: data, DOWN; components [apim, profile, session, catalog, cart, orders, inventory, payments]; groups []; relationships [route-profile, route-session, route-catalog, route-cart, route-orders, route-inventory, route-payments, cart-session, inventory-catalog, orders-catalog].
-- nosql: data, DOWN; components [profile, profile-store, session, session-store, catalog, catalog-store, cart, cart-store]; groups []; relationships [store-profile, store-session, store-catalog, store-cart, cart-session].
-- relational: data, DOWN; components [orders, orders-store, inventory, inventory-store, payments, payments-store]; groups []; relationships [store-orders, store-inventory, store-payments].
+- overview: overview, RIGHT; components [clients, apim, domains]; groups []; relationships [client-api, domains-summary]; flows [].
+- domain-services: data, DOWN; components [apim, profile, session, catalog, cart, orders, inventory, payments]; groups []; relationships [route-profile, route-session, route-catalog, route-cart, route-orders, route-inventory, route-payments, cart-session, inventory-catalog, orders-catalog]; flows [].
+- nosql: data, DOWN; components [profile, profile-store, session, session-store, catalog, catalog-store, cart, cart-store]; groups []; relationships [store-profile, store-session, store-catalog, store-cart, cart-session]; flows [].
+- relational: data, DOWN; components [orders, orders-store, inventory, inventory-store, payments, payments-store]; groups []; relationships [store-orders, store-inventory, store-payments]; flows [].
 
 
 Unlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments.

@@ -17,7 +17,7 @@ for (const build of scenarios) {
     '\n\n## Directed operations (initiator -> destination)\n\n' + model.relationships.map(e =>
       `- ${e.id}: ${e.from} -> ${e.to}; ${e.kind}; ${e.label}; access ${e.access}${e.protocol ? `; protocol ${e.protocol}` : ''}; optional ${e.optional}.`).join('\n') +
     '\n\n## Required views and routes\n\n' + model.views.map(v =>
-      `- ${v.id}: ${v.kind}, ${v.direction}; components [${v.nodes.join(', ')}]; groups [${v.groups.join(', ')}]; relationships [${v.edges.join(', ')}].`).join('\n') +
+      `- ${v.id}: ${v.kind}, ${v.direction}; components [${v.nodes.join(', ')}]; groups [${v.groups.join(', ')}]; relationships [${v.edges.join(', ')}]; flows [${v.flows.join(', ')}].`).join('\n') +
     '\n' + model.flows.map(f => `- Flow ${f.id}: ${f.steps.join(' -> ')}.`).join('\n') +
     '\n\nUnlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments.\n';
   await writeFile(join(directory, 'requirements.md'), requirements);

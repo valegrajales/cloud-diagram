@@ -31,8 +31,8 @@ Owners: workload = Workload team; platform = Platform team; consumer = Consumers
 
 ## Required views and routes
 
-- overview: overview, RIGHT; components [source, conversion, adf, transform, sql, storage]; groups [onprem, azure]; relationships [extract-definitions, create-objects, ingest, write-sql, write-files].
-- data: data, DOWN; components [source, conversion, runtime, adf, transform, sql, storage]; groups [onprem, azure]; relationships [extract-definitions, create-objects, extract-records, orchestrate, ingest, write-sql, write-files].
+- overview: overview, RIGHT; components [source, conversion, adf, transform, sql, storage]; groups [onprem, azure]; relationships [extract-definitions, create-objects, ingest, write-sql, write-files]; flows [].
+- data: data, DOWN; components [source, conversion, runtime, adf, transform, sql, storage]; groups [onprem, azure]; relationships [extract-definitions, create-objects, extract-records, orchestrate, ingest, write-sql, write-files]; flows [].
 
 
 Unlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments.

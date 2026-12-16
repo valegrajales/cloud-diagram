@@ -81,6 +81,9 @@ las omitia aunque comprobara los flujos globales. Se corrige esa omision para
 futuras calificaciones; los puntajes, SHA256 y archivos de esta medicion historica
 permanecen intactos y no representan una recalificacion con el script corregido.
 Esas calificaciones historicas no prueban la completitud de las rutas por vista.
+Los briefs actuales de `examples` ahora explicitan tambien la seleccion de
+flujos por vista, incluidas las listas vacias. No se agregan esos requisitos
+retroactivamente a los insumos congelados de este suplemento.
 
 La revision independiente inspecciono los 24 registros, los doce briefs y
 los resultados reales, sin consultar skills, oraculos ni notas mecanicas.

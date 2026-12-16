@@ -27,8 +27,8 @@ Owners: workload = Workload team; platform = Platform team; consumer = Consumers
 
 ## Required views and routes
 
-- overview: overview, DOWN; components [researcher, intake, workflow, events, stream, store]; groups []; relationships [submit, approve, publish, consume, persist].
-- data: data, RIGHT; components [events, stream, store]; groups [workspace]; relationships [consume, persist].
+- overview: overview, DOWN; components [researcher, intake, workflow, events, stream, store]; groups []; relationships [submit, approve, publish, consume, persist]; flows [study].
+- data: data, RIGHT; components [events, stream, store]; groups [workspace]; relationships [consume, persist]; flows [].
 - Flow study: submit -> approve -> publish -> consume -> persist.
 
 Unlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments.
