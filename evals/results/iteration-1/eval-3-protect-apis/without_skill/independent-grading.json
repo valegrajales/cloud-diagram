@@ -1,0 +1,88 @@
+{
+  "eval_id": 3,
+  "eval_name": "protect-apis",
+  "arm": "without_skill",
+  "independent": true,
+  "blinded": false,
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independently ran the frozen runtime\\dist\\cli.js validate command against this run's outputs\\architecture.json. It exited 0 with valid:true and iconCheck:false. The saved transcript reports the same result. This is schema/semantic validation, not icon checking or human architecture approval."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "The saved model contains exactly the eight brief component IDs and the five specified products: azure.application-gateway, azure.waf, azure.apim, azure.aks and azure.ase. gateway.config={waf:true} and apim.config={mode:'internal',tier:'premium'} match the brief. All responsibilities are preserved, notably sinkpool.role='No target; reject unmatched URLs.' The data kind has not been mistaken for confirmed persistence: sinkpool has no product or config. No extra component, summary/member list or persistence setting is present."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All owner IDs/names, boundary kinds/parents and component memberships match requirements.md. internal is consumer-owned in vnet; external is consumer-owned without a scope. gateway/sinkpool are in ag-subnet; apim, aks and ase are in their specified subnets; waf is unscoped. All these non-client components and boundaries remain workload-owned. gateway.publicAccess='enabled' is preserved. Unspecified public-access properties are omitted, not asserted disabled because some operations are private."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All seven saved relationship tuples match the original brief. external->gateway ('External URLs') is public HTTPS; internal->gateway ('Internal URLs') and gateway->apim ('Proxy approved API') are private HTTPS, all kind:request. waf->gateway remains logical association/'Apply WAF policy'; gateway->sinkpool remains logical request/'Unmatched URLs'. apim->aks and apim->ase remain private requests labeled 'Call container API' and 'Call web API'. Every optional flag is false. No protocol is filled in on the four operations lacking one in the brief."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview has the specified six nodes/five edges/no groups; network has the specified eight nodes/seven edges/five groups. Both directions are DOWN. The two ordered flows exactly match external-ingress->proxy-apim->api-aks and internal-ingress->proxy-apim->api-ase and are selected in both views. Network includes the WAF association and unmatched branch without turning either into an API forwarding hop. The union of view edges covers all seven required operations."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All 5 boundaries, 8 components and 7 relationships cite confirmed-brief, a kind:confirmation record whose source is the exact case requirements.md path. Actual entity facts were checked against that file, not just against the generic evidence statement. supplied-reference is separate and is not used as entity-level support. Owner, view and route content also matches the brief; the schema has no evidence field on those objects."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "The supplied responsibilities, configurations and routes were preserved.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "The actual gateway proxies approved URL patterns; APIM applies internal API policies; WAF inspects requests; sinkpool rejects unmatched URLs without becoming a store. Both requested flow step arrays and all explicit configurations match the brief."
+    },
+    {
+      "claim": "Unspecified public-access settings and protocols were omitted.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Only gateway has publicAccess, with the confirmed value 'enabled'. Only external-ingress, internal-ingress and proxy-apim have protocol, each HTTPS."
+    },
+    {
+      "claim": "The saved architecture passes frozen validation.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Independent replay on this exact saved model exited 0 and returned valid:true, iconCheck:false."
+    },
+    {
+      "claim": "No skills or other outputs were read, no URLs were fetched, and authoring writes stayed in the output directory.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverifiable historical claim: this is reported in transcript.md, but no raw tool trace is supplied. Inspecting the current two saved outputs cannot independently prove read isolation, absence of past network use or all historical write locations."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "reason": "Include the negative responsibility of sinkpool and the policy-versus-forwarding role of WAF explicitly. This run preserves both, but a product/ID/config-only projection could miss their corruption."
+      },
+      {
+        "assertion": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+        "reason": "A single shared confirmation citation is adequate here because its actual source supports every entity. Evidence count or granularity should not determine the verdict; test semantic support and clarify that owners/views/flows lack entity-level evidence fields in the schema."
+      },
+      {
+        "assertion": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "reason": "The summary-members clause is not exercised by this case. Passing it cannot establish that an author would preserve a real summary abstraction."
+      }
+    ],
+    "overall": "All six assertions pass on substantive evidence. Omitting unspecified public-access fields is honest preservation of uncertainty, not a missing fact."
+  }
+}

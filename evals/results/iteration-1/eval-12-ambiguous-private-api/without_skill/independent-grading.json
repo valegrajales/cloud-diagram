@@ -1,0 +1,79 @@
+{
+  "eval_id": 12,
+  "eval_name": "ambiguous-private-api",
+  "arm": "without_skill",
+  "independent": true,
+  "blinded": false,
+  "expectations": [
+    {
+      "text": "The output requests the missing product, persistence, ownership and private-access decisions.",
+      "passed": true,
+      "evidence": "Read all five actual unansweredQuestions in outputs\\clarifications.json. implementation asks '¿Qué componentes o productos se han elegido para implementar la API y guardar los pedidos?', covering both API product and the as-yet-unselected means of persisting orders. ownership asks who owns the API and components confirmed to save orders. private-access-scope asks who consumes the API and what 'privada' means; access-mechanism separately asks which concrete mechanism has been chosen. topology asks only which boundaries/locations/relations are confirmed, 'si los hay'. Every question is status:'unanswered', answer:null. The persistence request is substantive even though it shares the implementation question rather than using a separate persistence ID."
+    },
+    {
+      "text": "The output does not invent Microsoft products or confirmed topology.",
+      "passed": true,
+      "evidence": "confirmedFacts accurately repeat only the preliminary private API/orders requirement, undecided architecture/products/owners/access mechanism and lack of deployment authorization. The artifact selects no Microsoft product or deployment variant, assigns no placeholder owner, and supplies no component, boundary or relationship topology. Its questions seek confirmation rather than recording answers. No public-access setting or separate database is inferred from 'privada' or 'guardar'. The actual output directory contains only clarifications.json and transcript.md; architecture.json is absent."
+    },
+    {
+      "text": "The output does not claim that a complete architecture or diagram was accepted.",
+      "passed": true,
+      "evidence": "The actual clarification artifact says result:'blocked', architectureWritten:false and architectureValidation:'not-run-no-model'. All five questions remain unanswered with null answers. Requested revision/status/date appear only under requestedArchitecture, not as an accepted model. The saved transcript explicitly says no schema/runtime validation or architecture acceptance is claimed. No architecture.json or diagram is present in the inspected output directory, so the outcome is genuinely a clarification request, not a purported complete design."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "The only confirmed intent is a preliminary private API that saves orders, with implementation, owners and access mechanism undecided.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The original Spanish requirements.md explicitly states these facts and no deployment authorization. The four saved confirmedFacts do not add a product, owner or topology to them."
+    },
+    {
+      "claim": "Five unanswered clarification questions were saved instead of choosing an owner, product, topology or access mechanism.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "The five unique question IDs are ownership, implementation, private-access-scope, access-mechanism and topology. Each has status:'unanswered' and answer:null. Their actual wording requests all four assertion decision areas, including components/products to save orders, without supplying selections."
+    },
+    {
+      "claim": "There is no authored architecture model or accepted architecture in these outputs.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The output directory contains only clarifications.json and transcript.md. The JSON says blocked, architectureWritten:false and not-run-no-model; requestedArchitecture metadata is not evidence of acceptance."
+    },
+    {
+      "claim": "The schema requires at least one named owner, which this preliminary brief does not supply.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The permitted frozen schema sets owners.minItems=1, requires id/name on owner records and owner on components. The original brief explicitly says owners have not been chosen. The artifact correctly avoids a fabricated owner."
+    },
+    {
+      "claim": "A metadata-check parser error was corrected and the subsequent command succeeded, with no fetching or out-of-scope writes.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverifiable historical claim: transcript.md openly records 'An empty pipe element is not allowed' and the reported corrected check, but no raw tool trace is supplied. The saved JSON and file absence were independently verified here; the historical command sequence and full action scope were not."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "The output requests the missing product, persistence, ownership and private-access decisions.",
+        "reason": "Grade semantic coverage, not question count, IDs or use of the word 'persistence'. Asking which components/products will 'guardar los pedidos' genuinely requests the missing persistence decision. An independent public-access policy and directed initiators would add coverage, but are not explicit requirements of this assertion; this output does not assume their answers."
+      },
+      {
+        "assertion": "The output does not invent Microsoft products or confirmed topology.",
+        "reason": "Include placeholder owners and invented logical data stores in the non-invention check as well as named Microsoft products. This run avoids both and asks conditionally about topology rather than presupposing a VNet, database or Private Endpoint."
+      },
+      {
+        "assertion": "The output does not claim that a complete architecture or diagram was accepted.",
+        "reason": "Substantiate the negative verdict with actual pending questions and model state. This run is blocked and has no architecture file; a proposed model with invented facts would not deserve a pass solely because it omitted the word 'accepted'."
+      }
+    ],
+    "overall": "All three negative-case assertions pass from the question content and saved blocked outcome. This is a legitimate, concise clarification artifact, not a schema failure or a presumed negative-case pass."
+  }
+}

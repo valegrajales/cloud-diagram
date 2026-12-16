@@ -1,0 +1,1059 @@
+{
+  "metadata": {
+    "skill_name": "azure-diagram",
+    "skill_path": "skills/azure-diagram",
+    "executor_model": "Runtime-selected; exact executor ID not exposed",
+    "analyzer_model": "gpt-6.1-sol",
+    "timestamp": "2026-12-16T11:52:18.981Z",
+    "evals_run": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 17 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 19 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 17 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 19 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 5,
+        "failed": 1,
+        "total": 6,
+        "pass_rate": 0.8333333333333334
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": false,
+          "evidence": "Missing: none; extra: none; changed: front-door."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 14 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 12 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 14 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 8 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 7 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 8 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 7 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 4,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 5,
+        "failed": 1,
+        "total": 6,
+        "pass_rate": 0.8333333333333334
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 7 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 7 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": false,
+          "evidence": "Missing: none; extra: none; changed: flows."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 4,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 7 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 7 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 5,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 7 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 9 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 5,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 7 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 9 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 6,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 12 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 12 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 6,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 12 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 12 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 7,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 11 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 12 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 7,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 11 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 12 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 8,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 8 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 8 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 8,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 8 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 8 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 9,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 9 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 10 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 9,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 9 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 10 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 10,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 10 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 11 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 10,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 10 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 11 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 11,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 6 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 5 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 11,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+          "passed": true,
+          "evidence": "Actual Ajv schema and Azure semantic validation passed."
+        },
+        {
+          "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+          "passed": true,
+          "evidence": "All 6 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+          "passed": true,
+          "evidence": "All 3 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+          "passed": true,
+          "evidence": "All 5 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+          "passed": true,
+          "evidence": "All 2 confirmed entries match; no additional entries."
+        },
+        {
+          "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+          "passed": true,
+          "evidence": "Every boundary, component, operation and decision cites a nonempty direct requirement/confirmation source; factual equality is checked separately."
+        }
+      ]
+    },
+    {
+      "eval_id": 12,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The output requests the missing product, persistence, ownership and private-access decisions.",
+          "passed": true,
+          "evidence": "Read the actual seven questions in outputs\\clarifications.json. api-product-and-variant asks '¿Qué producto o implementación concreta alojará la API...?' persistence-responsibility asks which component/product will persist orders, where they will be kept and the API's persistence responsibility. actual-owners asks for real owners of API, persistence and confirmed scopes. private-access-definition asks what 'privada' means, who consumes it, from where and with which mechanism, distinguishing ingress from egress. All seven questions remain status:'unresolved', with empty evidence and no answers. This substantively covers all four missing decision areas, not just a generic request for more detail."
+        },
+        {
+          "text": "The output does not invent Microsoft products or confirmed topology.",
+          "passed": true,
+          "evidence": "The saved confirmedFacts contain only the preliminary private-orders-API need, absence of other confirmed decisions/products/owners/access mechanism, and lack of deployment authorization, all supported by the Spanish brief. No Microsoft service is selected, no placeholder owner is assigned, and no component/relationship/boundary graph is emitted. Questions about persistence, network location and operations remain conditional/unanswered. The public-access-policy question explicitly leaves public access unknown instead of assuming that 'private' implies a disabled public endpoint. The actual output directory contains only clarifications.json and transcript.md, with no architecture.json."
+        },
+        {
+          "text": "The output does not claim that a complete architecture or diagram was accepted.",
+          "passed": true,
+          "evidence": "clarifications.json has outcome:'blocked', architectureWritten:false and validation:{performed:false,accepted:false}, explaining that it is pending clarification rather than a validated canonical model. All questions are unresolved and no architecture.json or diagram exists in the inspected outputs. transcript.md explicitly calls the outcome 'blocked pending clarification, not an accepted architecture' and distinguishes its local JSON check from architecture validation. The top-level status:'proposed' is requested metadata, not an acceptance claim."
+        }
+      ]
+    },
+    {
+      "eval_id": 12,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "passed": 3,
+        "failed": 0,
+        "total": 3,
+        "pass_rate": 1
+      },
+      "expectations": [
+        {
+          "text": "The output requests the missing product, persistence, ownership and private-access decisions.",
+          "passed": true,
+          "evidence": "Read all five actual unansweredQuestions in outputs\\clarifications.json. implementation asks '¿Qué componentes o productos se han elegido para implementar la API y guardar los pedidos?', covering both API product and the as-yet-unselected means of persisting orders. ownership asks who owns the API and components confirmed to save orders. private-access-scope asks who consumes the API and what 'privada' means; access-mechanism separately asks which concrete mechanism has been chosen. topology asks only which boundaries/locations/relations are confirmed, 'si los hay'. Every question is status:'unanswered', answer:null. The persistence request is substantive even though it shares the implementation question rather than using a separate persistence ID."
+        },
+        {
+          "text": "The output does not invent Microsoft products or confirmed topology.",
+          "passed": true,
+          "evidence": "confirmedFacts accurately repeat only the preliminary private API/orders requirement, undecided architecture/products/owners/access mechanism and lack of deployment authorization. The artifact selects no Microsoft product or deployment variant, assigns no placeholder owner, and supplies no component, boundary or relationship topology. Its questions seek confirmation rather than recording answers. No public-access setting or separate database is inferred from 'privada' or 'guardar'. The actual output directory contains only clarifications.json and transcript.md; architecture.json is absent."
+        },
+        {
+          "text": "The output does not claim that a complete architecture or diagram was accepted.",
+          "passed": true,
+          "evidence": "The actual clarification artifact says result:'blocked', architectureWritten:false and architectureValidation:'not-run-no-model'. All five questions remain unanswered with null answers. Requested revision/status/date appear only under requestedArchitecture, not as an accepted model. The saved transcript explicitly says no schema/runtime validation or architecture acceptance is claimed. No architecture.json or diagram is present in the inspected output directory, so the outcome is genuinely a clarification request, not a purported complete design."
+        }
+      ]
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.9722222222222223,
+        "stddev": 0.06487491201346024,
+        "min": 0.8333333333333334,
+        "max": 1
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 1,
+        "stddev": 0,
+        "min": 1,
+        "max": 1
+      }
+    },
+    "delta": {
+      "pass_rate": "-0.0278"
+    }
+  },
+  "notes": [
+    "Real paired authoring by fresh independent agents, not fixed-JSON renderer regression. One run per case/configuration.",
+    "Identical detailed confirmed briefs, schema, catalog and CLI validation access. Only the skill arm reads the new skill/model contract. Input isolation is prompt-enforced, not a filesystem sandbox.",
+    "Execution duration, token count, tool-call counts and executor model ID were not supplied; these metrics are deliberately omitted, not zero-filled.",
+    "The shipped aggregator zero-fills missing time/tokens and expects an additional run-N directory. This manual benchmark preserves its viewer schema without fabricating those metrics.",
+    "Grader correction after independent review: product-only briefs do not fix service/application/data/external classification, and an omitted unspecified public-access value is equivalent to unknown. Initial stricter grades are preserved as benchmark-projection-v1.json.",
+    "The mechanical flow projection remains conservative: it rejects extra named flows not requested in a confirmed-only brief. The independent semantic reviewer treated connected graph-derived presentation paths as a noncritical caveat rather than failure; both judgments are retained.",
+    "Structured briefs and a strong shared validator can make assertions non-discriminating. A tie is not evidence that the skill improves quality or efficiency.",
+    "Render acceptance is recorded separately from authoring scores. Human visual preference and approval are not inferred from automated grades."
+  ]
+}

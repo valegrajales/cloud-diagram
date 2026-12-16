@@ -1,0 +1,454 @@
+{
+  "schemaVersion": "1.0",
+  "id": "private-web-pilot",
+  "title": "Private web application",
+  "purpose": "Confirmed simulation for architecture communication, not a deployment.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "Only the products, placements and directed operations explicitly listed in this simulation."
+    ],
+    "excluded": [
+      "Availability, regions, SKUs and security settings not explicitly stated.",
+      "Deployment and operational security certification."
+    ]
+  },
+  "owners": [
+    {
+      "id": "workload",
+      "name": "Workload team"
+    },
+    {
+      "id": "platform",
+      "name": "Platform team"
+    },
+    {
+      "id": "consumer",
+      "name": "Consumers"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "requirements",
+      "kind": "requirement",
+      "source": "private-web-pilot/requirements.md",
+      "statement": "The component, boundary and directed-flow lists in this simulation are explicitly confirmed."
+    },
+    {
+      "id": "reference",
+      "kind": "reference",
+      "source": "https://learn.microsoft.com/en-us/azure/architecture/icons/",
+      "statement": "Structural inspiration only; unlisted products and settings are out of scope."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "subscription",
+      "name": "Workload subscription",
+      "kind": "subscription",
+      "owner": "workload",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "vnet",
+      "name": "Workload VNet",
+      "kind": "vnet",
+      "owner": "workload",
+      "parent": "subscription",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "gateway-subnet",
+      "name": "Application Gateway subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "vnet",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "endpoints-subnet",
+      "name": "Private Endpoint subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "vnet",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "integration-subnet",
+      "name": "App integration subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "vnet",
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "clients",
+      "name": "Public clients",
+      "kind": "actor",
+      "role": "Initiate web requests",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "gateway",
+      "name": "Web gateway + WAF",
+      "kind": "service",
+      "service": "azure.application-gateway",
+      "role": "Inspect and proxy web traffic",
+      "owner": "workload",
+      "memberships": [
+        "gateway-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "config": {
+        "waf": true
+      },
+      "publicAccess": "enabled"
+    },
+    {
+      "id": "waf",
+      "name": "WAF policy",
+      "kind": "service",
+      "service": "azure.waf",
+      "role": "Application Gateway request protection",
+      "owner": "workload",
+      "memberships": [
+        "subscription"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "app-endpoint",
+      "name": "Web private endpoint",
+      "kind": "service",
+      "service": "azure.private-endpoint",
+      "role": "Private inbound interface",
+      "owner": "workload",
+      "memberships": [
+        "endpoints-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "config": {
+        "target": "app"
+      }
+    },
+    {
+      "id": "app",
+      "name": "Web application",
+      "kind": "service",
+      "service": "azure.app-service",
+      "role": "Process requests and persist orders",
+      "owner": "workload",
+      "memberships": [
+        "subscription"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "publicAccess": "unknown",
+      "config": {
+        "hosting": "multitenant",
+        "integrationSubnet": "integration-subnet"
+      }
+    },
+    {
+      "id": "sql-endpoint",
+      "name": "SQL private endpoint",
+      "kind": "service",
+      "service": "azure.private-endpoint",
+      "role": "Private database interface",
+      "owner": "workload",
+      "memberships": [
+        "endpoints-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "config": {
+        "target": "sql"
+      }
+    },
+    {
+      "id": "sql",
+      "name": "Orders database",
+      "kind": "service",
+      "service": "azure.sql-database",
+      "role": "Persist orders",
+      "owner": "workload",
+      "memberships": [
+        "subscription"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "publicAccess": "unknown",
+      "config": {
+        "persists": true
+      }
+    },
+    {
+      "id": "dns",
+      "name": "Private DNS zones",
+      "kind": "service",
+      "service": "azure.private-dns",
+      "role": "Resolve app and SQL private names",
+      "owner": "workload",
+      "memberships": [
+        "subscription"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "persistence",
+      "name": "Orders persistence",
+      "kind": "summary",
+      "role": "Private data path; open detail",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": [
+        "requirements"
+      ],
+      "members": [
+        "sql-endpoint",
+        "sql"
+      ],
+      "detailView": "data"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "ingress",
+      "from": "clients",
+      "to": "gateway",
+      "kind": "request",
+      "label": "1 Web request",
+      "access": "public",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ],
+      "protocol": "HTTPS"
+    },
+    {
+      "id": "waf-policy",
+      "from": "waf",
+      "to": "gateway",
+      "kind": "association",
+      "label": "WAF policy",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "gateway-app-pe",
+      "from": "gateway",
+      "to": "app-endpoint",
+      "kind": "request",
+      "label": "2 Proxy request",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ],
+      "protocol": "HTTPS"
+    },
+    {
+      "id": "app-pe-link",
+      "from": "app-endpoint",
+      "to": "app",
+      "kind": "private-link",
+      "label": "3 Private Link",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "outbound-integration",
+      "from": "app",
+      "to": "integration-subnet",
+      "kind": "vnet-integration",
+      "label": "4 Outbound integration",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "integration-sql-pe",
+      "from": "integration-subnet",
+      "to": "sql-endpoint",
+      "kind": "write",
+      "label": "5 Write orders",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ],
+      "protocol": "TDS/TLS"
+    },
+    {
+      "id": "sql-pe-link",
+      "from": "sql-endpoint",
+      "to": "sql",
+      "kind": "private-link",
+      "label": "6 Private Link",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "dns-vnet",
+      "from": "dns",
+      "to": "vnet",
+      "kind": "dns-link",
+      "label": "VNet DNS link",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "data-summary",
+      "from": "app",
+      "to": "persistence",
+      "kind": "association",
+      "label": "Data path in detail",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "web-request",
+      "name": "Public ingress to application",
+      "steps": [
+        "ingress",
+        "gateway-app-pe",
+        "app-pe-link"
+      ]
+    },
+    {
+      "id": "order-write",
+      "name": "Application writes orders",
+      "steps": [
+        "outbound-integration",
+        "integration-sql-pe",
+        "sql-pe-link"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "Solution",
+      "question": "What is the main solution path?",
+      "kind": "overview",
+      "nodes": [
+        "clients",
+        "gateway",
+        "app-endpoint",
+        "app",
+        "persistence"
+      ],
+      "groups": [],
+      "edges": [
+        "ingress",
+        "gateway-app-pe",
+        "app-pe-link",
+        "data-summary"
+      ],
+      "flows": [
+        "web-request"
+      ],
+      "direction": "RIGHT"
+    },
+    {
+      "id": "network",
+      "title": "Inbound & DNS",
+      "question": "How do WAF, private inbound and DNS relate without placing App Service inside the VNet?",
+      "kind": "network",
+      "nodes": [
+        "gateway",
+        "waf",
+        "app-endpoint",
+        "app",
+        "dns"
+      ],
+      "groups": [
+        "subscription",
+        "vnet",
+        "gateway-subnet",
+        "endpoints-subnet"
+      ],
+      "edges": [
+        "waf-policy",
+        "gateway-app-pe",
+        "app-pe-link",
+        "dns-vnet"
+      ],
+      "flows": [],
+      "direction": "RIGHT"
+    },
+    {
+      "id": "data",
+      "title": "Data path",
+      "question": "Who initiates each operation and who owns the persisted data?",
+      "kind": "data",
+      "nodes": [
+        "app",
+        "sql-endpoint",
+        "sql"
+      ],
+      "groups": [
+        "integration-subnet",
+        "vnet"
+      ],
+      "edges": [
+        "outbound-integration",
+        "integration-sql-pe",
+        "sql-pe-link"
+      ],
+      "flows": [
+        "order-write"
+      ],
+      "direction": "RIGHT"
+    }
+  ]
+}

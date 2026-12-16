@@ -1,0 +1,10 @@
+{
+  "skill": "azure-diagram",
+  "skill_sha256": "a17e695cd767ac7e70160470987df6b68b1ca67385bb7deab65475351bbb7d50",
+  "model_contract_sha256": "9980e0f158dae2eb514caafc67613e428a251a60fc3e0aa1fbc2a5be23f3d434",
+  "boundary": "Fresh independent runtime agents; input allowlist is prompt-enforced, not a filesystem sandbox.",
+  "paired_conditions": "Identical brief, schema, catalog and CLI validation access. Only the with_skill arm reads the new skill and model contract.",
+  "engine_regressions": "Separate fixed-model rendering matrix; not counted as skill runs.",
+  "validation_runtime": "Frozen runtime/ copy prevents concurrent renderer builds from affecting authoring runs.",
+  "measurement": "One real authoring run per case/configuration. Missing model runtime or token telemetry stays unmeasured, never zero-filled."
+}

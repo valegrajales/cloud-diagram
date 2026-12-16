@@ -1,0 +1,94 @@
+{
+  "eval_id": 6,
+  "eval_name": "fabric-bi",
+  "arm": "without_skill",
+  "independent": true,
+  "blinded": false,
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent replay of the frozen runtime validator on this run's actual architecture.json exited 0 and returned valid:true, iconCheck:false. The saved transcript reports the same result. No rendering, icon or deployment acceptance is implied."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "The actual model has exactly the 12 supplied components, 11 exact product IDs and the actor users. All responsibilities are preserved verbatim, including eventstream 'Ingest events independently.', onelake 'Unified logical storage.' and semantic 'Model enterprise measures.' lakehouse, warehouse and eventhouse alone have config.persists:true and retain their distinct table/dimensional/event responsibilities. No extra product, summary/member abstraction, OneLake persistence setting or source-database persistence setting is inferred."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "The original three owners and four functional boundaries match. The supplied ingest/store/process/serve memberships are unchanged; source, entra and users remain unscoped. entra is owned by platform, users by consumer and all other components/stages by workload. No stage is retyped as a subnet. Unspecified publicAccess fields are absent rather than guessed from Fabric, SQL or identity products."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All 12 relationship tuples were independently compared with requirements.md and match, including pipeline-initiated source reads, notebook-initiated lakehouse reads and writes to warehouse, semantic->warehouse reads, powerbi->semantic reads, users->powerbi requests and users->entra identity. lakehouse/warehouse->onelake remain associations. events is source->eventstream, kind:event, label 'Emit CDC events', optional:true; store-events remains a nonoptional write to eventhouse. Every access value is logical, all other optional flags false, and protocols remain unspecified/omitted."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview, storage and realtime exactly preserve the original node, group and edge selections, kinds and DOWN directions. The three view edge sets cover all 12 operations. bi-query preserves view-report->report-query->model-read and is selected in overview; realtime-path preserves events->store-events and is selected in realtime. Both paths are connected in the operation direction. The coexistence of users/reporting and event ingestion in realtime is not misrepresented as an unconfirmed eventhouse-to-report connection."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All 28 evidence-bearing entities (4 boundaries, 12 components, 12 relationships) cite confirmed-brief, a confirmation sourced to the exact case requirements.md. Their actual facts were checked against that source. brief-constraints is separately a requirement and supplied-reference separately a reference; no entity relies only on the latter. Owner, flow and view content is also supported by the brief, although those schema objects have no evidence field."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "All confirmed responsibilities and the three explicit persistence configurations were encoded.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "All 12 role strings retain the brief's meanings, including independent ingestion, logical OneLake, concrete persistence targets and semantic/report query duties. Only lakehouse, warehouse and eventhouse have persists:true."
+    },
+    {
+      "claim": "bi-query is associated with overview and realtime-path with realtime, where their steps are present.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Both flow arrays match the supplied ordered operations; each is included in the named view's flows list and all its steps occur in that view's edges."
+    },
+    {
+      "claim": "No unspecified protocol, public-access, hosting, region or redundancy setting was added.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The actual components have only the three supplied persists configurations, no publicAccess fields or hosting configuration; relationships have no protocol properties, and there are no region/zone boundaries."
+    },
+    {
+      "claim": "The saved architecture passes frozen validation.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "This review's independent replay exited 0 with valid:true and iconCheck:false."
+    },
+    {
+      "claim": "No skills, other outputs or reference URLs were read/fetched, and writes stayed inside this output directory.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverifiable historical claim: transcript.md reports this isolation, but no raw execution log is supplied. The actual saved facts do not require accepting that historical process claim."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "reason": "Include role-level meaning, especially independent event ingestion, logical OneLake storage and the distinct persistence responsibilities. This output is correct, but node/product/persistence equality alone would not prove those meanings were preserved."
+      },
+      {
+        "assertion": "The requested view selections and connected flows are preserved and cover the required graph.",
+        "reason": "Retain exact edge checks rather than requiring arbitrary connectivity between all realtime nodes. The brief intentionally supplies separate ingestion, report-viewing and identity operations and does not confirm an eventhouse-to-report path."
+      },
+      {
+        "assertion": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+        "reason": "A generic shared confirmation should pass when its source genuinely supports each fact, as here. Neither citation count nor kind alone establishes semantic support. Clarify that owners, views and flows have no entity evidence fields."
+      }
+    ],
+    "overall": "All six assertions pass from the actual output, not merely the transcript. The case exercises substantial data/role semantics, but not summary membership preservation."
+  }
+}

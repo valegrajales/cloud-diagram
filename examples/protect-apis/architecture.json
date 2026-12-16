@@ -1,0 +1,388 @@
+{
+  "schemaVersion": "1.0",
+  "id": "protect-apis",
+  "title": "Protect APIs",
+  "purpose": "Confirmed simulation for architecture communication, not a deployment.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "Only the products, placements and directed operations explicitly listed in this simulation."
+    ],
+    "excluded": [
+      "Availability, regions, SKUs and security settings not explicitly stated.",
+      "Deployment and operational security certification."
+    ]
+  },
+  "owners": [
+    {
+      "id": "workload",
+      "name": "Workload team"
+    },
+    {
+      "id": "platform",
+      "name": "Platform team"
+    },
+    {
+      "id": "consumer",
+      "name": "Consumers"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "requirements",
+      "kind": "requirement",
+      "source": "protect-apis/requirements.md",
+      "statement": "The component, boundary and directed-flow lists in this simulation are explicitly confirmed."
+    },
+    {
+      "id": "reference",
+      "kind": "reference",
+      "source": "https://learn.microsoft.com/en-us/azure/architecture/web-apps/api-management/architectures/protect-apis",
+      "statement": "Structural inspiration only; unlisted products and settings are out of scope."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "vnet",
+      "name": "API VNet",
+      "kind": "vnet",
+      "owner": "workload",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "ag-subnet",
+      "name": "AG subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "vnet",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "apim-subnet",
+      "name": "APIM subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "vnet",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "aks-subnet",
+      "name": "AKS subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "vnet",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "ase-subnet",
+      "name": "ASE subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "vnet",
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "external",
+      "name": "External clients",
+      "kind": "actor",
+      "role": "Call external API URLs",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "internal",
+      "name": "Internal clients",
+      "kind": "actor",
+      "role": "Call internal API URLs",
+      "owner": "consumer",
+      "memberships": [
+        "vnet"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "gateway",
+      "name": "API web gateway",
+      "kind": "service",
+      "service": "azure.application-gateway",
+      "role": "Proxy approved URL patterns",
+      "owner": "workload",
+      "memberships": [
+        "ag-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "config": {
+        "waf": true
+      },
+      "publicAccess": "enabled"
+    },
+    {
+      "id": "waf",
+      "name": "API WAF policy",
+      "kind": "service",
+      "service": "azure.waf",
+      "role": "Inspect incoming requests",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "apim",
+      "name": "Internal API gateway",
+      "kind": "service",
+      "service": "azure.apim",
+      "role": "Apply internal API policies",
+      "owner": "workload",
+      "memberships": [
+        "apim-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "config": {
+        "mode": "internal",
+        "tier": "premium"
+      }
+    },
+    {
+      "id": "aks",
+      "name": "Container APIs",
+      "kind": "service",
+      "service": "azure.aks",
+      "role": "Host container backends",
+      "owner": "workload",
+      "memberships": [
+        "aks-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "ase",
+      "name": "Isolated web APIs",
+      "kind": "service",
+      "service": "azure.ase",
+      "role": "Host isolated web backends",
+      "owner": "workload",
+      "memberships": [
+        "ase-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "sinkpool",
+      "name": "Empty sinkpool",
+      "kind": "data",
+      "role": "No target; reject unmatched URLs",
+      "owner": "workload",
+      "memberships": [
+        "ag-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "external-ingress",
+      "from": "external",
+      "to": "gateway",
+      "kind": "request",
+      "label": "External URLs",
+      "access": "public",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ],
+      "protocol": "HTTPS"
+    },
+    {
+      "id": "internal-ingress",
+      "from": "internal",
+      "to": "gateway",
+      "kind": "request",
+      "label": "Internal URLs",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ],
+      "protocol": "HTTPS"
+    },
+    {
+      "id": "proxy-apim",
+      "from": "gateway",
+      "to": "apim",
+      "kind": "request",
+      "label": "Proxy approved API",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ],
+      "protocol": "HTTPS"
+    },
+    {
+      "id": "apply-waf",
+      "from": "waf",
+      "to": "gateway",
+      "kind": "association",
+      "label": "Apply WAF policy",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "unmatched",
+      "from": "gateway",
+      "to": "sinkpool",
+      "kind": "request",
+      "label": "Unmatched URLs",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "api-aks",
+      "from": "apim",
+      "to": "aks",
+      "kind": "request",
+      "label": "Call container API",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "api-ase",
+      "from": "apim",
+      "to": "ase",
+      "kind": "request",
+      "label": "Call web API",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "external-api",
+      "name": "External API request",
+      "steps": [
+        "external-ingress",
+        "proxy-apim",
+        "api-aks"
+      ]
+    },
+    {
+      "id": "internal-api",
+      "name": "Internal API request",
+      "steps": [
+        "internal-ingress",
+        "proxy-apim",
+        "api-ase"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "API paths",
+      "question": "What is the main solution path?",
+      "kind": "overview",
+      "nodes": [
+        "external",
+        "internal",
+        "gateway",
+        "apim",
+        "aks",
+        "ase"
+      ],
+      "groups": [],
+      "edges": [
+        "external-ingress",
+        "internal-ingress",
+        "proxy-apim",
+        "api-aks",
+        "api-ase"
+      ],
+      "flows": [
+        "external-api",
+        "internal-api"
+      ],
+      "direction": "DOWN"
+    },
+    {
+      "id": "network",
+      "title": "Network controls",
+      "question": "Where do connections enter, leave and cross boundaries?",
+      "kind": "network",
+      "nodes": [
+        "external",
+        "internal",
+        "gateway",
+        "waf",
+        "apim",
+        "aks",
+        "ase",
+        "sinkpool"
+      ],
+      "groups": [
+        "vnet",
+        "ag-subnet",
+        "apim-subnet",
+        "aks-subnet",
+        "ase-subnet"
+      ],
+      "edges": [
+        "external-ingress",
+        "internal-ingress",
+        "proxy-apim",
+        "apply-waf",
+        "unmatched",
+        "api-aks",
+        "api-ase"
+      ],
+      "flows": [
+        "external-api",
+        "internal-api"
+      ],
+      "direction": "DOWN"
+    }
+  ]
+}

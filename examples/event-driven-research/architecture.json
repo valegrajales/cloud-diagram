@@ -1,0 +1,261 @@
+{
+  "schemaVersion": "1.0",
+  "id": "event-driven-research",
+  "title": "Event-driven research intake",
+  "purpose": "Confirmed simulation for architecture communication, not a deployment.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "Only the products, placements and directed operations explicitly listed in this simulation."
+    ],
+    "excluded": [
+      "Availability, regions, SKUs and security settings not explicitly stated.",
+      "Deployment and operational security certification."
+    ]
+  },
+  "owners": [
+    {
+      "id": "workload",
+      "name": "Workload team"
+    },
+    {
+      "id": "platform",
+      "name": "Platform team"
+    },
+    {
+      "id": "consumer",
+      "name": "Consumers"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "requirements",
+      "kind": "requirement",
+      "source": "event-driven-research/requirements.md",
+      "statement": "The component, boundary and directed-flow lists in this simulation are explicitly confirmed."
+    },
+    {
+      "id": "reference",
+      "kind": "reference",
+      "source": "Unseen acceptance scenario",
+      "statement": "Structural inspiration only; unlisted products and settings are out of scope."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "workspace",
+      "name": "Research workspace",
+      "kind": "workspace",
+      "owner": "workload",
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "researcher",
+      "name": "Researcher",
+      "kind": "actor",
+      "role": "Submit a study request",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "intake",
+      "name": "Research intake",
+      "kind": "service",
+      "service": "power-platform.apps",
+      "role": "Capture study request",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "workflow",
+      "name": "Approval workflow",
+      "kind": "service",
+      "service": "power-platform.automate",
+      "role": "Approve and publish request",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "events",
+      "name": "Study events",
+      "kind": "service",
+      "service": "azure.event-hubs",
+      "role": "Buffer approved requests",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "stream",
+      "name": "Study event ingestion",
+      "kind": "service",
+      "service": "fabric.eventstream",
+      "role": "Ingest approved requests",
+      "owner": "workload",
+      "memberships": [
+        "workspace"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "store",
+      "name": "Study event history",
+      "kind": "service",
+      "service": "fabric.eventhouse",
+      "role": "Persist event history",
+      "owner": "workload",
+      "memberships": [
+        "workspace"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "config": {
+        "persists": true
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "submit",
+      "from": "researcher",
+      "to": "intake",
+      "kind": "request",
+      "label": "Submit study",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "approve",
+      "from": "intake",
+      "to": "workflow",
+      "kind": "request",
+      "label": "Request approval",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "publish",
+      "from": "workflow",
+      "to": "events",
+      "kind": "event",
+      "label": "Publish approved study",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "consume",
+      "from": "events",
+      "to": "stream",
+      "kind": "event",
+      "label": "Deliver study event",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "persist",
+      "from": "stream",
+      "to": "store",
+      "kind": "write",
+      "label": "Write event history",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "study",
+      "name": "Approved study",
+      "steps": [
+        "submit",
+        "approve",
+        "publish",
+        "consume",
+        "persist"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "Research intake",
+      "question": "What is the main solution path?",
+      "kind": "overview",
+      "nodes": [
+        "researcher",
+        "intake",
+        "workflow",
+        "events",
+        "stream",
+        "store"
+      ],
+      "groups": [],
+      "edges": [
+        "submit",
+        "approve",
+        "publish",
+        "consume",
+        "persist"
+      ],
+      "flows": [
+        "study"
+      ],
+      "direction": "DOWN"
+    },
+    {
+      "id": "data",
+      "title": "Research persistence",
+      "question": "Who initiates each operation and who owns the persisted data?",
+      "kind": "data",
+      "nodes": [
+        "events",
+        "stream",
+        "store"
+      ],
+      "groups": [
+        "workspace"
+      ],
+      "edges": [
+        "consume",
+        "persist"
+      ],
+      "flows": [],
+      "direction": "RIGHT"
+    }
+  ]
+}

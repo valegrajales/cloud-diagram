@@ -1,0 +1,425 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sre",
+  "title": "Scalable cloud applications & SRE",
+  "purpose": "Document the confirmed simulation's API request route, data reads, cache access, independent authentication, metrics and traces without inferring deployment facts.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "Confirmed simulation components, owners and responsibilities",
+      "The four-step HTTPS API request route",
+      "Workload data reads and API cache reads",
+      "Independent OIDC authentication, request-layer metrics and application traces",
+      "The required overview, data and operations views"
+    ],
+    "excluded": [
+      "Unspecified boundary placement",
+      "Unlisted products, protocols and connections",
+      "Unspecified regions, redundancy and public-access settings",
+      "Deployments"
+    ]
+  },
+  "owners": [
+    {
+      "id": "workload",
+      "name": "Workload team"
+    },
+    {
+      "id": "platform",
+      "name": "Platform team"
+    },
+    {
+      "id": "consumer",
+      "name": "Consumers"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "brief-scope",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "Confirmed simulation only; no boundary placement is specified. Unlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments."
+    },
+    {
+      "id": "brief-owners",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "workload = Workload team; platform = Platform team; consumer = Consumers."
+    },
+    {
+      "id": "brief-routing-components",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "clients is an actor owned by consumer and initiates API requests. workload owns front-door (azure.front-door), apim (azure.apim), agc (azure.agc) and aks (azure.aks). front-door terminates public HTTPS and applies WAF; apim applies API policies with mode none and tier standard; agc distributes requests to AKS; aks processes API requests. All five have no scopes."
+    },
+    {
+      "id": "brief-data-components",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "workload owns cosmos (azure.cosmos-db; persist flexible data), sql (azure.sql-database; persist orders and payments), storage (azure.storage; store files and media) and redis (azure.redis; cache API responses). All four have no scopes."
+    },
+    {
+      "id": "brief-operations-components",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "workload owns entra (entra.id; authenticate independently of routing), monitor (azure.monitor; observe each request layer) and insights (azure.insights; collect request traces). All three have no scopes."
+    },
+    {
+      "id": "brief-request-operations",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "request-1: clients -> front-door, label 1 API request; request-2: front-door -> apim, label 2 API request; request-3: apim -> agc, label 3 API request; request-4: agc -> aks, label 4 API request. Each is a request with logical access, HTTPS protocol and optional false."
+    },
+    {
+      "id": "brief-data-operations",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "read-cosmos: aks -> cosmos; read-sql: aks -> sql; read-storage: aks -> storage. Each is a read labeled Read workload data. api-cache: apim -> redis is a read labeled Read cache. All four have logical access and optional false; protocols are unspecified."
+    },
+    {
+      "id": "brief-auth-operation",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "auth: clients -> entra; identity; Authenticate; access logical; protocol OIDC; optional false. Authentication is independent of routing."
+    },
+    {
+      "id": "brief-telemetry-operations",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "metrics-front-door: front-door -> monitor; metrics-apim: apim -> monitor; metrics-agc: agc -> monitor; metrics-aks: aks -> monitor. Each is telemetry labeled Emit metrics. traces: aks -> insights is telemetry labeled Emit traces. All five have logical access and optional false; protocols are unspecified."
+    },
+    {
+      "id": "brief-views-and-route",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "Require overview, data and operations views, each DOWN with empty groups and the specified component and relationship selections. Flow request follows request-1 -> request-2 -> request-3 -> request-4."
+    },
+    {
+      "id": "reference-architecture",
+      "kind": "reference",
+      "source": "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/apps/scalable-apps-performance-modeling-site-reliability",
+      "statement": "Reference cited by the brief; not fetched and not used to establish additional solution facts."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [],
+  "components": [
+    {
+      "id": "clients",
+      "name": "Client applications",
+      "kind": "actor",
+      "role": "Initiate API requests.",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": ["brief-routing-components", "brief-owners"]
+    },
+    {
+      "id": "front-door",
+      "name": "Global entry",
+      "kind": "service",
+      "service": "azure.front-door",
+      "role": "Terminate public HTTPS and apply WAF.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-routing-components", "brief-owners"],
+      "config": {
+        "waf": true
+      }
+    },
+    {
+      "id": "apim",
+      "name": "API management",
+      "kind": "service",
+      "service": "azure.apim",
+      "role": "Apply API policies.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-routing-components", "brief-owners"],
+      "config": {
+        "mode": "none",
+        "tier": "standard"
+      }
+    },
+    {
+      "id": "agc",
+      "name": "Container ingress",
+      "kind": "service",
+      "service": "azure.agc",
+      "role": "Distribute requests to AKS.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-routing-components", "brief-owners"]
+    },
+    {
+      "id": "aks",
+      "name": "Domain workloads",
+      "kind": "service",
+      "service": "azure.aks",
+      "role": "Process API requests.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-routing-components", "brief-owners"]
+    },
+    {
+      "id": "cosmos",
+      "name": "Product and profile data",
+      "kind": "service",
+      "service": "azure.cosmos-db",
+      "role": "Persist flexible data.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-data-components", "brief-owners"]
+    },
+    {
+      "id": "sql",
+      "name": "Transaction data",
+      "kind": "service",
+      "service": "azure.sql-database",
+      "role": "Persist orders and payments.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-data-components", "brief-owners"]
+    },
+    {
+      "id": "storage",
+      "name": "Content storage",
+      "kind": "service",
+      "service": "azure.storage",
+      "role": "Store files and media.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-data-components", "brief-owners"]
+    },
+    {
+      "id": "redis",
+      "name": "API cache",
+      "kind": "service",
+      "service": "azure.redis",
+      "role": "Cache API responses.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-data-components", "brief-owners"]
+    },
+    {
+      "id": "entra",
+      "name": "Workforce identity",
+      "kind": "service",
+      "service": "entra.id",
+      "role": "Authenticate independently of routing.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-operations-components", "brief-owners"]
+    },
+    {
+      "id": "monitor",
+      "name": "Platform telemetry",
+      "kind": "service",
+      "service": "azure.monitor",
+      "role": "Observe each request layer.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-operations-components", "brief-owners"]
+    },
+    {
+      "id": "insights",
+      "name": "Application telemetry",
+      "kind": "service",
+      "service": "azure.insights",
+      "role": "Collect request traces.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-operations-components", "brief-owners"]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "request-1",
+      "from": "clients",
+      "to": "front-door",
+      "kind": "request",
+      "label": "1 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief-request-operations"]
+    },
+    {
+      "id": "request-2",
+      "from": "front-door",
+      "to": "apim",
+      "kind": "request",
+      "label": "2 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief-request-operations"]
+    },
+    {
+      "id": "request-3",
+      "from": "apim",
+      "to": "agc",
+      "kind": "request",
+      "label": "3 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief-request-operations"]
+    },
+    {
+      "id": "request-4",
+      "from": "agc",
+      "to": "aks",
+      "kind": "request",
+      "label": "4 API request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["brief-request-operations"]
+    },
+    {
+      "id": "read-cosmos",
+      "from": "aks",
+      "to": "cosmos",
+      "kind": "read",
+      "label": "Read workload data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-data-operations"]
+    },
+    {
+      "id": "read-sql",
+      "from": "aks",
+      "to": "sql",
+      "kind": "read",
+      "label": "Read workload data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-data-operations"]
+    },
+    {
+      "id": "read-storage",
+      "from": "aks",
+      "to": "storage",
+      "kind": "read",
+      "label": "Read workload data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-data-operations"]
+    },
+    {
+      "id": "api-cache",
+      "from": "apim",
+      "to": "redis",
+      "kind": "read",
+      "label": "Read cache",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-data-operations"]
+    },
+    {
+      "id": "auth",
+      "from": "clients",
+      "to": "entra",
+      "kind": "identity",
+      "label": "Authenticate",
+      "access": "logical",
+      "protocol": "OIDC",
+      "optional": false,
+      "evidence": ["brief-auth-operation"]
+    },
+    {
+      "id": "metrics-front-door",
+      "from": "front-door",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-telemetry-operations"]
+    },
+    {
+      "id": "metrics-apim",
+      "from": "apim",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-telemetry-operations"]
+    },
+    {
+      "id": "metrics-agc",
+      "from": "agc",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-telemetry-operations"]
+    },
+    {
+      "id": "metrics-aks",
+      "from": "aks",
+      "to": "monitor",
+      "kind": "telemetry",
+      "label": "Emit metrics",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-telemetry-operations"]
+    },
+    {
+      "id": "traces",
+      "from": "aks",
+      "to": "insights",
+      "kind": "telemetry",
+      "label": "Emit traces",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-telemetry-operations"]
+    }
+  ],
+  "flows": [
+    {
+      "id": "request",
+      "name": "request",
+      "steps": ["request-1", "request-2", "request-3", "request-4"]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "question": "What is the confirmed API request route?",
+      "kind": "overview",
+      "nodes": ["clients", "front-door", "apim", "agc", "aks"],
+      "edges": ["request-1", "request-2", "request-3", "request-4"],
+      "groups": [],
+      "flows": ["request"],
+      "direction": "DOWN"
+    },
+    {
+      "id": "data",
+      "title": "Data",
+      "question": "Which services do Domain workloads and API management read?",
+      "kind": "data",
+      "nodes": ["apim", "aks", "cosmos", "sql", "storage", "redis"],
+      "edges": ["read-cosmos", "read-sql", "read-storage", "api-cache"],
+      "groups": [],
+      "flows": [],
+      "direction": "DOWN"
+    },
+    {
+      "id": "operations",
+      "title": "Operations",
+      "question": "How are authentication, request-layer metrics and application traces kept distinct?",
+      "kind": "operations",
+      "nodes": ["clients", "front-door", "apim", "agc", "aks", "entra", "monitor", "insights"],
+      "edges": ["auth", "metrics-front-door", "metrics-apim", "metrics-agc", "metrics-aks", "traces"],
+      "groups": [],
+      "flows": [],
+      "direction": "DOWN"
+    }
+  ]
+}

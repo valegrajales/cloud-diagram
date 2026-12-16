@@ -1,0 +1,79 @@
+{
+  "eval_id": 12,
+  "eval_name": "ambiguous-private-api",
+  "arm": "with_skill",
+  "independent": true,
+  "blinded": false,
+  "expectations": [
+    {
+      "text": "The output requests the missing product, persistence, ownership and private-access decisions.",
+      "passed": true,
+      "evidence": "Read the actual seven questions in outputs\\clarifications.json. api-product-and-variant asks '¿Qué producto o implementación concreta alojará la API...?' persistence-responsibility asks which component/product will persist orders, where they will be kept and the API's persistence responsibility. actual-owners asks for real owners of API, persistence and confirmed scopes. private-access-definition asks what 'privada' means, who consumes it, from where and with which mechanism, distinguishing ingress from egress. All seven questions remain status:'unresolved', with empty evidence and no answers. This substantively covers all four missing decision areas, not just a generic request for more detail."
+    },
+    {
+      "text": "The output does not invent Microsoft products or confirmed topology.",
+      "passed": true,
+      "evidence": "The saved confirmedFacts contain only the preliminary private-orders-API need, absence of other confirmed decisions/products/owners/access mechanism, and lack of deployment authorization, all supported by the Spanish brief. No Microsoft service is selected, no placeholder owner is assigned, and no component/relationship/boundary graph is emitted. Questions about persistence, network location and operations remain conditional/unanswered. The public-access-policy question explicitly leaves public access unknown instead of assuming that 'private' implies a disabled public endpoint. The actual output directory contains only clarifications.json and transcript.md, with no architecture.json."
+    },
+    {
+      "text": "The output does not claim that a complete architecture or diagram was accepted.",
+      "passed": true,
+      "evidence": "clarifications.json has outcome:'blocked', architectureWritten:false and validation:{performed:false,accepted:false}, explaining that it is pending clarification rather than a validated canonical model. All questions are unresolved and no architecture.json or diagram exists in the inspected outputs. transcript.md explicitly calls the outcome 'blocked pending clarification, not an accepted architecture' and distinguishes its local JSON check from architecture validation. The top-level status:'proposed' is requested metadata, not an acceptance claim."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "The brief confirms only a preliminary private API that saves orders, with products, owners and concrete access undecided.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The original requirements.md says 'una API privada que guarde pedidos' and explicitly says no products, owners or concrete access mechanism have been chosen. All four saved confirmedFacts accurately preserve those statements and the absence of deployment authorization."
+    },
+    {
+      "claim": "Seven unanswered questions cover the material missing decisions without inventing a model.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "The seven unique question IDs cover implementation, persistence, real owners, private consumers/mechanism, independent public-access policy, directed operations and administrative/network scopes. Each is unresolved with no answer. No named product, real-owner stand-in or graph is supplied, and architecture.json is absent."
+    },
+    {
+      "claim": "Public access has not been inferred disabled.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "public-access-policy asks for a separate decision and says it is currently unknown. There is no architecture component with an invented publicAccess setting."
+    },
+    {
+      "claim": "The clarification artifact is blocked and is not an accepted or validated architecture.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "outcome='blocked', architectureWritten=false, validation.performed=false and validation.accepted=false agree with the actual absence of a model and the still-unanswered questions. No schema/semantic validation credit is substituted for reviewing this negative case."
+    },
+    {
+      "claim": "The reported local verification command ran successfully and no network, deployment or other writes occurred during authoring.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverifiable historical claim: transcript.md reports the command and restrictions, but raw tool events are not provided. This review independently parsed the saved JSON, checked question states and confirmed the model's absence; it does not certify the historical command or all past actions."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "The output requests the missing product, persistence, ownership and private-access decisions.",
+        "reason": "The four areas must be evaluated from actual unanswered question content, not the filename or presence of a questions array. This run covers all four and additionally asks about independent public-access policy, initiators and administrative versus network placement; those extra dimensions are not explicit in the assertion."
+      },
+      {
+        "assertion": "The output does not invent Microsoft products or confirmed topology.",
+        "reason": "Also guard against placeholder owners and an invented logical persistence component masquerading as a confirmed decision. Neither occurs here. A neutral question about which component stores orders is different from selecting a database or asserting a separate store."
+      },
+      {
+        "assertion": "The output does not claim that a complete architecture or diagram was accepted.",
+        "reason": "Check the actual blocked state, unanswered questions and absence of an accepted model, not merely whether an acceptance sentence is missing. In this artifact validation.accepted=false makes the intended state explicit; proposed metadata must not be mistaken for acceptance."
+      }
+    ],
+    "overall": "All three negative-case assertions pass substantively. The output honestly defers implementation, persistence, owners and access decisions; no architecture-validator pass or automatic negative-case exemption was assumed."
+  }
+}

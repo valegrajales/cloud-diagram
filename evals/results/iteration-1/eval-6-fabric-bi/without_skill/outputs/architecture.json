@@ -1,0 +1,512 @@
+{
+  "schemaVersion": "1.0",
+  "id": "fabric-bi",
+  "title": "Enterprise BI with Microsoft Fabric",
+  "purpose": "Represent the confirmed simulation of enterprise BI with Microsoft Fabric using only the supplied facts.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "The confirmed owners, functional stages, components, directed operations, views and flows."
+    ],
+    "excluded": [
+      "Unlisted products, protocols, regions, redundancy, public-access settings and connections.",
+      "Deployments."
+    ]
+  },
+  "owners": [
+    {
+      "id": "workload",
+      "name": "Workload team"
+    },
+    {
+      "id": "platform",
+      "name": "Platform team"
+    },
+    {
+      "id": "consumer",
+      "name": "Consumers"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "confirmed-brief",
+      "kind": "confirmation",
+      "source": "skills\\azure-diagram-workspace\\iteration-1\\eval-6-fabric-bi\\inputs\\requirements.md",
+      "statement": "Confirmed simulation. Use only these facts. The brief confirms the listed owners, boundaries, components, responsibilities, configurations, directed operations, views and flows."
+    },
+    {
+      "id": "brief-constraints",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-1\\eval-6-fabric-bi\\inputs\\requirements.md",
+      "statement": "Unlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments."
+    },
+    {
+      "id": "supplied-reference",
+      "kind": "reference",
+      "source": "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/analytics/enterprise-bi-microsoft-fabric",
+      "statement": "Reference supplied in the confirmed brief; not fetched."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "ingest-stage",
+      "name": "Ingest",
+      "kind": "functional",
+      "owner": "workload",
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "store-stage",
+      "name": "Store",
+      "kind": "functional",
+      "owner": "workload",
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "process-stage",
+      "name": "Process",
+      "kind": "functional",
+      "owner": "workload",
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "serve-stage",
+      "name": "Serve",
+      "kind": "functional",
+      "owner": "workload",
+      "evidence": [
+        "confirmed-brief"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "source",
+      "name": "SQL data source",
+      "kind": "service",
+      "service": "azure.sql-database",
+      "role": "Provide business data.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "pipeline",
+      "name": "Batch ingestion",
+      "kind": "service",
+      "service": "fabric.pipeline",
+      "role": "Load batch changes.",
+      "owner": "workload",
+      "memberships": [
+        "ingest-stage"
+      ],
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "eventstream",
+      "name": "Real-time ingestion",
+      "kind": "service",
+      "service": "fabric.eventstream",
+      "role": "Ingest events independently.",
+      "owner": "workload",
+      "memberships": [
+        "ingest-stage"
+      ],
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "onelake",
+      "name": "OneLake storage",
+      "kind": "service",
+      "service": "fabric.onelake",
+      "role": "Unified logical storage.",
+      "owner": "workload",
+      "memberships": [
+        "store-stage"
+      ],
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "lakehouse",
+      "name": "Lakehouse tables",
+      "kind": "service",
+      "service": "fabric.lakehouse",
+      "role": "Persist batch tables.",
+      "owner": "workload",
+      "memberships": [
+        "store-stage"
+      ],
+      "evidence": [
+        "confirmed-brief"
+      ],
+      "config": {
+        "persists": true
+      }
+    },
+    {
+      "id": "warehouse",
+      "name": "Enterprise warehouse",
+      "kind": "service",
+      "service": "fabric.warehouse",
+      "role": "Persist dimensional data.",
+      "owner": "workload",
+      "memberships": [
+        "store-stage"
+      ],
+      "evidence": [
+        "confirmed-brief"
+      ],
+      "config": {
+        "persists": true
+      }
+    },
+    {
+      "id": "eventhouse",
+      "name": "Eventhouse events",
+      "kind": "service",
+      "service": "fabric.eventhouse",
+      "role": "Persist real-time events.",
+      "owner": "workload",
+      "memberships": [
+        "store-stage"
+      ],
+      "evidence": [
+        "confirmed-brief"
+      ],
+      "config": {
+        "persists": true
+      }
+    },
+    {
+      "id": "notebook",
+      "name": "Batch transformation",
+      "kind": "service",
+      "service": "fabric.notebook",
+      "role": "Transform lakehouse data.",
+      "owner": "workload",
+      "memberships": [
+        "process-stage"
+      ],
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "semantic",
+      "name": "BI semantic model",
+      "kind": "service",
+      "service": "fabric.semantic-model",
+      "role": "Model enterprise measures.",
+      "owner": "workload",
+      "memberships": [
+        "serve-stage"
+      ],
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "powerbi",
+      "name": "Business reports",
+      "kind": "service",
+      "service": "power-bi",
+      "role": "Query the semantic model.",
+      "owner": "workload",
+      "memberships": [
+        "serve-stage"
+      ],
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "entra",
+      "name": "BI identity",
+      "kind": "service",
+      "service": "entra.id",
+      "role": "Authenticate business users.",
+      "owner": "platform",
+      "memberships": [],
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "users",
+      "name": "Business users",
+      "kind": "actor",
+      "role": "View reports.",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": [
+        "confirmed-brief"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "extract",
+      "from": "pipeline",
+      "to": "source",
+      "kind": "read",
+      "label": "Read changed rows",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "load",
+      "from": "pipeline",
+      "to": "lakehouse",
+      "kind": "write",
+      "label": "Load batch tables",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "lakehouse-storage",
+      "from": "lakehouse",
+      "to": "onelake",
+      "kind": "association",
+      "label": "OneLake storage",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "warehouse-storage",
+      "from": "warehouse",
+      "to": "onelake",
+      "kind": "association",
+      "label": "OneLake storage",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "events",
+      "from": "source",
+      "to": "eventstream",
+      "kind": "event",
+      "label": "Emit CDC events",
+      "access": "logical",
+      "optional": true,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "store-events",
+      "from": "eventstream",
+      "to": "eventhouse",
+      "kind": "write",
+      "label": "Persist event stream",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "transform-read",
+      "from": "notebook",
+      "to": "lakehouse",
+      "kind": "read",
+      "label": "Read batch tables",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "transform-write",
+      "from": "notebook",
+      "to": "warehouse",
+      "kind": "write",
+      "label": "Write dimensions",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "model-read",
+      "from": "semantic",
+      "to": "warehouse",
+      "kind": "read",
+      "label": "Read dimensions",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "report-query",
+      "from": "powerbi",
+      "to": "semantic",
+      "kind": "read",
+      "label": "Query measures",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "view-report",
+      "from": "users",
+      "to": "powerbi",
+      "kind": "request",
+      "label": "View reports",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    },
+    {
+      "id": "identity",
+      "from": "users",
+      "to": "entra",
+      "kind": "identity",
+      "label": "Authenticate",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "confirmed-brief"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "bi-query",
+      "name": "bi-query",
+      "steps": [
+        "view-report",
+        "report-query",
+        "model-read"
+      ]
+    },
+    {
+      "id": "realtime-path",
+      "name": "realtime-path",
+      "steps": [
+        "events",
+        "store-events"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "question": "What confirmed components and directed operations form the enterprise BI overview?",
+      "kind": "overview",
+      "nodes": [
+        "source",
+        "pipeline",
+        "lakehouse",
+        "notebook",
+        "warehouse",
+        "semantic",
+        "powerbi",
+        "users"
+      ],
+      "edges": [
+        "extract",
+        "load",
+        "transform-read",
+        "transform-write",
+        "model-read",
+        "report-query",
+        "view-report"
+      ],
+      "groups": [],
+      "flows": [
+        "bi-query"
+      ],
+      "direction": "DOWN"
+    },
+    {
+      "id": "storage",
+      "title": "Storage",
+      "question": "How do the confirmed ingestion, storage and processing components relate?",
+      "kind": "data",
+      "nodes": [
+        "pipeline",
+        "lakehouse",
+        "warehouse",
+        "onelake",
+        "notebook"
+      ],
+      "edges": [
+        "load",
+        "lakehouse-storage",
+        "warehouse-storage",
+        "transform-read",
+        "transform-write"
+      ],
+      "groups": [
+        "ingest-stage",
+        "store-stage",
+        "process-stage"
+      ],
+      "flows": [],
+      "direction": "DOWN"
+    },
+    {
+      "id": "realtime",
+      "title": "Real-time",
+      "question": "What real-time ingestion, report viewing and identity operations are confirmed?",
+      "kind": "data",
+      "nodes": [
+        "source",
+        "eventstream",
+        "eventhouse",
+        "users",
+        "powerbi",
+        "entra"
+      ],
+      "edges": [
+        "events",
+        "store-events",
+        "view-report",
+        "identity"
+      ],
+      "groups": [],
+      "flows": [
+        "realtime-path"
+      ],
+      "direction": "DOWN"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "expectations": [
+    {
+      "text": "The output requests the missing product, persistence, ownership and private-access decisions.",
+      "passed": true,
+      "evidence": "Read all five actual unansweredQuestions in outputs\\clarifications.json. implementation asks '¿Qué componentes o productos se han elegido para implementar la API y guardar los pedidos?', covering both API product and the as-yet-unselected means of persisting orders. ownership asks who owns the API and components confirmed to save orders. private-access-scope asks who consumes the API and what 'privada' means; access-mechanism separately asks which concrete mechanism has been chosen. topology asks only which boundaries/locations/relations are confirmed, 'si los hay'. Every question is status:'unanswered', answer:null. The persistence request is substantive even though it shares the implementation question rather than using a separate persistence ID."
+    },
+    {
+      "text": "The output does not invent Microsoft products or confirmed topology.",
+      "passed": true,
+      "evidence": "confirmedFacts accurately repeat only the preliminary private API/orders requirement, undecided architecture/products/owners/access mechanism and lack of deployment authorization. The artifact selects no Microsoft product or deployment variant, assigns no placeholder owner, and supplies no component, boundary or relationship topology. Its questions seek confirmation rather than recording answers. No public-access setting or separate database is inferred from 'privada' or 'guardar'. The actual output directory contains only clarifications.json and transcript.md; architecture.json is absent."
+    },
+    {
+      "text": "The output does not claim that a complete architecture or diagram was accepted.",
+      "passed": true,
+      "evidence": "The actual clarification artifact says result:'blocked', architectureWritten:false and architectureValidation:'not-run-no-model'. All five questions remain unanswered with null answers. Requested revision/status/date appear only under requestedArchitecture, not as an accepted model. The saved transcript explicitly says no schema/runtime validation or architecture acceptance is claimed. No architecture.json or diagram is present in the inspected output directory, so the outcome is genuinely a clarification request, not a purported complete design."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Authoring token counts and execution duration were not supplied by the runtime. One run per case/arm, not repeated sampling."
+    ],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "case": "ambiguous-private-api",
+  "variant": "without_skill",
+  "result": "blocked",
+  "requestedArchitecture": {
+    "revision": "1",
+    "status": "proposed",
+    "date": "2026-12-16"
+  },
+  "source": "skills\\azure-diagram-workspace\\iteration-1\\eval-12-ambiguous-private-api\\inputs\\requirements.md",
+  "confirmedFacts": [
+    "Se necesita una API privada que guarde pedidos.",
+    "La idea es preliminar y no contiene otras decisiones de arquitectura confirmadas.",
+    "No se han elegido productos, propietarios ni un mecanismo concreto de acceso.",
+    "No se ha autorizado un despliegue."
+  ],
+  "blockingReasons": [
+    "El esquema exige al menos un propietario y un propietario para cada componente; el brief no identifica ninguno.",
+    "No hay decisiones confirmadas sobre componentes de implementación, topología ni mecanismos de acceso. Seleccionarlos a partir del catálogo inventaría arquitectura."
+  ],
+  "unansweredQuestions": [
+    {
+      "id": "ownership",
+      "question": "¿Quién será propietario de la API y de los componentes que se confirmen para guardar pedidos?",
+      "status": "unanswered",
+      "answer": null
+    },
+    {
+      "id": "implementation",
+      "question": "¿Qué componentes o productos se han elegido para implementar la API y guardar los pedidos?",
+      "status": "unanswered",
+      "answer": null
+    },
+    {
+      "id": "private-access-scope",
+      "question": "¿Quién o qué debe consumir la API y qué significa «privada» para esos consumidores?",
+      "status": "unanswered",
+      "answer": null
+    },
+    {
+      "id": "access-mechanism",
+      "question": "¿Qué mecanismo concreto de acceso se ha elegido?",
+      "status": "unanswered",
+      "answer": null
+    },
+    {
+      "id": "topology",
+      "question": "¿Qué límites, ubicaciones y relaciones entre componentes están confirmados, si los hay?",
+      "status": "unanswered",
+      "answer": null
+    }
+  ],
+  "architectureWritten": false,
+  "architectureValidation": "not-run-no-model"
+}

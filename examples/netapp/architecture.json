@@ -1,0 +1,413 @@
+{
+  "schemaVersion": "1.0",
+  "id": "netapp",
+  "title": "Azure NetApp Files analytics",
+  "purpose": "Confirmed simulation for architecture communication, not a deployment.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "Only the products, placements and directed operations explicitly listed in this simulation."
+    ],
+    "excluded": [
+      "Availability, regions, SKUs and security settings not explicitly stated.",
+      "Deployment and operational security certification."
+    ]
+  },
+  "owners": [
+    {
+      "id": "workload",
+      "name": "Workload team"
+    },
+    {
+      "id": "platform",
+      "name": "Platform team"
+    },
+    {
+      "id": "consumer",
+      "name": "Consumers"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "requirements",
+      "kind": "requirement",
+      "source": "netapp/requirements.md",
+      "statement": "The component, boundary and directed-flow lists in this simulation are explicitly confirmed."
+    },
+    {
+      "id": "reference",
+      "kind": "reference",
+      "source": "https://learn.microsoft.com/en-us/azure/architecture/solution-ideas/articles/analytics-netapp-object-api",
+      "statement": "Structural inspiration only; unlisted products and settings are out of scope."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "gateway-vnet",
+      "name": "gateway vnet",
+      "kind": "vnet",
+      "owner": "workload",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "databricks-vnet",
+      "name": "databricks vnet",
+      "kind": "vnet",
+      "owner": "workload",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "workload-vnet",
+      "name": "workload vnet",
+      "kind": "vnet",
+      "owner": "workload",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "gateway-subnet",
+      "name": "Gateway VM subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "gateway-vnet",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "databricks-subnet",
+      "name": "Databricks subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "databricks-vnet",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "anf-subnet",
+      "name": "Delegated ANF subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "workload-vnet",
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "apps-subnet",
+      "name": "Application subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "workload-vnet",
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "onelake",
+      "name": "OneLake shortcut",
+      "kind": "service",
+      "service": "fabric.onelake",
+      "role": "Reference existing ANF files",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "gateway",
+      "name": "Windows data gateway",
+      "kind": "service",
+      "service": "microsoft.data-gateway",
+      "role": "Initiate outbound cloud connection and read ANF",
+      "owner": "workload",
+      "memberships": [
+        "gateway-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "endpoint",
+      "name": "Object REST API",
+      "kind": "service",
+      "service": "azure.netapp",
+      "role": "S3-compatible interface on ANF",
+      "owner": "workload",
+      "memberships": [
+        "anf-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "files",
+      "name": "Shared NFS / SMB files",
+      "kind": "data",
+      "role": "One underlying ANF dataset",
+      "owner": "workload",
+      "memberships": [
+        "anf-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ],
+      "config": {
+        "persists": true
+      }
+    },
+    {
+      "id": "writers",
+      "name": "Existing application VMs",
+      "kind": "service",
+      "service": "azure.vm",
+      "role": "Write NFS and SMB files",
+      "owner": "workload",
+      "memberships": [
+        "apps-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "databricks",
+      "name": "Alternative Spark analytics",
+      "kind": "service",
+      "service": "azure.databricks",
+      "role": "Read through Hadoop S3A without OneLake",
+      "owner": "workload",
+      "memberships": [
+        "databricks-subnet"
+      ],
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "notebook",
+      "name": "Fabric processing",
+      "kind": "service",
+      "service": "fabric.notebook",
+      "role": "Read referenced data and derive tables",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "shortcut-gateway",
+      "from": "onelake",
+      "to": "gateway",
+      "kind": "association",
+      "label": "Shortcut connection",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "gateway-outbound",
+      "from": "gateway",
+      "to": "onelake",
+      "kind": "request",
+      "label": "Outbound cloud connection",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ],
+      "protocol": "HTTPS"
+    },
+    {
+      "id": "gateway-read",
+      "from": "gateway",
+      "to": "endpoint",
+      "kind": "read",
+      "label": "Read objects",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ],
+      "protocol": "HTTPS/S3"
+    },
+    {
+      "id": "databricks-read",
+      "from": "databricks",
+      "to": "endpoint",
+      "kind": "read",
+      "label": "Alternative S3A read",
+      "access": "private",
+      "optional": true,
+      "evidence": [
+        "requirements"
+      ],
+      "protocol": "HTTPS"
+    },
+    {
+      "id": "endpoint-files",
+      "from": "endpoint",
+      "to": "files",
+      "kind": "read",
+      "label": "Access existing files",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "nfs-smb-write",
+      "from": "writers",
+      "to": "files",
+      "kind": "write",
+      "label": "Write shared files",
+      "access": "private",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ],
+      "protocol": "NFS/SMB"
+    },
+    {
+      "id": "notebook-read",
+      "from": "notebook",
+      "to": "onelake",
+      "kind": "read",
+      "label": "Read shortcut",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "gateway-peering",
+      "from": "gateway-vnet",
+      "to": "workload-vnet",
+      "kind": "peering",
+      "label": "VNet peering",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    },
+    {
+      "id": "databricks-peering",
+      "from": "databricks-vnet",
+      "to": "workload-vnet",
+      "kind": "peering",
+      "label": "VNet peering",
+      "access": "logical",
+      "optional": false,
+      "evidence": [
+        "requirements"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "fabric-read",
+      "name": "Gateway reads existing files",
+      "steps": [
+        "gateway-read",
+        "endpoint-files"
+      ]
+    },
+    {
+      "id": "s3a-read",
+      "name": "Alternative S3A read",
+      "steps": [
+        "databricks-read",
+        "endpoint-files"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "Analytics alternatives",
+      "question": "What is the main solution path?",
+      "kind": "overview",
+      "nodes": [
+        "onelake",
+        "gateway",
+        "endpoint",
+        "files",
+        "writers",
+        "databricks",
+        "notebook"
+      ],
+      "groups": [],
+      "edges": [
+        "shortcut-gateway",
+        "gateway-outbound",
+        "gateway-read",
+        "databricks-read",
+        "endpoint-files",
+        "nfs-smb-write",
+        "notebook-read"
+      ],
+      "flows": [
+        "fabric-read",
+        "s3a-read"
+      ],
+      "direction": "DOWN"
+    },
+    {
+      "id": "network",
+      "title": "Peered networks",
+      "question": "Where do connections enter, leave and cross boundaries?",
+      "kind": "network",
+      "nodes": [
+        "gateway",
+        "endpoint",
+        "files",
+        "writers",
+        "databricks"
+      ],
+      "groups": [
+        "gateway-vnet",
+        "databricks-vnet",
+        "workload-vnet",
+        "gateway-subnet",
+        "databricks-subnet",
+        "anf-subnet",
+        "apps-subnet"
+      ],
+      "edges": [
+        "gateway-read",
+        "databricks-read",
+        "endpoint-files",
+        "nfs-smb-write",
+        "gateway-peering",
+        "databricks-peering"
+      ],
+      "flows": [
+        "fabric-read",
+        "s3a-read"
+      ],
+      "direction": "RIGHT"
+    }
+  ]
+}

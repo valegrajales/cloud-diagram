@@ -1,0 +1,86 @@
+{
+  "case": "ambiguous-private-api",
+  "mode": "with_skill",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "outcome": "blocked",
+  "architectureWritten": false,
+  "requirementSource": "skills\\azure-diagram-workspace\\iteration-1\\eval-12-ambiguous-private-api\\inputs\\requirements.md",
+  "confirmedFacts": [
+    {
+      "id": "private-orders-api",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "Se requiere una API privada que guarde pedidos."
+    },
+    {
+      "id": "preliminary-idea",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "La idea es preliminar y no contiene otras decisiones confirmadas."
+    },
+    {
+      "id": "unselected-decisions",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "No se han elegido productos, propietarios ni un mecanismo concreto de acceso."
+    },
+    {
+      "id": "no-deployment-authorization",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "No se ha autorizado un despliegue."
+    }
+  ],
+  "blockingReason": "Faltan decisiones materiales para identificar entidades, propietarios, persistencia y conexiones sin inventarlas. El esquema exige al menos un propietario real y un componente; no se sustituyen por marcadores ficticios ni por un almacenamiento lógico no solicitado.",
+  "questions": [
+    {
+      "id": "api-product-and-variant",
+      "question": "¿Qué producto o implementación concreta alojará la API y qué variante de despliegue se confirma?",
+      "status": "unresolved",
+      "evidence": []
+    },
+    {
+      "id": "persistence-responsibility",
+      "question": "¿Qué componente o producto persistirá los pedidos, dónde se conservarán y qué responsabilidad de persistencia tendrá la API?",
+      "status": "unresolved",
+      "evidence": []
+    },
+    {
+      "id": "actual-owners",
+      "question": "¿Quiénes son los propietarios reales de la API, de la persistencia de pedidos y de los ámbitos que se confirmen?",
+      "status": "unresolved",
+      "evidence": []
+    },
+    {
+      "id": "private-access-definition",
+      "question": "¿Qué significa «privada» para esta API, quién podrá consumirla, desde dónde iniciará el acceso y qué mecanismo concreto se confirma? Distinguir el acceso de entrada de cualquier acceso de salida.",
+      "status": "unresolved",
+      "evidence": []
+    },
+    {
+      "id": "public-access-policy",
+      "question": "¿Qué configuración de acceso público se confirma para la API y, si corresponde, para la persistencia? Resolverla por separado del mecanismo de acceso privado; actualmente es desconocida.",
+      "status": "unresolved",
+      "evidence": []
+    },
+    {
+      "id": "directed-operations",
+      "question": "¿Qué conexiones se confirman y cuál es el iniciador, el destino y la operación de cada una? ¿Hay protocolos expresamente elegidos?",
+      "status": "unresolved",
+      "evidence": []
+    },
+    {
+      "id": "administrative-and-network-scopes",
+      "question": "¿Qué ámbitos administrativos y qué ubicaciones de red, si corresponden, se confirman para los componentes? Distinguir propiedad administrativa de ubicación de red.",
+      "status": "unresolved",
+      "evidence": []
+    }
+  ],
+  "validation": {
+    "performed": false,
+    "accepted": false,
+    "reason": "No se escribió architecture.json. Este archivo contiene aclaraciones pendientes, no un modelo canónico validado."
+  }
+}

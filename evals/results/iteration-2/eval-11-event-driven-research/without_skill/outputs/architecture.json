@@ -1,0 +1,283 @@
+{
+  "schemaVersion": "1.0",
+  "id": "event-driven-research",
+  "title": "Event-driven research intake",
+  "purpose": "Describe the confirmed study request intake, approval, event ingestion and history persistence without asserting deployment or unspecified connectivity.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "The six confirmed components, their owners and workspace memberships.",
+      "The five confirmed directed operations, the study flow and the overview and data views."
+    ],
+    "excluded": [
+      "Unlisted products, protocols, regions, redundancy, public-access settings and connections.",
+      "Deployment and graphical output."
+    ]
+  },
+  "owners": [
+    { "id": "workload", "name": "Workload team" },
+    { "id": "platform", "name": "Platform team" },
+    { "id": "consumer", "name": "Consumers" }
+  ],
+  "evidence": [
+    {
+      "id": "req-owners",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "Owners: workload = Workload team; platform = Platform team; consumer = Consumers."
+    },
+    {
+      "id": "req-workspace",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "workspace: Research workspace; type workspace; owner workload."
+    },
+    {
+      "id": "req-researcher",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "researcher: Researcher; kind actor; owner consumer; scopes none; responsibility: Submit a study request."
+    },
+    {
+      "id": "req-intake",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "intake: Research intake; exact product power-platform.apps; owner workload; scopes none; responsibility: Capture study request."
+    },
+    {
+      "id": "req-workflow",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "workflow: Approval workflow; exact product power-platform.automate; owner workload; scopes none; responsibility: Approve and publish request."
+    },
+    {
+      "id": "req-events",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "events: Study events; exact product azure.event-hubs; owner workload; scopes none; responsibility: Buffer approved requests."
+    },
+    {
+      "id": "req-stream",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "stream: Study event ingestion; exact product fabric.eventstream; owner workload; scopes workspace; responsibility: Ingest approved requests."
+    },
+    {
+      "id": "req-store",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "store: Study event history; exact product fabric.eventhouse; owner workload; scopes workspace; responsibility: Persist event history. Configuration: {\"persists\":true}."
+    },
+    {
+      "id": "req-submit",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "submit: researcher -> intake; request; Submit study; access logical; optional false."
+    },
+    {
+      "id": "req-approve",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "approve: intake -> workflow; request; Request approval; access logical; optional false."
+    },
+    {
+      "id": "req-publish",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "publish: workflow -> events; event; Publish approved study; access logical; optional false."
+    },
+    {
+      "id": "req-consume",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "consume: events -> stream; event; Deliver study event; access logical; optional false."
+    },
+    {
+      "id": "req-persist",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "persist: stream -> store; write; Write event history; access logical; optional false."
+    },
+    {
+      "id": "req-overview",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "overview: overview, DOWN; components [researcher, intake, workflow, events, stream, store]; groups []; relationships [submit, approve, publish, consume, persist]."
+    },
+    {
+      "id": "req-data",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "data: data, RIGHT; components [events, stream, store]; groups [workspace]; relationships [consume, persist]."
+    },
+    {
+      "id": "req-study",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "Flow study: submit -> approve -> publish -> consume -> persist."
+    },
+    {
+      "id": "req-limits",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research\\inputs\\requirements.md",
+      "statement": "Confirmed simulation. Use only these facts. Unlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "workspace",
+      "name": "Research workspace",
+      "kind": "workspace",
+      "owner": "workload",
+      "evidence": ["req-workspace"]
+    }
+  ],
+  "components": [
+    {
+      "id": "researcher",
+      "name": "Researcher",
+      "kind": "actor",
+      "role": "Submit a study request.",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": ["req-researcher"]
+    },
+    {
+      "id": "intake",
+      "name": "Research intake",
+      "kind": "application",
+      "service": "power-platform.apps",
+      "role": "Capture study request.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-intake"]
+    },
+    {
+      "id": "workflow",
+      "name": "Approval workflow",
+      "kind": "service",
+      "service": "power-platform.automate",
+      "role": "Approve and publish request.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-workflow"]
+    },
+    {
+      "id": "events",
+      "name": "Study events",
+      "kind": "service",
+      "service": "azure.event-hubs",
+      "role": "Buffer approved requests.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-events"]
+    },
+    {
+      "id": "stream",
+      "name": "Study event ingestion",
+      "kind": "service",
+      "service": "fabric.eventstream",
+      "role": "Ingest approved requests.",
+      "owner": "workload",
+      "memberships": ["workspace"],
+      "evidence": ["req-stream"]
+    },
+    {
+      "id": "store",
+      "name": "Study event history",
+      "kind": "data",
+      "service": "fabric.eventhouse",
+      "role": "Persist event history.",
+      "owner": "workload",
+      "memberships": ["workspace"],
+      "evidence": ["req-store"],
+      "config": { "persists": true }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "submit",
+      "from": "researcher",
+      "to": "intake",
+      "kind": "request",
+      "label": "Submit study",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-submit"]
+    },
+    {
+      "id": "approve",
+      "from": "intake",
+      "to": "workflow",
+      "kind": "request",
+      "label": "Request approval",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-approve"]
+    },
+    {
+      "id": "publish",
+      "from": "workflow",
+      "to": "events",
+      "kind": "event",
+      "label": "Publish approved study",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-publish"]
+    },
+    {
+      "id": "consume",
+      "from": "events",
+      "to": "stream",
+      "kind": "event",
+      "label": "Deliver study event",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-consume"]
+    },
+    {
+      "id": "persist",
+      "from": "stream",
+      "to": "store",
+      "kind": "write",
+      "label": "Write event history",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-persist"]
+    }
+  ],
+  "flows": [
+    {
+      "id": "study",
+      "name": "study",
+      "steps": ["submit", "approve", "publish", "consume", "persist"]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "Event-driven research intake overview",
+      "question": "How does a study request proceed from the Researcher to Study event history?",
+      "kind": "overview",
+      "nodes": ["researcher", "intake", "workflow", "events", "stream", "store"],
+      "edges": ["submit", "approve", "publish", "consume", "persist"],
+      "groups": [],
+      "flows": ["study"],
+      "direction": "DOWN"
+    },
+    {
+      "id": "data",
+      "title": "Study event ingestion and history",
+      "question": "How do approved study events reach event history in the Research workspace?",
+      "kind": "data",
+      "nodes": ["events", "stream", "store"],
+      "edges": ["consume", "persist"],
+      "groups": ["workspace"],
+      "flows": [],
+      "direction": "RIGHT"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "skill": "azure-diagram",
+  "skill_sha256": "bf141c9c1b765cb51c63252e2b04f72d6fe593e8774c2f675b51574153078f3f",
+  "model_contract_sha256": "9980e0f158dae2eb514caafc67613e428a251a60fc3e0aa1fbc2a5be23f3d434",
+  "boundary": "Fresh independent runtime agents; input allowlist is prompt-enforced, not a filesystem sandbox.",
+  "paired_conditions": "Identical brief, schema, catalog and CLI validation access. Only the with_skill arm reads the new skill and model contract.",
+  "engine_regressions": "Separate fixed-model rendering matrix; not counted as skill runs.",
+  "measurement": "One real authoring run per case/configuration. Missing model runtime or token telemetry stays unmeasured, never zero-filled."
+}
