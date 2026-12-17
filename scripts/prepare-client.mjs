@@ -1,4 +1,4 @@
-import { access, copyFile, mkdir, readFile, realpath, stat, unlink, writeFile } from 'node:fs/promises';
+import { access, copyFile, lstat, mkdir, readFile, realpath, stat, unlink, writeFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { dirname, join, resolve, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,21 @@ const source = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 async function exists(path) {
   try { await stat(path); return true; }
   catch (error) { if (error.code === 'ENOENT') return false; throw error; }
+}
+async function preparationParent(path) {
+  for (;;) {
+    const entry = await lstat(path);
+    // POSIX mode/owner checks are not a Windows ACL isolation guarantee.
+    const uid = process.platform === 'win32' ? undefined : process.geteuid();
+    if (!entry.isDirectory() || entry.isSymbolicLink() ||
+        uid !== undefined && (entry.uid !== uid && entry.uid !== 0 ||
+          (entry.mode & 0o022) !== 0 && (entry.mode & 0o1000) === 0)) {
+      throw new Error(`PREPARATION_PARENT_UNSAFE: ${path}; choose an approved user-owned output with protected parents. Existing permissions and contents were not changed.`);
+    }
+    const parent = dirname(path);
+    if (parent === path) return;
+    path = parent;
+  }
 }
 export async function npmCommand(args, { env = process.env, node = process.execPath, platform = process.platform } = {}) {
   const candidates = [
@@ -68,6 +83,7 @@ async function main() {
   if (major < 22 || major === 22 && minor < 12) throw new Error('NODE_VERSION: Node >=22.12 is required.');
   const output = resolve(values.out), archives = resolve(values.archives);
   if (await exists(output)) throw new Error('OUTPUT_EXISTS: choose a new tool directory; existing installations are never overwritten.');
+  await preparationParent(dirname(output));
   const manifestPath = join(source, 'local-bundle.json');
   const bundle = await exists(manifestPath) ? JSON.parse(await readFile(manifestPath, 'utf8')) : undefined;
   const files = await collectFiles(source, bundle?.kind);
@@ -79,7 +95,7 @@ async function main() {
     if (digest(await readFile(archive)) !== pack.sha256) throw new Error(`ICON_ARCHIVE_MISMATCH: ${pack.id}; review catalog/packs.json and use the exact approved archive.`);
   }
   const npm = await npmCommand(['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund', ...(values.offline ? ['--offline'] : [])]);
-  await mkdir(output);
+  await mkdir(output, { mode: 0o700 });
   await writeFile(join(output, 'PREPARATION-INCOMPLETE.txt'), 'Preparation has not completed. This directory is not an accepted runtime.\n', { flag: 'wx' });
   for (const path of files) {
     const target = join(output, path);

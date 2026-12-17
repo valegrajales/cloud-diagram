@@ -494,3 +494,44 @@ Both skill payloads were regenerated with the corrected helper: **65 files /
 No dependency/icon installation, public-client installation, new inference or
 benchmark was run. Historical receipts, comparisons and release archives remain
 unchanged.
+
+## Cache permissions and concurrent-writer boundaries
+
+Two independent implementation agents assessed the next two review comments.
+The cache-permission comment was partially accepted: new cache, staging, lock
+and runtime roots request mode `0700`, with lock-owner receipts requesting
+`0600`. Existing POSIX ownership, mode bits and parents are checked before
+preparation or reuse; linked parents are rejected on Windows as well. Unsafe
+locations fail explicitly without changing existing permissions, removing
+unknown locks or repairing an existing runtime.
+
+The integrated Windows run passed **48 focused tests**, with **seven
+POSIX-only tests skipped** (**55 total**). The full suite passed **107 tests**,
+with the same **seven skips** (**114 total**). Source and focused test types,
+clean compilation and generated-resource verification passed. Actual directory
+junction regressions rejected linked cache, publication, preparation and direct
+preparer parents before preparation. Windows tests recorded the requested
+directory modes; they do not prove POSIX `umask` behavior or Windows DACL
+isolation. Native POSIX ownership/mode enforcement, extended ACL isolation and
+the minimum Node version remain unverified. A protected user-owned Windows
+cache remains an explicit operating assumption, not a cross-user sandbox.
+
+The concurrent-output comment was declined as a request for hostile-writer
+isolation, not dismissed as a nonexistent race. A controlled Windows
+directory-junction swap redirected new artifacts after the pathname check;
+the existing sentinel remained unchanged. The engine's pathname-based
+publication block is unchanged from the inspected base revision `8dd8252`.
+Another resolved-path check
+would not make it race-proof, and no engine fix or handle-relative publication
+guarantee is claimed. The README, installation guide and skill reference now
+require output directories and their parents to remain under the approved
+user's control. Existing fresh-delivery/no-overwrite regressions remain passing.
+
+Both standalone launchers and payloads were regenerated: **65 files /
+1,354,892 bytes**, SHA-256
+`b77ab40573afbc5c4071ba9ed13cae26e696b6669fa0a5dc0bf250cfa9e2b58e`.
+Actual standalone plans for both skills remained identical, listed all **31
+production lock entries**, disclosed the platform permission boundary, and
+created no proposed cache or setup. This pass did not install dependencies or
+icons, rerun public-client installation, repeat inference or alter historical
+artifacts.

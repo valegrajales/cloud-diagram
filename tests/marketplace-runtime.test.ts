@@ -2,7 +2,7 @@ import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
-import { cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { hostname, tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -41,6 +41,7 @@ const out=process.argv[process.argv.indexOf('--out')+1], source=resolve(dirname(
 await writeFile(process.env.CLOUD_DIAGRAM_TEST_COUNT,String(Number(await readFile(process.env.CLOUD_DIAGRAM_TEST_COUNT,'utf8'))+1));
 if(process.env.CLOUD_DIAGRAM_TEST_FAIL==='1') {console.error('Controlled preparation failure');process.exit(3);}
 const manifest=JSON.parse(await readFile(join(source,'local-bundle.json'),'utf8'));
+await mkdir(out,{mode:0o700});
 for(const file of manifest.files) {await mkdir(dirname(join(out,file.path)),{recursive:true});await copyFile(join(source,file.path),join(out,file.path));}
 await mkdir(join(out,'node_modules','fixture'),{recursive:true});
 await writeFile(join(out,'node_modules','fixture','package.json'),'{"type":"module","main":"index.js","version":"1.0.0"}');
@@ -97,6 +98,107 @@ test('first-use planning and absent/partial permissions cause no setup or cache 
     assert.equal(await readFile(f.counter, 'utf8'), '0');
     await assert.rejects(stat(f.cache), { code: 'ENOENT' });
     assert.deepEqual(await readdir(f.project), []);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('setup requests owner-only cache, lock and staging directories without assuming Windows ACL isolation', async () => {
+  const f = await fixture();
+  try {
+    const calls = join(f.directory, 'directory-requests.jsonl'), preload = join(f.directory, 'record-directories.cjs');
+    await writeFile(preload, `
+const fs=require('node:fs/promises'),{syncBuiltinESMExports}=require('node:module'),mkdir=fs.mkdir;
+process.umask(0o002);
+fs.mkdir=async(path,options)=>{const result=await mkdir(path,options);
+if(String(path).startsWith(${JSON.stringify(f.cache)}))
+await fs.appendFile(${JSON.stringify(calls)},JSON.stringify({path,mode:options?.mode})+'\\n');
+return result;};
+syncBuiltinESMExports();
+`);
+    const prepared = f.run(f.approved, { execArgv: ['--require', preload] });
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const root = JSON.parse(prepared.stdout).root as string;
+    const requests = (await readFile(calls, 'utf8')).trim().split('\n').map(line => JSON.parse(line) as { path: string; mode?: number });
+    const preparation = join(f.cache, 'preparation'), stage = requests.find(request => dirname(request.path) === preparation)?.path;
+    assert.ok(stage, 'A separate exclusive staging root must be created.');
+    for (const path of [f.cache, join(f.cache, 'locks'), join(f.cache, 'locks', root.split(/[\\/]/).at(-1)!),
+      preparation, stage, join(stage, 'source'), join(f.cache, 'runtimes'), join(f.cache, 'recovered-locks')]) {
+      assert.equal(requests.find(request => request.path === path)?.mode, 0o700, `Owner-only creation was not requested for ${path}`);
+    }
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+for (const parent of ['cache', 'publication', 'preparation']) {
+  test(`setup refuses a linked ${parent} parent before executing the preparer`, async () => {
+    const f = await fixture();
+    try {
+      const target = join(f.directory, 'linked target');
+      await mkdir(target, { mode: 0o700 });
+      if (parent !== 'cache') await mkdir(f.cache, { mode: 0o700 });
+      const path = parent === 'cache' ? f.cache : join(f.cache, parent === 'publication' ? 'runtimes' : 'preparation');
+      await symlink(target, path, process.platform === 'win32' ? 'junction' : 'dir');
+      const blocked = f.run(f.approved);
+      assert.notEqual(blocked.status, 0, blocked.stdout);
+      assert.match(blocked.stderr, /RUNTIME_CACHE_UNSAFE/);
+      assert.equal(await readFile(f.counter, 'utf8'), '0');
+      assert.ok((await lstat(path)).isSymbolicLink());
+      assert.deepEqual(await readdir(target), []);
+    } finally { await rm(f.directory, { recursive: true, force: true }); }
+  });
+}
+
+test('POSIX setup creates private roots under umask 0002 and retains private failure evidence', { skip: process.platform === 'win32' }, async () => {
+  const f = await fixture();
+  try {
+    const preload = join(f.directory, 'group-umask.cjs');
+    await writeFile(preload, 'process.umask(0o002);\n');
+    const failed = f.run(f.approved, { execArgv: ['--require', preload], env: { CLOUD_DIAGRAM_TEST_FAIL: '1' } });
+    assert.notEqual(failed.status, 0);
+    assert.match(failed.stderr, /Controlled preparation failure/);
+    const preparation = join(f.cache, 'preparation'), [stage] = await readdir(preparation);
+    assert.ok(stage);
+    for (const path of [f.cache, join(f.cache, 'locks'), join(f.cache, 'runtimes'), join(f.cache, 'recovered-locks'),
+      preparation, join(preparation, stage), join(preparation, stage, 'source')]) {
+      assert.equal((await stat(path)).mode & 0o777, 0o700, path);
+    }
+    const corrected = f.run(f.approved, { execArgv: ['--require', preload] });
+    assert.equal(corrected.status, 0, corrected.stderr);
+    assert.equal((await stat(JSON.parse(corrected.stdout).root as string)).mode & 0o777, 0o700);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+for (const parent of ['cache ancestor', 'cache', 'publication', 'preparation']) {
+  test(`POSIX setup preserves and rejects a group-writable ${parent} parent`, { skip: process.platform === 'win32' }, async () => {
+    const f = await fixture();
+    try {
+      await mkdir(f.cache, { mode: 0o700 });
+      const path = parent === 'cache ancestor' ? f.directory : parent === 'cache' ? f.cache :
+        join(f.cache, parent === 'publication' ? 'runtimes' : 'preparation');
+      if (parent === 'publication' || parent === 'preparation') await mkdir(path, { mode: 0o700 });
+      await chmod(path, 0o775);
+      const blocked = f.run(f.approved);
+      assert.notEqual(blocked.status, 0, blocked.stdout);
+      assert.match(blocked.stderr, /RUNTIME_CACHE_UNSAFE/);
+      assert.equal(await readFile(f.counter, 'utf8'), '0');
+      assert.equal((await stat(path)).mode & 0o777, 0o775, 'Existing directory permissions must not be repaired in place.');
+    } finally { await rm(f.directory, { recursive: true, force: true }); }
+  });
+}
+
+test('POSIX readiness refuses a nonprivate runtime without repairing or executing it', { skip: process.platform === 'win32' }, async () => {
+  const f = await fixture();
+  try {
+    const prepared = f.run(f.approved);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const root = JSON.parse(prepared.stdout).root as string;
+    await chmod(root, 0o775);
+    for (const args of [['status'], ['setup'], ['catalog', 'list']]) {
+      const blocked = f.run(args);
+      assert.notEqual(blocked.status, 0, blocked.stdout);
+      assert.match(blocked.stderr, /RUNTIME_CACHE_UNSAFE/);
+    }
+    assert.equal((await stat(root)).mode & 0o777, 0o775);
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 
@@ -169,7 +271,7 @@ test('project locators cannot authorize arbitrary code and explicit runtimes sti
   const f = await fixture();
   try {
     const forged = join(f.project, 'unapproved runtime'), marker = join(f.directory, 'unapproved-execution.txt');
-    await mkdir(join(forged, 'dist'), { recursive: true });
+    await mkdir(join(forged, 'dist'), { recursive: true, mode: 0o700 });
     await writeFile(join(forged, 'client-runtime.json'), json({
       kind: 'cloud-diagram-runtime', ready: true, version: '1.0.0', platform: process.platform, arch: process.arch
     }));
@@ -524,7 +626,7 @@ test('setup preserves unknown and live locks, recovering only a proven-dead loca
   try {
     const lock = JSON.parse(await readFile(join(f.skill, 'resources', 'runtime-lock.json'), 'utf8')) as { sha256: string };
     const key = `1.0.0-${process.platform}-${process.arch}-${lock.sha256.slice(0, 16)}`, directory = join(f.cache, 'locks', key);
-    await mkdir(directory, { recursive: true });
+    await mkdir(directory, { recursive: true, mode: 0o700 });
     assert.match(f.run(f.approved).stderr, /SETUP_IN_PROGRESS/);
     const owner = { pid: process.pid, host: hostname(), token: randomUUID() }, path = join(directory, 'owner.json');
     await writeFile(path, json(owner));

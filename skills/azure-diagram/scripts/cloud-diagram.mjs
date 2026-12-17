@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Canonical launcher. build-marketplace.mjs generates identical standalone skill copies.
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir, hostname } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -19,6 +19,26 @@ async function optionalJson(path) {
 async function exists(path) {
   try { await stat(path); return true; }
   catch (error) { if (error.code === 'ENOENT') return false; throw error; }
+}
+async function cacheDirectory(path, { create = false, privateRoot = false, owned = true } = {}) {
+  const parent = dirname(path);
+  if (parent !== path) await cacheDirectory(parent, { create, owned: false });
+  let entry;
+  try { entry = await lstat(path); }
+  catch (error) {
+    if (error.code !== 'ENOENT' || !create) throw error;
+    try { await mkdir(path, { mode: 0o700 }); }
+    catch (error) { if (error.code !== 'EEXIST') throw error; }
+    entry = await lstat(path);
+  }
+  // Windows mode bits do not describe DACLs; only directory/link checks apply there.
+  const uid = process.platform === 'win32' ? undefined : process.geteuid();
+  const unsafeOwner = uid !== undefined && entry.uid !== uid && (owned || entry.uid !== 0);
+  const unsafeMode = uid !== undefined && (entry.mode & (privateRoot ? 0o077 : 0o022)) !== 0 &&
+    (owned || (entry.mode & 0o1000) === 0);
+  if (!entry.isDirectory() || entry.isSymbolicLink() || unsafeOwner || unsafeMode) {
+    throw new Error(`RUNTIME_CACHE_UNSAFE: ${path}; use a new approved private CLOUD_DIAGRAM_CACHE with protected parents, or review the explicit CLOUD_DIAGRAM_HOME selection. Existing permissions were not changed and existing files were not overwritten.`);
+  }
 }
 function safePath(path) {
   if (typeof path !== 'string' || !path || isAbsolute(path) || path.includes('\\') ||
@@ -70,6 +90,7 @@ async function legacy() {
   return undefined;
 }
 async function ready(root, lock) {
+  await cacheDirectory(root, { privateRoot: true });
   const receipt = await optionalJson(join(root, 'client-runtime.json'));
   if (receipt?.kind !== 'cloud-diagram-runtime' || receipt.ready !== true) {
     throw new Error(`RUNTIME_NOT_PREPARED: ${root}; request first-use setup, not manual JSON authoring.`);
@@ -104,21 +125,23 @@ async function ready(root, lock) {
 async function locate(lock) {
   const old = await legacy();
   if (old) { await ready(old, lock); return await realpath(old); }
-  const { root } = locations(lock);
+  const { base, root } = locations(lock);
   if (!(await exists(root))) return undefined;
+  await cacheDirectory(base);
   await ready(root, lock);
   const stamp = await optionalJson(join(root, 'bootstrap.json'));
   if (stamp?.payloadSha256 !== lock.sha256) throw new Error('RUNTIME_CACHE_CHANGED: cache provenance differs; inspect it rather than overwriting it.');
   return await realpath(root);
 }
 async function acquire(paths) {
-  await mkdir(dirname(paths.lock), { recursive: true });
+  await cacheDirectory(dirname(paths.lock), { create: true });
   const owner = { pid: process.pid, host: hostname(), token: randomUUID() };
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      await mkdir(paths.lock);
+      await mkdir(paths.lock, { mode: 0o700 });
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
+      await cacheDirectory(paths.lock, { privateRoot: true });
       const message = `SETUP_IN_PROGRESS: ${paths.lock}. The owner is live or cannot be proven stale; do not remove its lock. For incomplete or unreadable ownership, obtain approval for a new CLOUD_DIAGRAM_CACHE directory instead.`;
       let previous;
       try { previous = await optionalJson(join(paths.lock, 'owner.json')); }
@@ -135,7 +158,7 @@ async function acquire(paths) {
       if (!stale) throw new Error(message);
       // Normal release retains the same nonempty tombstone so stale observers cannot move a new owner's lock.
       const recovered = join(paths.base, 'recovered-locks', `${paths.key}-${previous.token}`);
-      await mkdir(dirname(recovered), { recursive: true });
+      await cacheDirectory(dirname(recovered), { create: true });
       try { await rename(paths.lock, recovered); }
       catch (error) {
         if (!['ENOENT', 'EEXIST', 'ENOTEMPTY'].includes(error.code) &&
@@ -143,7 +166,7 @@ async function acquire(paths) {
       }
       continue;
     }
-    try { await writeFile(join(paths.lock, 'owner.json'), json(owner), { flag: 'wx' }); }
+    try { await writeFile(join(paths.lock, 'owner.json'), json(owner), { flag: 'wx', mode: 0o600 }); }
     catch (error) {
       throw new Error(`SETUP_LOCK_OWNER_WRITE: ${error.message}. Preserve ${paths.lock}; obtain approval for a new CLOUD_DIAGRAM_CACHE directory instead of removing an unidentified lock.`);
     }
@@ -152,10 +175,11 @@ async function acquire(paths) {
   throw new Error('SETUP_IN_PROGRESS: another preparer acquired the lock; retry after it completes.');
 }
 async function release(paths, owner) {
+  await cacheDirectory(paths.lock, { privateRoot: true });
   const current = await optionalJson(join(paths.lock, 'owner.json'));
   if (current?.token !== owner.token) throw new Error('SETUP_LOCK_CHANGED: another owner holds the lock; it was preserved.');
   const recovered = join(paths.base, 'recovered-locks', `${paths.key}-${owner.token}`);
-  await mkdir(dirname(recovered), { recursive: true });
+  await cacheDirectory(dirname(recovered), { create: true });
   await rename(paths.lock, recovered);
 }
 function plan(lock) {
@@ -165,7 +189,7 @@ function plan(lock) {
     dependencies: lock.dependencies,
     iconPermission: 'Read the following official terms and obtain explicit acceptance before downloading/importing these pinned packs.',
     packs: lock.packs,
-    effects: 'A new versioned tool cache is written. npm also uses and may populate its configured package cache and logs outside that directory. No project link, PATH, client profile, client install, policy or user attachment is modified/executed.',
+    effects: 'A new versioned tool cache is written with owner-only POSIX root permissions; unsafe existing parents are refused without permission changes. Windows ACL protection remains host-managed. npm also uses and may populate its configured package cache and logs outside that directory. No project link, PATH, client profile, client install, policy or user attachment is modified/executed.',
     next: 'After explicit dependency permission and icon terms acceptance: setup --approve-dependencies --accept-icon-terms. Optional: --archives <approved-existing-directory>, --offline.'
   };
 }
@@ -188,6 +212,9 @@ async function setup(lock, args) {
     throw new Error('SETUP_PERMISSION_REQUIRED: first show setup --plan, obtain explicit dependency permission and acceptance of all four icon terms. No cache or downloads were created.');
   }
   const data = await payload(lock), paths = locations(lock);
+  await cacheDirectory(paths.base, { create: true });
+  await cacheDirectory(dirname(paths.root), { create: true });
+  await cacheDirectory(join(paths.base, 'preparation'), { create: true });
   const owner = await acquire(paths);
   const stage = join(paths.base, 'preparation', `${paths.key}-${randomUUID()}`);
   const source = join(stage, 'source'), output = join(stage, 'runtime');
@@ -195,9 +222,10 @@ async function setup(lock, args) {
   try {
     const current = await locate(lock);
     if (current) return { ready: true, reused: true, root: current, version: lock.version };
-    await mkdir(source, { recursive: true });
+    await mkdir(stage, { mode: 0o700 });
+    await mkdir(source, { mode: 0o700 });
     for (const file of data.files) {
-      await mkdir(dirname(join(source, file.path)), { recursive: true });
+      await mkdir(dirname(join(source, file.path)), { recursive: true, mode: 0o700 });
       await writeFile(join(source, file.path), Buffer.from(file.content, 'base64'), { flag: 'wx' });
     }
     await writeFile(join(source, 'local-bundle.json'), json({
@@ -216,7 +244,7 @@ async function setup(lock, args) {
     await writeFile(join(output, 'bootstrap.json'), json({
       kind: 'cloud-diagram-marketplace-runtime', version: lock.version, payloadSha256: lock.sha256
     }), { flag: 'wx' });
-    await mkdir(dirname(paths.root), { recursive: true });
+    await cacheDirectory(dirname(paths.root));
     if (await exists(paths.root)) throw new Error('RUNTIME_CACHE_EXISTS: existing cache preserved; inspect it before retrying.');
     await rename(output, paths.root);
     published = true;

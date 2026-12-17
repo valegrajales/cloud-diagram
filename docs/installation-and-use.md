@@ -171,6 +171,12 @@ under `%LOCALAPPDATA%\cloud-diagram` (Windows) or
 `${XDG_CACHE_HOME:-~/.cache}/cloud-diagram` (Unix).
 `CLOUD_DIAGRAM_CACHE` selects an explicit alternate parent for an approved
 isolated test/cache; normal users need no environment variable or PATH change.
+New POSIX preparation, lock and runtime roots request mode `0700`. Existing
+ownership, permission modes and parent paths are checked before preparation and
+reuse; unsafe locations are refused without changing their permissions.
+Windows rejects linked parents but does not validate DACL isolation with Node
+mode bits. Keep its cache under a protected user profile, not a shared writable
+directory; Windows ACL and extended POSIX ACL isolation are not certified.
 Both skills/projects reuse the same ready runtime with no reinstall/download.
 Every readiness check verifies the payload and the prepared dependency/icon
 inventory before delegating commands. Missing, added or changed assets block
@@ -184,6 +190,10 @@ outside the shared prepared runtime; it cannot repair that runtime in place.
 Generated deliveries must also stay outside that runtime, including paths
 reached through directory links. An explicit `--cache` remains the selected
 icon cache for generation/validation unless `--icons` is supplied.
+Use destination directories and parents controlled by the approved user.
+Containment checks inspect resolved paths, not a held directory handle; they do
+not isolate rendering from a process allowed to replace those paths concurrently.
+Do not render in a consumer tree controlled by an untrusted concurrent writer.
 
 For an approved channel supplying the exact original icon archives, tell the
 assistant their directory; it adds `--archives "<directory>"`. The terms gate

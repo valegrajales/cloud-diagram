@@ -10,7 +10,7 @@ import { ROOT, json, sha256 } from '../src/paths.js';
 async function fixture() {
   const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-client-')));
   const root = join(directory, 'tool home'), project = join(directory, 'consumer project');
-  await mkdir(join(root, 'scripts'), { recursive: true });
+  await mkdir(join(root, 'scripts'), { recursive: true, mode: 0o700 });
   await mkdir(join(root, 'dist'));
   await mkdir(project);
   for (const name of ['install-client.mjs', 'local-package.mjs']) {

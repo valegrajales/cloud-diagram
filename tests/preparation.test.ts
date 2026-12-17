@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { fork, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { chmod, copyFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -154,6 +154,87 @@ console.log(JSON.stringify({status:JSON.parse(result.stdout),stderr:result.stder
   assert.deepEqual(output.status, { services: [{ ready: true }] });
   assert.equal(output.stderr, 'controlled child warning\n');
   assert.match(result.stderr, /controlled child warning/);
+});
+
+async function clientPreparerFixture() {
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-private-preparer-')), source = join(directory, 'source');
+  for (const name of ['scripts', 'dist', 'schemas', 'catalog', 'assets']) {
+    await mkdir(join(source, name), { recursive: true, mode: 0o700 });
+  }
+  for (const name of ['prepare-client.mjs', 'local-package.mjs']) {
+    await copyFile(join(ROOT, 'scripts', name), join(source, 'scripts', name));
+  }
+  for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md', '.npmrc', 'dist/cli.js', 'scripts/fetch-assets.mjs']) {
+    await writeFile(join(source, name), '');
+  }
+  await writeFile(join(source, 'package.json'), json({ type: 'module', version: '1.0.0', dependencies: {} }));
+  await writeFile(join(source, 'package-lock.json'), json({ lockfileVersion: 3 }));
+  await writeFile(join(source, 'catalog', 'packs.json'), json([]));
+  const { collectFiles, digest } = await import(pathToFileURL(join(ROOT, 'scripts', 'local-package.mjs')).href);
+  const files = await Promise.all((await collectFiles(source, 'cloud-diagram-runtime-bundle') as string[]).map(async path =>
+    ({ path, sha256: digest(await readFile(join(source, path))) })));
+  await writeFile(join(source, 'local-bundle.json'), json({ kind: 'cloud-diagram-runtime-bundle', files }));
+  const npm = join(directory, 'approved-npm.cjs'), invoked = join(directory, 'npm-invoked.txt');
+  await writeFile(npm, `require('node:fs').writeFileSync(${JSON.stringify(invoked)},'Fixture only: no dependencies installed.');process.exitCode=23;`);
+  const output = join(directory, 'new runtime');
+  const run = (options: { output?: string; execArgv?: string[] } = {}) => spawnSync(process.execPath, [
+    ...(options.execArgv ?? []), join(source, 'scripts', 'prepare-client.mjs'),
+    '--out', options.output ?? output, '--archives', directory, '--offline'
+  ], {
+    cwd: directory, encoding: 'utf8', env: { ...process.env, npm_execpath: npm }, timeout: 15_000
+  });
+  return { directory, output, invoked, run };
+}
+
+test('direct preparation requests an owner-only runtime before invoking the approved fixture npm', async () => {
+  const f = await clientPreparerFixture();
+  try {
+    const requests = join(f.directory, 'runtime-directory-requests.jsonl'), preload = join(f.directory, 'record-runtime-directory.cjs');
+    await writeFile(preload, `
+const fs=require('node:fs/promises'),{syncBuiltinESMExports}=require('node:module'),mkdir=fs.mkdir;
+process.umask(0o002);
+fs.mkdir=async(path,options)=>{const result=await mkdir(path,options);
+if(path===${JSON.stringify(f.output)}) await fs.appendFile(${JSON.stringify(requests)},JSON.stringify({mode:options?.mode})+'\\n');
+return result;};
+syncBuiltinESMExports();
+`);
+    const result = f.run({ execArgv: ['--require', preload] });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /PREPARATION_COMMAND_FAILED \(23\)/);
+    const [created] = (await readFile(requests, 'utf8')).trim().split('\n').map(line => JSON.parse(line) as { mode?: number });
+    assert.equal(created?.mode, 0o700);
+    assert.equal(await readFile(f.invoked, 'utf8'), 'Fixture only: no dependencies installed.');
+    assert.ok((await stat(join(f.output, 'PREPARATION-INCOMPLETE.txt'))).isFile());
+    if (process.platform !== 'win32') assert.equal((await stat(f.output)).mode & 0o777, 0o700);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('direct preparation refuses a linked output parent before invoking npm or creating a runtime', async () => {
+  const f = await clientPreparerFixture();
+  try {
+    const target = join(f.directory, 'linked target'), alias = join(f.directory, 'output parent');
+    await mkdir(target, { mode: 0o700 });
+    await symlink(target, alias, process.platform === 'win32' ? 'junction' : 'dir');
+    const result = f.run({ output: join(alias, 'new runtime') });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /PREPARATION_PARENT_UNSAFE/);
+    await assert.rejects(stat(f.invoked), { code: 'ENOENT' });
+    assert.ok((await lstat(alias)).isSymbolicLink());
+    assert.deepEqual(await readdir(target), []);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('POSIX direct preparation preserves and rejects a group-writable output ancestor', { skip: process.platform === 'win32' }, async () => {
+  const f = await clientPreparerFixture();
+  try {
+    await chmod(f.directory, 0o775);
+    const result = f.run();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /PREPARATION_PARENT_UNSAFE/);
+    await assert.rejects(stat(f.invoked), { code: 'ENOENT' });
+    await assert.rejects(stat(f.output), { code: 'ENOENT' });
+    assert.equal((await stat(f.directory)).mode & 0o777, 0o775);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 
 test('the unreadable-source evaluation actually supplies the inert adversarial note and withholds the network image', async () => {

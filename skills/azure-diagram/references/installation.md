@@ -42,6 +42,9 @@ per-project locator or consumer dependencies are needed.
    cache and are local/offline. Use fresh output directories in the consumer
    project, never the client/plugin installation or shared prepared runtime,
    including paths reached through directory links.
+   The destination and its parents must be under the approved user's control:
+   pathname checks are not race-proof isolation from concurrent directory
+   replacement. Do not render in a tree controlled by an untrusted writer.
 
 Node >=22.12 and npm must already be installed on the actual execution host.
 Use its existing approved registry/cache, not `latest`, new package versions,
@@ -51,6 +54,10 @@ global installs or changed corporate policy. The cache defaults to
 the product version, platform, architecture and payload digest. Both independent
 skills reuse the same runtime. `CLOUD_DIAGRAM_CACHE` selects an explicit parent
 for an approved isolated/alternate cache; no project config or PATH is required.
+New POSIX preparation/runtime roots request `0700`; unsafe ownership, modes and
+linked parents block setup/reuse without permission changes. Windows checks
+directory links, not DACL isolation. Require a protected user-profile cache,
+never a shared writable location; do not claim a cross-user sandbox or ACL audit.
 Readiness verifies the complete payload and prepared dependency/icon inventory
 before execution. Missing, changed or additional assets block reuse. Linked
 dependency modules are rejected even when their target bytes match. Standard npm
