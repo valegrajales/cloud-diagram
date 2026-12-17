@@ -1,10 +1,10 @@
-import { access, copyFile, lstat, mkdir, readFile, realpath, stat, unlink, writeFile } from 'node:fs/promises';
+import { access, lstat, mkdir, readFile, realpath, stat, unlink, writeFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { dirname, join, resolve, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
-import { collectFiles, digest, json, preparedAssets, verifyBundle } from './local-package.mjs';
+import { canonicalBytes, collectFiles, digest, json, preparedAssets, runtimeLibc, verifyBundle } from './local-package.mjs';
 
 const source = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 async function exists(path) {
@@ -38,8 +38,16 @@ export async function npmCommand(args, { env = process.env, node = process.execP
     }
   }
   for (const candidate of candidates) {
-    if (!candidate || !(await exists(candidate)) || !(await stat(candidate)).isFile()) continue;
-    const path = await realpath(candidate);
+    if (!candidate) continue;
+    let path;
+    try {
+      if (!(await stat(candidate)).isFile()) continue;
+      path = await realpath(candidate);
+      if (platform !== 'win32' && !/\.[cm]?js$/i.test(path)) await access(path, constants.X_OK);
+    } catch (error) {
+      if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(error.code)) continue;
+      throw error;
+    }
     if (/\.[cm]?js$/i.test(path)) return { file: node, args: [path, ...args] };
     if (platform === 'win32') {
       if (/\.(cmd|bat)$/i.test(path)) {
@@ -57,11 +65,7 @@ export async function npmCommand(args, { env = process.env, node = process.execP
         args: ['-NoProfile', '-NonInteractive', '-File', path, ...args]
       };
       if (/\.(exe|com)$/i.test(path)) return { file: path, args };
-    } else {
-      try { await access(path, constants.X_OK); }
-      catch (error) { if (error.code === 'EACCES') continue; throw error; }
-      return { file: path, args };
-    }
+    } else return { file: path, args };
   }
   throw new Error('NPM_NOT_FOUND: install Node and npm through the approved OS channel, or run npm run client:prepare -- <arguments>.');
 }
@@ -100,7 +104,7 @@ async function main() {
   for (const path of files) {
     const target = join(output, path);
     await mkdir(dirname(target), { recursive: true });
-    await copyFile(join(source, path), target);
+    await writeFile(target, canonicalBytes(path, await readFile(join(source, path))), { flag: 'wx' });
   }
   const log = run(npm.file, npm.args, output, { windowsVerbatimArguments: npm.windowsVerbatimArguments });
   await writeFile(join(output, 'preparation-npm.log'), `${log.stdout}${log.stderr}`, { flag: 'wx' });
@@ -111,7 +115,7 @@ async function main() {
   const status = JSON.parse(run(process.execPath, [cli, 'icons', 'status', '--cache', icons], output).stdout);
   await writeFile(join(output, 'client-runtime.json'), json({
     kind: 'cloud-diagram-runtime', ready: true, version: metadata.version,
-    platform: process.platform, arch: process.arch, node: process.version,
+    platform: process.platform, arch: process.arch, libc: runtimeLibc(), node: process.version,
     lockSha256: digest(await readFile(join(output, 'package-lock.json'))),
     assets: await preparedAssets(output),
     importedServices: status.services.length, packs: packs.map(({ id, sha256 }) => ({ id, sha256 })),

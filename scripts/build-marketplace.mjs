@@ -1,14 +1,13 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectFiles, digest, json } from './local-package.mjs';
+import { canonicalBytes, collectFiles, digest, json } from './local-package.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), check = process.argv.includes('--check');
 const metadata = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const packageLock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
 const files = await Promise.all((await collectFiles(root, 'cloud-diagram-runtime-bundle')).map(async path => {
-  const raw = await readFile(join(root, path));
-  const bytes = path.endsWith('.ttf') ? raw : Buffer.from(raw.toString('utf8').replace(/\r\n/g, '\n'));
+  const bytes = canonicalBytes(path, await readFile(join(root, path)));
   return { path, sha256: digest(bytes), content: bytes.toString('base64') };
 }));
 const runtime = json({ kind: 'cloud-diagram-runtime-payload', version: metadata.version, files });

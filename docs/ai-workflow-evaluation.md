@@ -535,3 +535,54 @@ production lock entries**, disclosed the platform permission boundary, and
 created no proposed cache or setup. This pass did not install dependencies or
 icons, rerun public-client installation, repeat inference or alter historical
 artifacts.
+
+## Preparation and platform portability follow-up
+
+The next four comments were accepted after reproducing the affected paths.
+Four focused regressions failed before the corrections and passed afterward.
+The fixes retain the existing installation workflow, pinned dependencies and
+explicit setup permissions.
+
+The Windows checkout had **13 raw runtime-file mismatches** against the
+marketplace's normalized payload, including four compiled JavaScript files.
+The compiler now requests LF, but that alone does not normalize CRLF retained
+inside source template literals or copied configuration/scripts. The builder
+and preparer therefore share the same canonical-byte helper. Bundle hashes are
+verified against the original input before new prepared text copies are
+normalized; original sources and binary fonts are preserved. A controlled
+fixture completes the real preparer without installing external packages and
+matches every resulting payload file. Its generated standalone launcher then
+accepts both `CLOUD_DIAGRAM_HOME` and an installed locator from an outside
+consumer.
+
+npm discovery now skips only `ENOENT`, `ENOTDIR`, `EACCES` and `EPERM` while
+inspecting candidates. Coverage exercises all four errors at `stat`, `realpath`
+and executable-access checks and propagates unrelated `EIO` errors. An actual
+approved PATH wrapper still runs when an earlier PATH entry is a regular file.
+
+Linux cache and lock keys now include `glibc` or `musl`, using the same Node
+report distinction as the pinned native renderer. Prepared receipts record that
+identity; explicit legacy locators and native installation reject incompatible
+or missing Linux metadata without modifying the existing runtime. A simulated
+Linux-report regression proves that the two libc plans choose different
+paths and make no setup writes. Actual glibc/musl binary interchange was not
+measured on this Windows host; its Linux-only legacy-runtime regression was
+skipped rather than reported as a native result.
+
+The three affected preparer/archive/bundle fixture roots now resolve temporary
+aliases with `realpath`. A real Windows junction reproduced the earlier
+parent-link failure. Four affected tests additionally passed with the entire
+temporary root behind a junction, reaching their intended archive, bundle,
+preparation and locator assertions. Product linked-parent rejection remains
+enabled. No native macOS execution is claimed.
+
+The final Windows run passed **52 focused tests with eight platform-only skips
+(60 total)** and **111 full-suite tests with the same eight skips (119 total)**.
+Source and focused test types, clean compilation, generated-resource and diff
+checks passed. Both actual shipped plans matched all **31 production lock
+entries** and created no proposed cache or setup.
+The regenerated identical payloads contain **65 files / 1,355,548 bytes**,
+SHA-256 `891a6694c6c1cb2201fc25f7848dd6491db4beac5f16a54030ad6ef8d501d797`.
+No production dependency/icon installation, public-client registration,
+inference or benchmark was repeated. Historical evidence and its previously
+documented trust, native-platform and client limitations remain unchanged.

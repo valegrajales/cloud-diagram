@@ -4,11 +4,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { chmod, cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { hostname, tmpdir } from 'node:os';
-import { delimiter, dirname, join, relative, resolve, sep } from 'node:path';
+import { basename, delimiter, dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, json } from '../src/paths.js';
 
 const digest = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
+const { runtimeLibc } = await import(pathToFileURL(join(ROOT, 'scripts', 'local-package.mjs')).href);
 async function fileSymlink(target: string, path: string, context: TestContext) {
   try { await symlink(target, path, 'file'); return true; }
   catch (error) {
@@ -36,7 +37,7 @@ async function fixture(dependencyFiles: Record<string, string> = { 'index.js': '
 import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {digest,preparedAssets} from './local-package.mjs';
+import {digest,preparedAssets,runtimeLibc} from './local-package.mjs';
 const out=process.argv[process.argv.indexOf('--out')+1], source=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 await writeFile(process.env.CLOUD_DIAGRAM_TEST_COUNT,String(Number(await readFile(process.env.CLOUD_DIAGRAM_TEST_COUNT,'utf8'))+1));
 if(process.env.CLOUD_DIAGRAM_TEST_FAIL==='1') {console.error('Controlled preparation failure');process.exit(3);}
@@ -49,7 +50,7 @@ for(const [path,content] of Object.entries(${JSON.stringify(dependencyFiles)}))
 await writeFile(join(out,'node_modules','fixture',path),content);
 await mkdir(join(out,'.cache','icons'),{recursive:true});
 await writeFile(join(out,'.cache','icons','fixture.svg'),'<svg/>');
-await writeFile(join(out,'client-runtime.json'),JSON.stringify({kind:'cloud-diagram-runtime',ready:true,version:'1.0.0',platform:process.platform,arch:process.arch,
+await writeFile(join(out,'client-runtime.json'),JSON.stringify({kind:'cloud-diagram-runtime',ready:true,version:'1.0.0',platform:process.platform,arch:process.arch,libc:runtimeLibc(),
 lockSha256:digest(await readFile(join(out,'package-lock.json'))),assets:await preparedAssets(out)}));
 `,
     'scripts/fetch-assets.mjs': "throw new Error('UNEXPECTED_DOWNLOAD: existing test archives were supplied');"
@@ -98,6 +99,53 @@ test('first-use planning and absent/partial permissions cause no setup or cache 
     assert.equal(await readFile(f.counter, 'utf8'), '0');
     await assert.rejects(stat(f.cache), { code: 'ENOENT' });
     assert.deepEqual(await readdir(f.project), []);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('simulated Linux libc reports partition standalone cache plans without setup writes', async () => {
+  const f = await fixture();
+  try {
+    const roots: string[] = [];
+    for (const libc of ['glibc', 'musl']) {
+      const preload = join(f.directory, `${libc}-report.cjs`);
+      await writeFile(preload, `
+Object.defineProperty(process,'platform',{value:'linux'});
+process.report.getReport=()=>({header:${JSON.stringify(libc === 'glibc' ? { glibcVersionRuntime: '2.36' } : {})}});
+`);
+      const result = f.run(['setup', '--plan'], { execArgv: ['--require', preload] });
+      assert.equal(result.status, 0, result.stderr);
+      const planned = JSON.parse(result.stdout) as { ready: boolean; plan: { runtime: string } };
+      assert.equal(planned.ready, false);
+      assert.ok(planned.plan.runtime.includes(`-linux-${process.arch}-${libc}-`), planned.plan.runtime);
+      roots.push(planned.plan.runtime);
+    }
+    assert.notEqual(roots[0], roots[1]);
+    assert.equal(await readFile(f.counter, 'utf8'), '0');
+    await assert.rejects(stat(f.cache), { code: 'ENOENT' });
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('Linux legacy runtimes reject missing or incompatible libc before engine execution', { skip: process.platform !== 'linux' }, async () => {
+  const f = await fixture();
+  try {
+    const prepared = f.run(f.approved);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const root = JSON.parse(prepared.stdout).root as string, path = join(root, 'client-runtime.json');
+    const original = JSON.parse(await readFile(path, 'utf8')) as { libc?: string };
+    assert.ok(original.libc === 'glibc' || original.libc === 'musl');
+    for (const libc of [undefined, original.libc === 'glibc' ? 'musl' : 'glibc']) {
+      await writeFile(path, json({ ...original, libc }));
+      const before = await readFile(path);
+      const explicit = f.run(['catalog', 'list'], { env: { CLOUD_DIAGRAM_HOME: root } });
+      assert.notEqual(explicit.status, 0);
+      assert.match(explicit.stderr, /RUNTIME_PLATFORM/);
+      await writeFile(join(f.skill, 'scripts', 'runtime.json'), json({ root }));
+      const installed = f.run(['catalog', 'list']);
+      assert.notEqual(installed.status, 0);
+      assert.match(installed.stderr, /RUNTIME_PLATFORM/);
+      assert.deepEqual(await readFile(path), before);
+    }
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 
@@ -273,7 +321,7 @@ test('project locators cannot authorize arbitrary code and explicit runtimes sti
     const forged = join(f.project, 'unapproved runtime'), marker = join(f.directory, 'unapproved-execution.txt');
     await mkdir(join(forged, 'dist'), { recursive: true, mode: 0o700 });
     await writeFile(join(forged, 'client-runtime.json'), json({
-      kind: 'cloud-diagram-runtime', ready: true, version: '1.0.0', platform: process.platform, arch: process.arch
+      kind: 'cloud-diagram-runtime', ready: true, version: '1.0.0', platform: process.platform, arch: process.arch, libc: runtimeLibc()
     }));
     await writeFile(join(forged, 'dist', 'cli.js'),
       `require('node:fs').writeFileSync(${JSON.stringify(marker)},'not authorized');`);
@@ -624,8 +672,7 @@ console.log(JSON.stringify({args}));
 test('setup preserves unknown and live locks, recovering only a proven-dead local owner', async () => {
   const f = await fixture();
   try {
-    const lock = JSON.parse(await readFile(join(f.skill, 'resources', 'runtime-lock.json'), 'utf8')) as { sha256: string };
-    const key = `1.0.0-${process.platform}-${process.arch}-${lock.sha256.slice(0, 16)}`, directory = join(f.cache, 'locks', key);
+    const key = basename(JSON.parse(f.run(['status']).stdout).root as string), directory = join(f.cache, 'locks', key);
     await mkdir(directory, { recursive: true, mode: 0o700 });
     assert.match(f.run(f.approved).stderr, /SETUP_IN_PROGRESS/);
     const owner = { pid: process.pid, host: hostname(), token: randomUUID() }, path = join(directory, 'owner.json');
@@ -648,8 +695,7 @@ test('setup preserves unknown and live locks, recovering only a proven-dead loca
 test('normal release prevents a stale receipt observer from reclaiming a live retry lock', { timeout: 90_000 }, async () => {
   const f = await fixture(), children: ReturnType<typeof spawn>[] = [], exits: Promise<unknown>[] = [];
   try {
-    const metadata = JSON.parse(await readFile(join(f.skill, 'resources', 'runtime-lock.json'), 'utf8')) as { sha256: string };
-    const key = `1.0.0-${process.platform}-${process.arch}-${metadata.sha256.slice(0, 16)}`;
+    const key = basename(JSON.parse(f.run(['status']).stdout).root as string);
     const directory = join(f.cache, 'locks', key), ownerPath = join(directory, 'owner.json');
     const preload = join(f.directory, 'lock-barrier.cjs');
     await writeFile(preload, `

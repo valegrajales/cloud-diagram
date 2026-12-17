@@ -166,7 +166,8 @@ npm also uses and may populate its inherited package-cache and log locations
 outside the tool directory. The plan discloses these writes before consent;
 setup does not replace the approved npm configuration or registry policy.
 
-Runtime directories are keyed by version, OS, architecture and payload digest
+Runtime directories are keyed by version, OS, architecture, Linux libc
+(`glibc` or `musl`, as selected by the native renderer) and payload digest
 under `%LOCALAPPDATA%\cloud-diagram` (Windows) or
 `${XDG_CACHE_HOME:-~/.cache}/cloud-diagram` (Unix).
 `CLOUD_DIAGRAM_CACHE` selects an explicit alternate parent for an approved
@@ -301,8 +302,12 @@ skill directories that the fallback created. Do not remove unrelated settings.
 Uninstall never deletes architecture projects, outputs or shared caches.
 Cache cleanup is a separate explicit user action.
 
-Legacy prepared installations require a matching payload/version/platform and
-verified dependency/icon inventory. Only an independently approved
+Legacy prepared installations require a matching payload/version/platform,
+Linux libc and verified dependency/icon inventory. Linux receipts without libc
+metadata are not reused; retain them and approve fresh preparation on the
+actual host. Direct source/ZIP preparation verifies the original bundle before
+canonicalizing new text copies to the marketplace's LF bytes; source files and
+binary fonts are unchanged. Only an independently approved
 `CLOUD_DIAGRAM_HOME` or a trusted installed skill's `scripts/runtime.json` can
 select one. A project `.cloud-diagram/runtime.json` is source data, not execution
 authority, and is ignored by marketplace skills. Never derive an environment

@@ -2,7 +2,7 @@ import { cp, lstat, mkdir, readFile, readdir, realpath, writeFile } from 'node:f
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { json } from './local-package.mjs';
+import { json, runtimeLibc } from './local-package.mjs';
 
 const root = await realpath(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
 async function info(path) {
@@ -18,7 +18,9 @@ try {
   const receipt = await info(receiptPath) ? JSON.parse(await readFile(receiptPath, 'utf8')) : undefined;
   if (receipt) {
     if (receipt.kind !== 'cloud-diagram-runtime' || !receipt.ready) throw new Error('RUNTIME_NOT_PREPARED: prepare-client.mjs must succeed first.');
-    if (receipt.platform !== process.platform || receipt.arch !== process.arch) throw new Error('RUNTIME_PLATFORM: prepare the runtime on this operating system and architecture.');
+    if (receipt.platform !== process.platform || receipt.arch !== process.arch || receipt.libc !== runtimeLibc()) {
+      throw new Error('RUNTIME_PLATFORM: prepare the runtime on this operating system, architecture and Linux libc.');
+    }
   } else if (values.client === 'marketplace' || !(await info(join(root, 'skills', 'azure-diagram', 'resources', 'runtime-lock.json')))?.isFile()) {
     throw new Error('RUNTIME_NOT_PREPARED: marketplace installs need no project link; native source installs require the complete versioned skills.');
   }

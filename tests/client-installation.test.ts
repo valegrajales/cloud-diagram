@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { unzipSync } from 'fflate';
 import { ROOT, json, sha256 } from '../src/paths.js';
 
@@ -41,8 +42,10 @@ async function fixture() {
   await writeFile(join(root, '.cache', 'icons', 'fixture.svg'), '<svg/>');
   const assets = await Promise.all(['.cache/icons/fixture.svg', 'node_modules/fixture/index.js'].map(async path =>
     ({ path, sha256: sha256(await readFile(join(root, path))) })));
+  const { runtimeLibc } = await import(pathToFileURL(join(root, 'scripts', 'local-package.mjs')).href);
   await writeFile(join(root, 'client-runtime.json'), json({
     kind: 'cloud-diagram-runtime', ready: true, version: metadata.version, platform: process.platform, arch: process.arch,
+    libc: runtimeLibc(),
     lockSha256: sha256(await readFile(join(root, 'package-lock.json'))), assets
   }));
   const run = (path: string, args: string[], cwd = project, env: NodeJS.ProcessEnv = {}) => spawnSync(process.execPath, [path, ...args], {
@@ -150,7 +153,7 @@ test('unsafe installation parents and incomplete runtimes fail explicitly withou
 });
 
 test('preparation rejects a wrong original icon archive before creating a target or invoking npm', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-invalid-archive-'));
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-invalid-archive-')));
   try {
     const packs = JSON.parse(await readFile(join(ROOT, 'catalog', 'packs.json'), 'utf8')) as { archive: string }[];
     for (const pack of packs) await writeFile(join(directory, pack.archive), 'not an official archive');
@@ -166,7 +169,7 @@ test('preparation rejects a wrong original icon archive before creating a target
 });
 
 test('local bundle excludes dependencies/icons and rejects modified bytes before preparation', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-bundle-'));
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-bundle-')));
   try {
     const archive = join(directory, 'local.zip');
     const built = spawnSync(process.execPath, [join(ROOT, 'scripts', 'package-local.mjs'), '--out', archive], { cwd: ROOT, encoding: 'utf8' });

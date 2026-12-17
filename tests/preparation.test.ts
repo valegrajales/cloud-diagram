@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { fork, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { chmod, copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { scenarios } from '../examples/scenarios.js';
 import { ROOT, json } from '../src/paths.js';
@@ -118,8 +118,9 @@ test('a failed exclusive temporary create never deletes another preparer archive
 test('direct preparation discovers and invokes an approved PATH npm wrapper when Node has no bundled npm', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-npm-wrapper-'));
   try {
-    const bin = join(directory, 'approved path with spaces');
+    const bin = join(directory, 'approved path with spaces'), unavailable = join(directory, 'PATH entry is a file');
     await mkdir(bin);
+    await writeFile(unavailable, 'not a directory');
     const wrapper = join(bin, process.platform === 'win32' ? 'npm.cmd' : 'npm');
     await writeFile(wrapper, process.platform === 'win32' ?
       '@echo off\r\necho approved-wrapper %*\r\n' : '#!/bin/sh\nprintf "approved-wrapper %s\\n" "$*"\n');
@@ -127,7 +128,7 @@ test('direct preparation discovers and invokes an approved PATH npm wrapper when
     const args = ['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund', '--offline'];
     const options = {
       node: join(directory, 'separate node', process.platform === 'win32' ? 'node.exe' : 'node'),
-      env: { PATH: bin, ComSpec: process.env.ComSpec, SystemRoot: process.env.SystemRoot }, platform: process.platform
+      env: { PATH: `${unavailable}${delimiter}${bin}`, ComSpec: process.env.ComSpec, SystemRoot: process.env.SystemRoot }, platform: process.platform
     };
     const code = `import {npmCommand} from ${JSON.stringify(pathToFileURL(join(ROOT, 'scripts', 'prepare-client.mjs')).href)};
 import {spawnSync} from 'node:child_process';
@@ -140,6 +141,47 @@ process.stdout.write(JSON.stringify({status:result.status,stdout:result.stdout,s
     const invoked = JSON.parse(result.stdout) as { status: number; stdout: string; stderr: string };
     assert.equal(invoked.status, 0, invoked.stderr);
     assert.equal(invoked.stdout.trim(), `approved-wrapper ${args.join(' ')}`);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('npm discovery skips unavailable candidates at each inspection step but propagates unexpected failures', async () => {
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-npm-candidates-')));
+  try {
+    const bin = join(directory, 'approved bin'), unavailable = join(directory, 'unavailable npm');
+    await mkdir(bin);
+    await writeFile(unavailable, 'unavailable candidate');
+    await writeFile(join(bin, 'npm'), '#!/bin/sh\nexit 0\n');
+    await chmod(join(bin, 'npm'), 0o755);
+    const options = {
+      node: join(directory, 'separate node', 'node'),
+      env: { npm_execpath: unavailable, PATH: bin }, platform: 'linux'
+    };
+    const code = `
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {syncBuiltinESMExports} from 'node:module';
+import {npmCommand} from ${JSON.stringify(pathToFileURL(join(ROOT, 'scripts', 'prepare-client.mjs')).href)};
+const unavailable=${JSON.stringify(unavailable)},options=${JSON.stringify(options)};
+const expected=await fs.realpath(${JSON.stringify(join(bin, 'npm'))});
+for(const operation of ['stat','realpath','access']) {
+  const original=fs[operation];
+  for(const code of ['ENOENT','ENOTDIR','EACCES','EPERM','EIO']) {
+    fs[operation]=async(path,...args)=>{
+      if(path===unavailable) throw Object.assign(new Error('Controlled candidate '+code),{code});
+      return original(path,...args);
+    };
+    syncBuiltinESMExports();
+    if(code==='EIO') await assert.rejects(npmCommand(['ci'],options),{code});
+    else assert.deepEqual(await npmCommand(['ci'],options),{file:expected,args:['ci']});
+  }
+  fs[operation]=original;
+  syncBuiltinESMExports();
+}
+console.log('12 availability fallbacks; 3 unexpected failures propagated');
+`;
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', timeout: 15_000 });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /12 availability fallbacks; 3 unexpected failures propagated/);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
@@ -156,8 +198,8 @@ console.log(JSON.stringify({status:JSON.parse(result.stdout),stderr:result.stder
   assert.match(result.stderr, /controlled child warning/);
 });
 
-async function clientPreparerFixture() {
-  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-private-preparer-')), source = join(directory, 'source');
+async function clientPreparerFixture(temporaryRoot = tmpdir()) {
+  const directory = await realpath(await mkdtemp(join(temporaryRoot, 'cloud-diagram-private-preparer-'))), source = join(directory, 'source');
   for (const name of ['scripts', 'dist', 'schemas', 'catalog', 'assets']) {
     await mkdir(join(source, name), { recursive: true, mode: 0o700 });
   }
@@ -171,9 +213,12 @@ async function clientPreparerFixture() {
   await writeFile(join(source, 'package-lock.json'), json({ lockfileVersion: 3 }));
   await writeFile(join(source, 'catalog', 'packs.json'), json([]));
   const { collectFiles, digest } = await import(pathToFileURL(join(ROOT, 'scripts', 'local-package.mjs')).href);
-  const files = await Promise.all((await collectFiles(source, 'cloud-diagram-runtime-bundle') as string[]).map(async path =>
-    ({ path, sha256: digest(await readFile(join(source, path))) })));
-  await writeFile(join(source, 'local-bundle.json'), json({ kind: 'cloud-diagram-runtime-bundle', files }));
+  async function seal() {
+    const files = await Promise.all((await collectFiles(source, 'cloud-diagram-runtime-bundle') as string[]).map(async path =>
+      ({ path, sha256: digest(await readFile(join(source, path))) })));
+    await writeFile(join(source, 'local-bundle.json'), json({ kind: 'cloud-diagram-runtime-bundle', files }));
+  }
+  await seal();
   const npm = join(directory, 'approved-npm.cjs'), invoked = join(directory, 'npm-invoked.txt');
   await writeFile(npm, `require('node:fs').writeFileSync(${JSON.stringify(invoked)},'Fixture only: no dependencies installed.');process.exitCode=23;`);
   const output = join(directory, 'new runtime');
@@ -183,8 +228,80 @@ async function clientPreparerFixture() {
   ], {
     cwd: directory, encoding: 'utf8', env: { ...process.env, npm_execpath: npm }, timeout: 15_000
   });
-  return { directory, output, invoked, run };
+  return { directory, source, output, npm, invoked, run, seal };
 }
+
+test('direct preparation matches marketplace bytes from CRLF sources without changing binary assets', async () => {
+  const f = await clientPreparerFixture();
+  try {
+    await writeFile(join(f.source, 'dist', 'cli.js'), 'const label = `first\r\nsecond`;\r\nconsole.log(JSON.stringify({services:[]}));\r\n');
+    await writeFile(join(f.source, '.npmrc'), 'ignore-scripts=true\r\n');
+    const font = Buffer.from([0, 13, 10, 255]);
+    await writeFile(join(f.source, 'assets', 'fixture.ttf'), font);
+    await copyFile(join(ROOT, 'scripts', 'build-marketplace.mjs'), join(f.source, 'scripts', 'build-marketplace.mjs'));
+    const references = join(f.source, 'skills', 'azure-diagram', 'references');
+    await mkdir(references, { recursive: true });
+    for (const name of ['installation.md', 'model-contract.md', 'source-reconciliation.md']) {
+      await writeFile(join(references, name), 'fixture\n');
+    }
+    await copyFile(join(ROOT, 'scripts', 'skill-runtime.mjs'), join(f.source, 'scripts', 'skill-runtime.mjs'));
+    await writeFile(join(f.source, 'package-lock.json'), json({ lockfileVersion: 3, packages: {} }));
+    await f.seal();
+    const built = spawnSync(process.execPath, [join(f.source, 'scripts', 'build-marketplace.mjs'), '--quiet'], {
+      cwd: f.source, encoding: 'utf8', timeout: 15_000
+    });
+    assert.equal(built.status, 0, built.stderr);
+    const payload = JSON.parse(await readFile(join(f.source, 'skills', 'azure-diagram', 'resources', 'runtime.json'), 'utf8')) as {
+      files: { path: string; content: string }[];
+    };
+    await writeFile(f.npm, `
+const fs=require('node:fs'),path=require('node:path');
+for(const directory of ['node_modules/fixture','.cache/icons']) fs.mkdirSync(path.join(process.cwd(),directory),{recursive:true});
+fs.writeFileSync(path.join(process.cwd(),'node_modules/fixture/index.js'),'fixture only');
+fs.writeFileSync(path.join(process.cwd(),'.cache/icons/fixture.svg'),'<svg/>');
+fs.writeFileSync(${JSON.stringify(f.invoked)},'Fixture only: no dependencies installed.');
+`);
+    const result = f.run();
+    assert.equal(result.status, 0, result.stderr);
+    for (const file of payload.files) {
+      assert.deepEqual(await readFile(join(f.output, file.path)), Buffer.from(file.content, 'base64'), file.path);
+    }
+    assert.deepEqual(await readFile(join(f.output, 'assets', 'fixture.ttf')), font);
+    assert.match(await readFile(join(f.source, 'dist', 'cli.js'), 'utf8'), /\r\n/);
+    const consumer = join(f.directory, 'outside consumer');
+    await mkdir(consumer);
+    const scripts = join(f.source, 'skills', 'azure-diagram', 'scripts');
+    for (const installedLocator of [false, true]) {
+      if (installedLocator) await writeFile(join(scripts, 'runtime.json'), json({ root: f.output }));
+      const located = spawnSync(process.execPath, [join(scripts, 'cloud-diagram.mjs'), 'paths'], {
+        cwd: consumer, encoding: 'utf8', timeout: 15_000,
+        env: {
+          ...process.env, CLOUD_DIAGRAM_HOME: installedLocator ? undefined : f.output,
+          CLOUD_DIAGRAM_CACHE: join(f.directory, 'unused cache')
+        }
+      });
+      assert.equal(located.status, 0, located.stderr);
+      assert.equal(JSON.parse(located.stdout).root, f.output);
+    }
+    await assert.rejects(stat(join(f.directory, 'unused cache')), { code: 'ENOENT' });
+    assert.equal(await readFile(f.invoked, 'utf8'), 'Fixture only: no dependencies installed.');
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('preparer fixtures resolve temporary-root aliases before checking runtime parents', async () => {
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-temporary-alias-')));
+  try {
+    const target = join(directory, 'physical temporary root'), alias = join(directory, 'temporary alias');
+    await mkdir(target);
+    await symlink(target, alias, process.platform === 'win32' ? 'junction' : 'dir');
+    const f = await clientPreparerFixture(alias);
+    const result = f.run();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /PREPARATION_COMMAND_FAILED \(23\)/);
+    assert.equal(f.directory, await realpath(f.directory));
+    assert.equal(await readFile(f.invoked, 'utf8'), 'Fixture only: no dependencies installed.');
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
 
 test('direct preparation requests an owner-only runtime before invoking the approved fixture npm', async () => {
   const f = await clientPreparerFixture();

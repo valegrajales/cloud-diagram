@@ -24,6 +24,11 @@ function entries(kind) {
 }
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 export const json = value => JSON.stringify(value, null, 2) + '\n';
+export const canonicalBytes = (path, bytes) =>
+  path.endsWith('.ttf') ? bytes : Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'));
+export function runtimeLibc() {
+  return process.platform === 'linux' ? (process.report.getReport().header.glibcVersionRuntime ? 'glibc' : 'musl') : undefined;
+}
 export async function collectFiles(root, kind = 'cloud-diagram-local-bundle') {
   const files = [];
   async function visit(path) {

@@ -10,6 +10,7 @@ import { parseArgs } from 'node:util';
 
 const here = dirname(fileURLToPath(import.meta.url)), skill = resolve(here, '..');
 const resources = join(skill, 'resources');
+const libc = process.platform === 'linux' ? (process.report.getReport().header.glibcVersionRuntime ? 'glibc' : 'musl') : undefined;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => JSON.stringify(value, null, 2) + '\n';
 async function optionalJson(path) {
@@ -60,7 +61,7 @@ function locations(lock) {
     process.platform === 'win32' ?
       join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'cloud-diagram') :
       join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'cloud-diagram');
-  const key = `${lock.version}-${process.platform}-${process.arch}-${lock.sha256.slice(0, 16)}`;
+  const key = `${lock.version}-${process.platform}-${process.arch}${libc ? `-${libc}` : ''}-${lock.sha256.slice(0, 16)}`;
   return { base, key, root: join(base, 'runtimes', key), lock: join(base, 'locks', key) };
 }
 async function payload(lock) {
@@ -96,8 +97,8 @@ async function ready(root, lock) {
     throw new Error(`RUNTIME_NOT_PREPARED: ${root}; request first-use setup, not manual JSON authoring.`);
   }
   if (receipt.version !== lock.version) throw new Error('RUNTIME_VERSION: an explicit legacy locator points to another version. Review its migration or use its original skill.');
-  if (receipt.platform !== process.platform || receipt.arch !== process.arch) {
-    throw new Error('RUNTIME_PLATFORM: prepare on this operating system and architecture.');
+  if (receipt.platform !== process.platform || receipt.arch !== process.arch || receipt.libc !== libc) {
+    throw new Error('RUNTIME_PLATFORM: prepare on this operating system, architecture and Linux libc; preserve the incompatible runtime.');
   }
   const files = (await payload(lock)).files;
   for (const file of files) {

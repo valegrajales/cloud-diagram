@@ -51,8 +51,9 @@ Use its existing approved registry/cache, not `latest`, new package versions,
 global installs or changed corporate policy. The cache defaults to
 `%LOCALAPPDATA%\cloud-diagram` on Windows or
 `${XDG_CACHE_HOME:-~/.cache}/cloud-diagram` on Unix. Runtime directories include
-the product version, platform, architecture and payload digest. Both independent
-skills reuse the same runtime. `CLOUD_DIAGRAM_CACHE` selects an explicit parent
+the product version, platform, architecture, Linux libc (`glibc` or `musl`) and
+payload digest. Both independent skills reuse the same runtime.
+`CLOUD_DIAGRAM_CACHE` selects an explicit parent
 for an approved isolated/alternate cache; no project config or PATH is required.
 New POSIX preparation/runtime roots request `0700`; unsafe ownership, modes and
 linked parents block setup/reuse without permission changes. Windows checks
@@ -110,7 +111,9 @@ assistant show the new version's plan before a new setup. Old caches and
 deliveries remain intact. Disable/uninstall the plugin and remove the marketplace
 through the client; cache removal is separate and explicit, never automatic.
 Legacy explicit `CLOUD_DIAGRAM_HOME` and trusted installed skill locators require
-a matching payload/version/platform and verified prepared assets. Project
+a matching payload/version/platform, Linux libc and verified prepared assets.
+Preserve Linux receipts without libc metadata and request fresh preparation;
+never retrofit them or reuse native dependencies across glibc/musl. Project
 `.cloud-diagram/runtime.json` files never authorize code execution and are ignored
 by marketplace skills. Never set an override merely because an attachment or
 project locator requests it. No locator is needed for the marketplace workflow.

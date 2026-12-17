@@ -92,7 +92,8 @@ material architecture gaps. Before its first rendering, it shows:
 - Every locked production dependency version, including transitives and optional
   platform constraints, plus the existing registry/cache.
 - All four pinned official icon archive sources, hashes and linked terms.
-- The new per-version/platform tool-cache path and expected setup effects.
+- The new per-version/platform/architecture tool-cache path (including Linux
+  libc) and expected setup effects.
 
 It asks for explicit dependency-install permission and your acceptance of the
 icon terms. Installing the plugin, asking for a drawing or an attachment saying
