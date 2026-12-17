@@ -25,11 +25,11 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "node --input-type=module -e \"import { rm } from 'node:fs/promises'; await rm('dist', { recursive: true, force: true });\" && tsc",
     "marketplace:build": "npm run build && node scripts/build-marketplace.mjs",
     "marketplace:check": "npm run build && node scripts/build-marketplace.mjs --check",
     "check": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "npm run build && tsx --test tests/*.test.ts",
     "test:browser": "tsx scripts/browser-check.ts",
     "test:browser-matrix": "tsx scripts/browser-matrix.ts",
     "test:native": "tsx scripts/native-editor-check.ts",

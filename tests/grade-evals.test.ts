@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { protectApis, sre } from '../examples/scenarios.js';
-import { ROOT, json, readJson } from '../src/paths.js';
+import { ROOT, json, readJson, sha256 } from '../src/paths.js';
 import type { Architecture } from '../src/types.js';
 
 interface Grading {
@@ -13,14 +13,12 @@ interface Grading {
   summary: { passed: number; failed: number; total: number; pass_rate: number };
 }
 
-test('evaluation preparation preserves package metadata and starts the frozen CLI', async () => {
+test('evaluation preparation freezes all required skill files and starts its CLI without rebuilding shared dist', async () => {
   const parent = join(ROOT, '.cache', 'evaluation-tests');
   await mkdir(parent, { recursive: true });
   const directory = await mkdtemp(join(parent, 'frozen-')), workspace = join(directory, 'iteration');
   try {
-    execFileSync(process.execPath, [join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc')], {
-      cwd: ROOT, encoding: 'utf8', timeout: 30_000
-    });
+    const shared = await stat(join(ROOT, 'dist', 'cli.js'));
     execFileSync(process.execPath, ['--import', 'tsx', join(ROOT, 'scripts', 'prepare-evals.ts'),
       workspace, 'ambiguous-private-api'], { cwd: ROOT, encoding: 'utf8', timeout: 30_000 });
     const runtime = join(workspace, 'runtime');
@@ -30,6 +28,23 @@ test('evaluation preparation preserves package metadata and starts the frozen CL
     });
     assert.match(help, /cloud-diagram \(local; no inference, cloud or network calls\)/);
     assert.match(help, /generate architecture\.json/);
+    const index = await readJson<{ skills: { name: string; files: string[] }[] }>(join(ROOT, 'skills', 'index.json'));
+    const entry = index.skills.find(skill => skill.name === 'azure-diagram')!;
+    const contract = await readJson<{ skill_files: { path: string; sha256: string }[] }>(join(workspace, 'run-contract.json'));
+    assert.deepEqual(contract.skill_files.map(file => file.path), entry.files);
+    for (const file of contract.skill_files) {
+      const bytes = await readFile(join(workspace, 'skill-snapshot', file.path));
+      assert.ok(bytes.equals(await readFile(join(ROOT, 'skills', 'azure-diagram', file.path))));
+      assert.equal(file.sha256, sha256(bytes));
+    }
+    const cache = join(directory, 'unused-cache');
+    const status = execFileSync(process.execPath, [join(workspace, 'skill-snapshot', 'scripts', 'cloud-diagram.mjs'), 'status'], {
+      cwd: directory, encoding: 'utf8', timeout: 30_000,
+      env: { ...process.env, CLOUD_DIAGRAM_HOME: undefined, CLOUD_DIAGRAM_CACHE: cache }
+    });
+    assert.equal(JSON.parse(status).ready, false);
+    await assert.rejects(stat(cache), { code: 'ENOENT' });
+    assert.equal((await stat(join(ROOT, 'dist', 'cli.js'))).mtimeMs, shared.mtimeMs);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 

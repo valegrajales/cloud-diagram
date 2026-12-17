@@ -56,7 +56,7 @@ try {
   }
   console.log(json({
     installed: true, client: values.client, project, runtime: receipt ? root : 'consented first-use cache', skills: targets.map(target => target.path),
-    note: 'Only this project was changed. Restart the client/new session to discover skills. No global profile, permissions or policies changed.'
+    note: 'Only this project was changed. Restart the client/new session to discover skills. No global profile, permissions or policies changed. External plugins do not trust project runtime locators; selecting a legacy runtime requires an independently approved CLOUD_DIAGRAM_HOME.'
   }));
 } catch (error) {
   console.error(error.message);

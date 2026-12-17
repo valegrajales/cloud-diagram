@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { lstat, readFile, readdir } from 'node:fs/promises';
-import { join, relative, resolve, sep } from 'node:path';
+import { lstat, readFile, readdir, realpath, stat } from 'node:fs/promises';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 export const packageEntries = [
   'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'package.json', 'package-lock.json', '.npmrc', 'plugin.json',
@@ -18,6 +18,7 @@ export const runtimeEntries = [
 function entries(kind) {
   if (kind === 'cloud-diagram-local-bundle') return packageEntries;
   if (kind === 'cloud-diagram-runtime-bundle') return runtimeEntries;
+  if (kind === 'cloud-diagram-prepared-assets') return ['node_modules', '.cache/icons'];
   throw new Error('BUNDLE_MANIFEST_INVALID: use an intact trusted bundle.');
 }
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -26,14 +27,46 @@ export async function collectFiles(root, kind = 'cloud-diagram-local-bundle') {
   const files = [];
   async function visit(path) {
     const info = await lstat(path);
-    if (info.isSymbolicLink()) throw new Error(`PACKAGE_SYMLINK: refusing ${path}`);
-    if (info.isDirectory()) {
+    if (info.isSymbolicLink()) {
+      const target = await realpath(path), outside = relative(await realpath(root), target);
+      if (kind !== 'cloud-diagram-prepared-assets' || outside.startsWith(`..${sep}`) ||
+          isAbsolute(outside) || !(await stat(target)).isFile()) {
+        throw new Error(`PACKAGE_SYMLINK: refusing ${path}`);
+      }
+      files.push(relative(root, path).split(sep).join('/'));
+    } else if (info.isDirectory()) {
       for (const name of (await readdir(path)).sort()) await visit(join(path, name));
     } else if (info.isFile()) files.push(relative(root, path).split(sep).join('/'));
     else throw new Error(`PACKAGE_FILE_TYPE: ${path}`);
   }
   for (const entry of entries(kind)) await visit(resolve(root, entry));
   return files.sort();
+}
+export async function preparedAssets(root) {
+  const files = await collectFiles(root, 'cloud-diagram-prepared-assets');
+  const result = [];
+  for (let offset = 0; offset < files.length; offset += 32) {
+    result.push(...await Promise.all(files.slice(offset, offset + 32).map(async path =>
+      ({ path, sha256: digest(await readFile(join(root, path))) }))));
+  }
+  return result;
+}
+export async function verifyPreparedAssets(root, receipt) {
+  if (!Array.isArray(receipt.assets) || !receipt.assets.length) {
+    throw new Error('RUNTIME_ASSETS_UNVERIFIED: prepare a fresh cache; do not retrofit a receipt onto an older installation.');
+  }
+  const actual = await preparedAssets(root);
+  if (JSON.stringify(actual) !== JSON.stringify(receipt.assets)) {
+    throw new Error('RUNTIME_ASSETS_CHANGED: dependencies or icon assets differ from their approved preparation.');
+  }
+  const metadata = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+  for (const [name, version] of Object.entries(metadata.dependencies ?? {})) {
+    const installed = JSON.parse(await readFile(join(root, 'node_modules', name, 'package.json'), 'utf8'));
+    if (installed.version !== version) throw new Error(`RUNTIME_DEPENDENCY_CHANGED: ${name}; expected ${version}.`);
+  }
+  if (receipt.lockSha256 !== digest(await readFile(join(root, 'package-lock.json')))) {
+    throw new Error('RUNTIME_LOCK_CHANGED: preserve this installation and prepare a fresh cache.');
+  }
 }
 export async function verifyBundle(root, bundle) {
   if (!Array.isArray(bundle.files)) {

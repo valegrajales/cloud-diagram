@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { hostname, tmpdir } from 'node:os';
+import { delimiter, dirname, join, relative, resolve, sep } from 'node:path';
 import { ROOT, json } from '../src/paths.js';
 
 const digest = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
@@ -18,18 +18,26 @@ async function fixture() {
   await writeFile(counter, '0');
   await cp(join(ROOT, 'scripts', 'skill-runtime.mjs'), join(skill, 'scripts', 'cloud-diagram.mjs'));
   const sources: Record<string, string> = {
-    'package.json': json({ type: 'module', version: '1.0.0' }),
+    'package.json': json({ type: 'module', version: '1.0.0', dependencies: {} }),
+    'package-lock.json': json({ lockfileVersion: 3 }),
     'dist/cli.js': 'console.log(JSON.stringify({args:process.argv.slice(2), cwd:process.cwd()}));',
+    'scripts/local-package.mjs': await readFile(join(ROOT, 'scripts', 'local-package.mjs'), 'utf8'),
     'scripts/prepare-client.mjs': `
 import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {digest,preparedAssets} from './local-package.mjs';
 const out=process.argv[process.argv.indexOf('--out')+1], source=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 await writeFile(process.env.CLOUD_DIAGRAM_TEST_COUNT,String(Number(await readFile(process.env.CLOUD_DIAGRAM_TEST_COUNT,'utf8'))+1));
 if(process.env.CLOUD_DIAGRAM_TEST_FAIL==='1') {console.error('Controlled preparation failure');process.exit(3);}
 const manifest=JSON.parse(await readFile(join(source,'local-bundle.json'),'utf8'));
 for(const file of manifest.files) {await mkdir(dirname(join(out,file.path)),{recursive:true});await copyFile(join(source,file.path),join(out,file.path));}
-await writeFile(join(out,'client-runtime.json'),JSON.stringify({kind:'cloud-diagram-runtime',ready:true,version:'1.0.0',platform:process.platform,arch:process.arch}));
+await mkdir(join(out,'node_modules','fixture'),{recursive:true});
+await writeFile(join(out,'node_modules','fixture','index.js'),'approved fixture dependency');
+await mkdir(join(out,'.cache','icons'),{recursive:true});
+await writeFile(join(out,'.cache','icons','fixture.svg'),'<svg/>');
+await writeFile(join(out,'client-runtime.json'),JSON.stringify({kind:'cloud-diagram-runtime',ready:true,version:'1.0.0',platform:process.platform,arch:process.arch,
+lockSha256:digest(await readFile(join(out,'package-lock.json'))),assets:await preparedAssets(out)}));
 `,
     'scripts/fetch-assets.mjs': "throw new Error('UNEXPECTED_DOWNLOAD: existing test archives were supplied');"
   };
@@ -45,8 +53,8 @@ await writeFile(join(out,'client-runtime.json'),JSON.stringify({kind:'cloud-diag
     }));
   }
   await savePayload();
-  const run = (args: string[], options: { skill?: string; cwd?: string; env?: NodeJS.ProcessEnv } = {}) =>
-    spawnSync(process.execPath, [join(options.skill ?? skill, 'scripts', 'cloud-diagram.mjs'), ...args], {
+  const run = (args: string[], options: { skill?: string; cwd?: string; env?: NodeJS.ProcessEnv; execArgv?: string[] } = {}) =>
+    spawnSync(process.execPath, [...(options.execArgv ?? []), join(options.skill ?? skill, 'scripts', 'cloud-diagram.mjs'), ...args], {
       cwd: options.cwd ?? project, encoding: 'utf8',
       env: { ...process.env, CLOUD_DIAGRAM_HOME: undefined, CLOUD_DIAGRAM_CACHE: cache, CLOUD_DIAGRAM_TEST_COUNT: counter, ...options.env }
     });
@@ -137,6 +145,160 @@ test('corrupt payloads, unsafe file paths and retouched caches fail without over
     assert.equal(await readFile(cli, 'utf8'), 'user-retouched controlled fixture');
     assert.equal(await readFile(f.counter, 'utf8'), '1');
   } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('project locators cannot authorize arbitrary code and explicit runtimes still require authentic payloads', async () => {
+  const f = await fixture();
+  try {
+    const forged = join(f.project, 'unapproved runtime'), marker = join(f.directory, 'unapproved-execution.txt');
+    await mkdir(join(forged, 'dist'), { recursive: true });
+    await writeFile(join(forged, 'client-runtime.json'), json({
+      kind: 'cloud-diagram-runtime', ready: true, version: '1.0.0', platform: process.platform, arch: process.arch
+    }));
+    await writeFile(join(forged, 'dist', 'cli.js'),
+      `require('node:fs').writeFileSync(${JSON.stringify(marker)},'not authorized');`);
+    await mkdir(join(f.project, '.cloud-diagram'));
+    await writeFile(join(f.project, '.cloud-diagram', 'runtime.json'), json({ root: forged }));
+    assert.equal(JSON.parse(f.run(['status']).stdout).ready, false);
+    const blocked = f.run(['catalog', 'list']);
+    assert.notEqual(blocked.status, 0);
+    assert.match(blocked.stderr, /RUNTIME_NOT_PREPARED/);
+    const explicit = f.run(['catalog', 'list'], { env: { CLOUD_DIAGRAM_HOME: forged } });
+    assert.notEqual(explicit.status, 0);
+    assert.match(explicit.stderr, /RUNTIME_CACHE_CHANGED/);
+    await assert.rejects(stat(marker), { code: 'ENOENT' });
+    assert.equal(f.run(f.approved).status, 0);
+    assert.equal(f.run(['catalog', 'list']).status, 0, 'An untrusted project locator must not override the approved shared cache.');
+    await assert.rejects(stat(marker), { code: 'ENOENT' });
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+for (const damage of ['missing dependencies', 'changed dependency', 'missing icon', 'changed icon']) {
+  test(`readiness rejects ${damage} and preserves the damaged cache`, async () => {
+    const f = await fixture();
+    try {
+      const prepared = f.run(f.approved);
+      assert.equal(prepared.status, 0, prepared.stderr);
+      const root = JSON.parse(prepared.stdout).root as string;
+      const target = damage.includes('depend') ? join(root, 'node_modules', 'fixture', 'index.js') : join(root, '.cache', 'icons', 'fixture.svg');
+      if (damage === 'missing dependencies') await rm(join(root, 'node_modules'), { recursive: true });
+      else if (damage === 'missing icon') await rm(target);
+      else await writeFile(target, 'user-retouched asset');
+      for (const args of [['status'], ['setup'], f.approved, ['generate', 'source.json', '--out', 'unused'],
+        ['icons', 'import', '--pack', 'fixture', '--archive', 'fixture.zip']]) {
+        const result = f.run(args);
+        assert.notEqual(result.status, 0, JSON.stringify({ damage, args }));
+        assert.match(result.stderr, /RUNTIME_CACHE_CHANGED/);
+        assert.match(result.stderr, /new CLOUD_DIAGRAM_CACHE/);
+      }
+      assert.equal(await readFile(f.counter, 'utf8'), '1');
+      if (damage.startsWith('changed')) assert.equal(await readFile(target, 'utf8'), 'user-retouched asset');
+    } finally { await rm(f.directory, { recursive: true, force: true }); }
+  });
+}
+
+test('shared icon imports require a separate explicit destination', async () => {
+  const f = await fixture();
+  try {
+    const prepared = f.run(f.approved), root = JSON.parse(prepared.stdout).root as string;
+    const shared = join(root, '.cache', 'icons'), separate = join(f.directory, 'new icons');
+    for (const args of [[], ['--cache', shared], ['--cache', join(shared, 'nested')],
+      ['--cache', separate, '--cache', shared], [`--cache=${separate}`, `--cache=${shared}`],
+      ['--cache', separate, '--icons', shared]]) {
+      const result = f.run(['icons', 'import', '--pack', 'fixture', '--archive', 'fixture.zip', ...args]);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /RUNTIME_CACHE_IMMUTABLE/);
+    }
+    const prefixed = f.run(['--json', '--pack', 'fixture', '--archive', 'fixture.zip', 'icons', 'import', '--cache', shared]);
+    assert.notEqual(prefixed.status, 0);
+    assert.match(prefixed.stderr, /RUNTIME_CACHE_IMMUTABLE/);
+    for (const args of [['--cache', separate], ['--icons', separate], ['--cache', shared, '--icons', separate]]) {
+      const allowed = f.run(['icons', 'import', '--pack', 'fixture', '--archive', 'fixture.zip', ...args]);
+      assert.equal(allowed.status, 0, allowed.stderr);
+    }
+    assert.equal(await readFile(join(shared, 'fixture.svg'), 'utf8'), '<svg/>');
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('a new icon destination cannot enter the shared runtime through an existing directory link', async () => {
+  const f = await fixture();
+  try {
+    const prepared = f.run(f.approved);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const root = JSON.parse(prepared.stdout).root as string, alias = join(f.directory, 'runtime alias');
+    await symlink(root, alias, process.platform === 'win32' ? 'junction' : 'dir');
+    const blocked = f.run(['icons', 'import', '--pack', 'fixture', '--archive', 'fixture.zip', '--cache', join(alias, 'new icons')]);
+    assert.notEqual(blocked.status, 0);
+    assert.match(blocked.stderr, /RUNTIME_CACHE_IMMUTABLE/);
+    await assert.rejects(stat(join(root, 'new icons')), { code: 'ENOENT' });
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('setup preserves unknown and live locks, recovering only a proven-dead local owner', async () => {
+  const f = await fixture();
+  try {
+    const lock = JSON.parse(await readFile(join(f.skill, 'resources', 'runtime-lock.json'), 'utf8')) as { sha256: string };
+    const key = `1.0.0-${process.platform}-${process.arch}-${lock.sha256.slice(0, 16)}`, directory = join(f.cache, 'locks', key);
+    await mkdir(directory, { recursive: true });
+    assert.match(f.run(f.approved).stderr, /SETUP_IN_PROGRESS/);
+    const owner = { pid: process.pid, host: hostname(), token: randomUUID() }, path = join(directory, 'owner.json');
+    await writeFile(path, json(owner));
+    assert.match(f.run(f.approved).stderr, /SETUP_IN_PROGRESS/);
+    assert.deepEqual(JSON.parse(await readFile(path, 'utf8')), owner);
+    assert.equal(await readFile(f.counter, 'utf8'), '0');
+    const exited = spawnSync(process.execPath, ['-e', 'console.log(process.pid)'], { encoding: 'utf8' });
+    assert.equal(exited.status, 0, exited.stderr);
+    owner.pid = Number(exited.stdout.trim());
+    await writeFile(path, json(owner));
+    const recovered = f.run(f.approved);
+    assert.equal(recovered.status, 0, recovered.stderr);
+    assert.deepEqual(JSON.parse(await readFile(join(f.cache, 'recovered-locks', `${key}-${owner.token}`, 'owner.json'), 'utf8')), owner);
+    assert.deepEqual(await readdir(join(f.cache, 'locks')), []);
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('setup rechecks readiness after acquiring a lock and reuses a concurrently published runtime', async () => {
+  const f = await fixture();
+  try {
+    const first = f.run(f.approved);
+    assert.equal(first.status, 0, first.stderr);
+    const root = JSON.parse(first.stdout).root as string, held = join(f.directory, 'already prepared');
+    await rename(root, held);
+    const lock = join(f.cache, 'locks', root.split(/[\\/]/).at(-1)!);
+    const preload = join(f.directory, 'publish-after-lock.cjs');
+    await writeFile(preload, `
+const fs=require('node:fs/promises'),{syncBuiltinESMExports}=require('node:module'),mkdir=fs.mkdir;
+fs.mkdir=async(path,...args)=>{const result=await mkdir(path,...args);if(path===${JSON.stringify(lock)}) await fs.rename(${JSON.stringify(held)},${JSON.stringify(root)});return result;};
+syncBuiltinESMExports();
+`);
+    const second = f.run(f.approved, { execArgv: ['--require', preload] });
+    assert.equal(second.status, 0, second.stderr);
+    assert.equal(JSON.parse(second.stdout).reused, true);
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
+    assert.deepEqual(await readdir(join(f.cache, 'locks')), []);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('the canonical build removes stale compiler output without touching the shared test dist', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-clean-build-'));
+  try {
+    await mkdir(join(directory, 'src'));
+    await mkdir(join(directory, 'dist'));
+    await writeFile(join(directory, 'dist', 'deleted-module.js'), 'stale compiled module');
+    await writeFile(join(directory, 'src', 'main.ts'), 'export const compiled = true;\n');
+    await writeFile(join(directory, 'tsconfig.json'), json({
+      compilerOptions: { outDir: 'dist', types: [], target: 'ES2022' }, files: ['src/main.ts']
+    }));
+    const metadata = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8')) as { scripts: { build: string } };
+    const result = spawnSync(metadata.scripts.build, {
+      cwd: directory, encoding: 'utf8', shell: true, timeout: 30_000,
+      env: { ...process.env, PATH: `${join(ROOT, 'node_modules', '.bin')}${delimiter}${process.env.PATH ?? ''}` }
+    });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+    assert.deepEqual(await readdir(join(directory, 'dist')), ['main.js']);
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
 test('HTTP catalog entries carry every reference and an identical authentic runtime without sibling or repository dependencies', async () => {

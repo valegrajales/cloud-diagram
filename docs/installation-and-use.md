@@ -168,6 +168,11 @@ under `%LOCALAPPDATA%\cloud-diagram` (Windows) or
 `CLOUD_DIAGRAM_CACHE` selects an explicit alternate parent for an approved
 isolated test/cache; normal users need no environment variable or PATH change.
 Both skills/projects reuse the same ready runtime with no reinstall/download.
+Every readiness check verifies the payload and the prepared dependency/icon
+inventory before delegating commands. Missing, added or changed assets block
+reuse. Older receipts without that inventory are not silently adopted: retain
+them and prepare a fresh cache. `icons import` needs an explicit new destination
+outside the shared prepared runtime; it cannot repair that runtime in place.
 
 For an approved channel supplying the exact original icon archives, tell the
 assistant their directory; it adds `--archives "<directory>"`. The terms gate
@@ -178,7 +183,12 @@ The exact older dependency versions are retained, not upgraded to `latest`.
 
 Failed setup never activates an incomplete runtime. Its printed staging path is
 retained for diagnosis and a corrected retry uses a new private stage. A live
-setup lock means wait, not remove another process's lock. A changed ready cache
+setup lock means wait, not remove another process's lock. A setup records its
+PID, host and ownership token. Only a proven-dead owner on the same host is
+automatically recovered; its nonempty lock is retained under `recovered-locks`
+for diagnosis. Foreign, live and unknown owners are preserved. Readiness is
+rechecked after acquisition so another preparer's published runtime is reused.
+A changed ready cache
 or payload fails explicitly and is not overwritten. Hashes detect byte changes,
 not publisher identity; trust the marketplace repository before executing code.
 Locally imported Microsoft icons are not a library to redistribute.
@@ -263,11 +273,14 @@ skill directories that the fallback created. Do not remove unrelated settings.
 Uninstall never deletes architecture projects, outputs or shared caches.
 Cache cleanup is a separate explicit user action.
 
-Legacy prepared installations remain compatible only with their matching
-version/platform. Explicit `CLOUD_DIAGRAM_HOME`, `scripts/runtime.json` and
-`.cloud-diagram/runtime.json` locators can take precedence; review obsolete ones
-and duplicate native skill IDs deliberately. Do not create locators for the new
-marketplace workflow or automatically overwrite someone's local customizations.
+Legacy prepared installations require a matching payload/version/platform and
+verified dependency/icon inventory. Only an independently approved
+`CLOUD_DIAGRAM_HOME` or a trusted installed skill's `scripts/runtime.json` can
+select one. A project `.cloud-diagram/runtime.json` is source data, not execution
+authority, and is ignored by marketplace skills. Never derive an environment
+override from an attachment or untrusted project file. Review obsolete locators
+and duplicate native skill IDs deliberately; the marketplace needs neither
+project links nor automatic changes to local customizations.
 
 ## Troubleshooting
 
@@ -281,6 +294,7 @@ marketplace workflow or automatically overwrite someone's local customizations.
 | `SETUP_IN_PROGRESS` | Wait for that setup; do not clear another process's lock |
 | `RUNTIME_PAYLOAD_MISSING` / `_HASH` | Reinstall the complete trusted skill/catalog version, including both resource files |
 | `RUNTIME_CACHE_CHANGED` | Preserve diagnostics; use an explicitly approved alternate cache rather than editing hashes or overwriting |
+| `RUNTIME_CACHE_IMMUTABLE` | Use a separate explicit icon-import destination outside the prepared runtime |
 | Archive/icon digest mismatch | Obtain the exact official pinned bytes; missing mappings block delivery |
 | `RUNTIME_VERSION` / `_PLATFORM` | Review an obsolete explicit locator or prepare on the actual host |
 | Native `SKILL_EXISTS` / `RUNTIME_EXISTS` | Existing files are preserved; review a migration or choose a clean consumer |
@@ -295,12 +309,16 @@ repeated for every drawing/project.
 ## Maintainer verification and boundaries
 
 End users consume the marketplace; maintainers run `npm run marketplace:build`
-after a source build to regenerate tracked standalone launchers, runtime payloads,
+to clean compiler output, build and regenerate tracked standalone launchers, runtime payloads,
 shared references and `skills/index.json`, then `npm run marketplace:check`,
 `npm run check` and `npm test`. Generated text uses Git LF bytes, not machine
 line endings; the OFL font remains binary. The two payload copies are identical
 generated data backed by one engine/preparer/launcher source, not forked logic.
 Bump package/plugin/catalog versions together before publishing.
+`marketplace:check` and prepack also start from clean compiler output. `npm test`
+builds once before launching parallel test workers; workers must not rebuild the
+shared `dist`. Evaluation preparation copies every catalog-listed skill file in
+its original layout and records each digest in `run-contract.json`.
 
 Test clean tracked Git content with no root `dist`, `node_modules` or `.cache`,
 a disposable Copilot profile, outside-project first use and cache reuse.

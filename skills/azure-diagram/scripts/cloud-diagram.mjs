@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Canonical launcher. build-marketplace.mjs generates identical standalone skill copies.
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, realpath, rename, rm, rmdir, stat, writeFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, parse, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdir, readFile, realpath, rename, rm, rmdir, stat, unlink, writeFile } from 'node:fs/promises';
+import { homedir, hostname } from 'node:os';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 
@@ -67,14 +67,6 @@ async function legacy() {
     if (typeof installed.root !== 'string') throw new Error('RUNTIME_LOCATOR_INVALID: inspect the legacy skill locator.');
     return resolve(here, installed.root);
   }
-  for (let directory = process.cwd(); ; directory = dirname(directory)) {
-    const config = await optionalJson(join(directory, '.cloud-diagram', 'runtime.json'));
-    if (config) {
-      if (typeof config.root !== 'string') throw new Error('RUNTIME_LOCATOR_INVALID: inspect the legacy project locator.');
-      return resolve(directory, '.cloud-diagram', config.root);
-    }
-    if (directory === parse(directory).root) break;
-  }
   const root = resolve(here, '..', '..', '..');
   return await exists(join(root, 'client-runtime.json')) ? root : undefined;
 }
@@ -87,7 +79,22 @@ async function ready(root, lock) {
   if (receipt.platform !== process.platform || receipt.arch !== process.arch) {
     throw new Error('RUNTIME_PLATFORM: prepare on this operating system and architecture.');
   }
-  await stat(join(root, 'dist', 'cli.js'));
+  for (const file of (await payload(lock)).files) {
+    let bytes;
+    try { bytes = await readFile(join(root, file.path)); }
+    catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      throw new Error(`RUNTIME_CACHE_CHANGED: ${file.path} is missing; preserve this cache and prepare in a new CLOUD_DIAGRAM_CACHE directory.`);
+    }
+    if (hash(bytes) !== file.sha256) {
+      throw new Error(`RUNTIME_CACHE_CHANGED: ${file.path}; preserve the cache for diagnosis and prepare in a new CLOUD_DIAGRAM_CACHE directory.`);
+    }
+  }
+  const { verifyPreparedAssets } = await import(pathToFileURL(join(root, 'scripts', 'local-package.mjs')).href);
+  try { await verifyPreparedAssets(root, receipt); }
+  catch (error) {
+    throw new Error(`RUNTIME_CACHE_CHANGED: ${error.message}; preserve this cache and prepare in a new CLOUD_DIAGRAM_CACHE directory.`);
+  }
   return receipt;
 }
 async function locate(lock) {
@@ -98,12 +105,43 @@ async function locate(lock) {
   await ready(root, lock);
   const stamp = await optionalJson(join(root, 'bootstrap.json'));
   if (stamp?.payloadSha256 !== lock.sha256) throw new Error('RUNTIME_CACHE_CHANGED: cache provenance differs; inspect it rather than overwriting it.');
-  for (const file of (await payload(lock)).files) {
-    if (hash(await readFile(join(root, file.path))) !== file.sha256) {
-      throw new Error(`RUNTIME_CACHE_CHANGED: ${file.path}; preserve the cache for diagnosis and prepare in a new CLOUD_DIAGRAM_CACHE directory.`);
-    }
-  }
   return await realpath(root);
+}
+async function acquire(paths) {
+  await mkdir(dirname(paths.lock), { recursive: true });
+  const owner = { pid: process.pid, host: hostname(), token: randomUUID() };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await mkdir(paths.lock);
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      const previous = await optionalJson(join(paths.lock, 'owner.json'));
+      let stale = false;
+      if (previous?.host === owner.host && Number.isSafeInteger(previous.pid) && previous.pid > 0 &&
+          /^[a-f0-9-]{36}$/.test(previous.token)) {
+        try { process.kill(previous.pid, 0); }
+        catch (error) { if (error.code === 'ESRCH') stale = true; else if (error.code !== 'EPERM') throw error; }
+      }
+      if (!stale) throw new Error(`SETUP_IN_PROGRESS: ${paths.lock}. The owner is live or cannot be proven stale; do not remove its lock.`);
+      // Retain a deterministic tombstone so a second stale observer cannot move a new owner's lock.
+      const recovered = join(paths.base, 'recovered-locks', `${paths.key}-${previous.token}`);
+      await mkdir(dirname(recovered), { recursive: true });
+      try { await rename(paths.lock, recovered); }
+      catch (error) {
+        if (!['ENOENT', 'EEXIST', 'ENOTEMPTY'].includes(error.code)) throw error;
+      }
+      continue;
+    }
+    await writeFile(join(paths.lock, 'owner.json'), json(owner), { flag: 'wx' });
+    return owner;
+  }
+  throw new Error('SETUP_IN_PROGRESS: another preparer acquired the lock; retry after it completes.');
+}
+async function release(paths, owner) {
+  const current = await optionalJson(join(paths.lock, 'owner.json'));
+  if (current?.token !== owner.token) throw new Error('SETUP_LOCK_CHANGED: another owner holds the lock; it was preserved.');
+  await unlink(join(paths.lock, 'owner.json'));
+  await rmdir(paths.lock);
 }
 function plan(lock) {
   return {
@@ -135,16 +173,13 @@ async function setup(lock, args) {
     throw new Error('SETUP_PERMISSION_REQUIRED: first show setup --plan, obtain explicit dependency permission and acceptance of all four icon terms. No cache or downloads were created.');
   }
   const data = await payload(lock), paths = locations(lock);
-  await mkdir(dirname(paths.lock), { recursive: true });
-  try { await mkdir(paths.lock); }
-  catch (error) {
-    if (error.code === 'EEXIST') throw new Error(`SETUP_IN_PROGRESS: ${paths.lock}. Wait for that setup; do not remove another process's lock.`);
-    throw error;
-  }
+  const owner = await acquire(paths);
   const stage = join(paths.base, 'preparation', `${paths.key}-${randomUUID()}`);
   const source = join(stage, 'source'), output = join(stage, 'runtime');
   let published = false;
   try {
+    const current = await locate(lock);
+    if (current) return { ready: true, reused: true, root: current, version: lock.version };
     await mkdir(source, { recursive: true });
     for (const file of data.files) {
       await mkdir(dirname(join(source, file.path)), { recursive: true });
@@ -173,7 +208,7 @@ async function setup(lock, args) {
   } catch (error) {
     throw new Error(`${error.message}\nPreparation evidence retained at ${stage}. No incomplete runtime was activated.`);
   } finally {
-    await rmdir(paths.lock);
+    await release(paths, owner);
     if (published) await rm(stage, { recursive: true, force: true });
   }
   return { ready: true, reused: false, root: await locate(lock), version: lock.version };
@@ -199,6 +234,26 @@ try {
           version: lock.version
         }));
       } else {
+        // Match the engine's argument grammar, including repeated flags and --icons precedence.
+        const { positionals, values } = parseArgs({ args, allowPositionals: true, strict: false, options: {
+          out: { type: 'string' }, icons: { type: 'string' }, cache: { type: 'string' },
+          pack: { type: 'string' }, archive: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean' }
+        } });
+        if (positionals[0] === 'icons' && positionals[1] === 'import' && !values.help) {
+          const target = values.icons ?? values.cache;
+          const message = 'RUNTIME_CACHE_IMMUTABLE: import icons into an explicit --cache or --icons directory outside the shared prepared runtime.';
+          if (typeof target !== 'string' || !target) throw new Error(message);
+          let parent = resolve(target);
+          const missing = [];
+          while (!(await exists(parent))) {
+            const next = dirname(parent);
+            if (next === parent) throw new Error(`ICON_CACHE_PARENT: no existing parent for ${target}. Choose a writable local destination.`);
+            missing.unshift(basename(parent));
+            parent = next;
+          }
+          const inside = relative(root, join(await realpath(parent), ...missing));
+          if (inside === '' || (!isAbsolute(inside) && !inside.startsWith(`..${sep}`) && inside !== '..')) throw new Error(message);
+        }
         if (['validate', 'generate'].includes(command) && !args.some(arg => arg === '--icons' || arg.startsWith('--icons='))) args.push('--icons', icons);
         if (command === 'icons' && !args.some(arg => ['--cache', '--icons'].includes(arg) || /^--(?:cache|icons)=/.test(arg))) args.push('--cache', icons);
         const child = spawnSync(process.execPath, [cli, ...args], { stdio: 'inherit', windowsHide: true });

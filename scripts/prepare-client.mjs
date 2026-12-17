@@ -1,35 +1,62 @@
-import { copyFile, mkdir, readFile, realpath, stat, unlink, writeFile } from 'node:fs/promises';
+import { access, copyFile, mkdir, readFile, realpath, stat, unlink, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
 import { dirname, join, resolve, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
-import { collectFiles, digest, json, verifyBundle } from './local-package.mjs';
+import { collectFiles, digest, json, preparedAssets, verifyBundle } from './local-package.mjs';
 
 const source = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 async function exists(path) {
   try { await stat(path); return true; }
   catch (error) { if (error.code === 'ENOENT') return false; throw error; }
 }
-async function npmCli() {
+export async function npmCommand(args, { env = process.env, node = process.execPath, platform = process.platform } = {}) {
   const candidates = [
-    process.env.npm_execpath,
-    join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js'),
-    resolve(dirname(process.execPath), '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')
+    env.npm_execpath,
+    join(dirname(node), 'node_modules', 'npm', 'bin', 'npm-cli.js'),
+    resolve(dirname(node), '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')
   ];
-  for (const directory of (process.env.PATH ?? '').split(delimiter)) {
-    const command = join(directory, 'npm');
-    if (await exists(command)) candidates.push(await realpath(command));
+  for (const directory of (env.PATH ?? '').split(delimiter).filter(Boolean)) {
+    for (const name of platform === 'win32' ? ['npm.exe', 'npm.com', 'npm.cmd', 'npm.bat', 'npm.ps1', 'npm'] : ['npm']) {
+      candidates.push(join(directory.replace(/^"(.*)"$/, '$1'), name));
+    }
   }
-  for (const path of candidates) if (path && path.endsWith('.js') && await exists(path)) return path;
-  throw new Error('NPM_NOT_FOUND: run via npm run client:prepare -- <arguments>, with Node and npm installed.');
+  for (const candidate of candidates) {
+    if (!candidate || !(await exists(candidate)) || !(await stat(candidate)).isFile()) continue;
+    const path = await realpath(candidate);
+    if (/\.[cm]?js$/i.test(path)) return { file: node, args: [path, ...args] };
+    if (platform === 'win32') {
+      if (/\.(cmd|bat)$/i.test(path)) {
+        if (/["%\r\n]/.test(path) || args.some(arg => !/^[a-zA-Z0-9._=-]+$/.test(arg))) {
+          throw new Error('NPM_SHIM_ARGUMENT: use an approved npm shim path without quotes, percent signs or newlines.');
+        }
+        return {
+          file: env.ComSpec || env.COMSPEC || 'cmd.exe',
+          args: ['/d', '/s', '/c', `""${path}" ${args.join(' ')}"`],
+          windowsVerbatimArguments: true
+        };
+      }
+      if (/\.ps1$/i.test(path)) return {
+        file: join(env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+        args: ['-NoProfile', '-NonInteractive', '-File', path, ...args]
+      };
+      if (/\.(exe|com)$/i.test(path)) return { file: path, args };
+    } else {
+      try { await access(path, constants.X_OK); }
+      catch (error) { if (error.code === 'EACCES') continue; throw error; }
+      return { file: path, args };
+    }
+  }
+  throw new Error('NPM_NOT_FOUND: install Node and npm through the approved OS channel, or run npm run client:prepare -- <arguments>.');
 }
-function run(args, cwd) {
-  const child = spawnSync(process.execPath, args, { cwd, encoding: 'utf8', windowsHide: true });
+function run(file, args, cwd, options = {}) {
+  const child = spawnSync(file, args, { cwd, encoding: 'utf8', windowsHide: true, ...options });
   if (child.error) throw child.error;
-  if (child.status !== 0) throw new Error(`PREPARATION_COMMAND_FAILED (${child.status}): ${args[0]}\n${child.stdout}\n${child.stderr}`);
+  if (child.status !== 0) throw new Error(`PREPARATION_COMMAND_FAILED (${child.status}): ${file}\n${child.stdout}\n${child.stderr}`);
   return `${child.stdout}${child.stderr}`;
 }
-try {
+async function main() {
   const { values } = parseArgs({
     strict: true, options: { out: { type: 'string' }, archives: { type: 'string' }, offline: { type: 'boolean' } }
   });
@@ -50,7 +77,7 @@ try {
     const archive = join(archives, pack.archive);
     if (digest(await readFile(archive)) !== pack.sha256) throw new Error(`ICON_ARCHIVE_MISMATCH: ${pack.id}; review catalog/packs.json and use the exact approved archive.`);
   }
-  const npm = await npmCli();
+  const npm = await npmCommand(['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund', ...(values.offline ? ['--offline'] : [])]);
   await mkdir(output);
   await writeFile(join(output, 'PREPARATION-INCOMPLETE.txt'), 'Preparation has not completed. This directory is not an accepted runtime.\n', { flag: 'wx' });
   for (const path of files) {
@@ -58,23 +85,28 @@ try {
     await mkdir(dirname(target), { recursive: true });
     await copyFile(join(source, path), target);
   }
-  const log = run([npm, 'ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund', ...(values.offline ? ['--offline'] : [])], output);
+  const log = run(npm.file, npm.args, output, { windowsVerbatimArguments: npm.windowsVerbatimArguments });
   await writeFile(join(output, 'preparation-npm.log'), log, { flag: 'wx' });
   const cli = join(output, 'dist', 'cli.js'), icons = join(output, '.cache', 'icons');
   for (const pack of packs) {
-    run([cli, 'icons', 'import', '--pack', pack.id, '--archive', join(archives, pack.archive), '--cache', icons], output);
+    run(process.execPath, [cli, 'icons', 'import', '--pack', pack.id, '--archive', join(archives, pack.archive), '--cache', icons], output);
   }
-  const status = JSON.parse(run([cli, 'icons', 'status', '--cache', icons], output));
+  const status = JSON.parse(run(process.execPath, [cli, 'icons', 'status', '--cache', icons], output));
   await writeFile(join(output, 'client-runtime.json'), json({
     kind: 'cloud-diagram-runtime', ready: true, version: metadata.version,
     platform: process.platform, arch: process.arch, node: process.version,
     lockSha256: digest(await readFile(join(output, 'package-lock.json'))),
+    assets: await preparedAssets(output),
     importedServices: status.services.length, packs: packs.map(({ id, sha256 }) => ({ id, sha256 })),
     note: 'Local installation only; do not redistribute the imported icon cache as an icon library.'
   }), { flag: 'wx' });
   await unlink(join(output, 'PREPARATION-INCOMPLETE.txt'));
   console.log(json({ ready: true, root: output, services: status.services.length, version: metadata.version }));
-} catch (error) {
-  console.error(`${error.message}\nNo client profile was changed. A partial target, if created, is not ready; retain its diagnostics and use a new destination after correcting the cause.`);
-  process.exitCode = 1;
+}
+if (process.argv[1] && await realpath(process.argv[1]) === await realpath(fileURLToPath(import.meta.url))) {
+  try { await main(); }
+  catch (error) {
+    console.error(`${error.message}\nNo client profile was changed. A partial target, if created, is not ready; retain its diagnostics and use a new destination after correcting the cause.`);
+    process.exitCode = 1;
+  }
 }

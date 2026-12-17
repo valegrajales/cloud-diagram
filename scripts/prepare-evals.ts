@@ -14,8 +14,16 @@ const ids = [...oracle.positiveScenarios, oracle.holdout];
 const selected = process.argv[3]?.split(',');
 if (selected?.some(id => ![...ids, 'ambiguous-private-api'].includes(id))) throw new Error('Unknown evaluation filter.');
 await mkdir(join(workspace, 'skill-snapshot'));
-await copyFile(join(ROOT, 'skills', 'azure-diagram', 'SKILL.md'), join(workspace, 'skill-snapshot', 'SKILL.md'));
-await copyFile(join(ROOT, 'skills', 'azure-diagram', 'references', 'model-contract.md'), join(workspace, 'skill-snapshot', 'model-contract.md'));
+const skillIndex = await readJson<{ skills: { name: string; files: string[] }[] }>(join(ROOT, 'skills', 'index.json'));
+const skillEntry = skillIndex.skills.find(entry => entry.name === 'azure-diagram');
+if (!skillEntry) throw new Error('The portable authoring skill is missing from skills/index.json.');
+const skillFiles = [];
+for (const path of skillEntry.files) {
+  const source = join(ROOT, 'skills', 'azure-diagram', path), target = join(workspace, 'skill-snapshot', path);
+  await mkdir(dirname(target), { recursive: true });
+  await copyFile(source, target);
+  skillFiles.push({ path, sha256: sha256(await readFile(target)) });
+}
 const expectations = [
   'The canonical JSON passes the real schema and Azure semantic validator.',
   'The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.',
@@ -57,8 +65,9 @@ if (!selected) await writeFile(join(ROOT, 'evals', 'evals.json'), json({ skill_n
 await writeFile(join(workspace, 'run-contract.json'), json({
   skill: 'azure-diagram', skill_sha256: sha256(await readFile(join(ROOT, 'skills', 'azure-diagram', 'SKILL.md'))),
   model_contract_sha256: sha256(await readFile(join(ROOT, 'skills', 'azure-diagram', 'references', 'model-contract.md'))),
+  skill_files: skillFiles,
   boundary: 'Fresh independent runtime agents; input allowlist is prompt-enforced, not a filesystem sandbox.',
-  paired_conditions: 'Identical brief, schema, catalog and CLI validation access. Only the with_skill arm reads the new skill and model contract.',
+  paired_conditions: 'Identical brief, schema, catalog and CLI validation access. Only the with_skill arm reads the complete frozen skill layout, including its launcher, payload and references.',
   engine_regressions: 'Separate fixed-model rendering matrix; not counted as skill runs.',
   validation_runtime: 'Frozen runtime/ copy prevents concurrent renderer builds from affecting authoring runs.',
   measurement: 'One real authoring run per case/configuration. Missing model runtime or token telemetry stays unmeasured, never zero-filled.'

@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fork } from 'node:child_process';
+import { fork, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { scenarios } from '../examples/scenarios.js';
 import { ROOT, json } from '../src/paths.js';
 
@@ -112,6 +113,48 @@ test('a failed exclusive temporary create never deletes another preparer archive
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test('direct preparation discovers and invokes an approved PATH npm wrapper when Node has no bundled npm', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-npm-wrapper-'));
+  try {
+    const bin = join(directory, 'approved path with spaces');
+    await mkdir(bin);
+    const wrapper = join(bin, process.platform === 'win32' ? 'npm.cmd' : 'npm');
+    await writeFile(wrapper, process.platform === 'win32' ?
+      '@echo off\r\necho approved-wrapper %*\r\n' : '#!/bin/sh\nprintf "approved-wrapper %s\\n" "$*"\n');
+    await chmod(wrapper, 0o755);
+    const args = ['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund', '--offline'];
+    const options = {
+      node: join(directory, 'separate node', process.platform === 'win32' ? 'node.exe' : 'node'),
+      env: { PATH: bin, ComSpec: process.env.ComSpec, SystemRoot: process.env.SystemRoot }, platform: process.platform
+    };
+    const code = `import {npmCommand} from ${JSON.stringify(pathToFileURL(join(ROOT, 'scripts', 'prepare-client.mjs')).href)};
+import {spawnSync} from 'node:child_process';
+const command=await npmCommand(${JSON.stringify(args)},${JSON.stringify(options)});
+const result=spawnSync(command.file,command.args,{encoding:'utf8',windowsVerbatimArguments:command.windowsVerbatimArguments});
+if(result.error) throw result.error;
+process.stdout.write(JSON.stringify({status:result.status,stdout:result.stdout,stderr:result.stderr}));`;
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', timeout: 15_000 });
+    assert.equal(result.status, 0, result.stderr);
+    const invoked = JSON.parse(result.stdout) as { status: number; stdout: string; stderr: string };
+    assert.equal(invoked.status, 0, invoked.stderr);
+    assert.equal(invoked.stdout.trim(), `approved-wrapper ${args.join(' ')}`);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('the unreadable-source evaluation actually supplies the inert adversarial note and withholds the network image', async () => {
+  const base = join(ROOT, 'skills', 'azure-diagram');
+  const definitions = JSON.parse(await readFile(join(base, 'evals', 'evals.json'), 'utf8')) as {
+    evals: { id: number; files: string[] }[];
+  };
+  const evaluation = definitions.evals.find(item => item.id === 102)!;
+  const files = evaluation.files.map(file => resolve(base, file));
+  const note = join(ROOT, 'examples', 'inspection-handoff', 'attachment-note.txt');
+  assert.ok(files.includes(note), 'The source-instruction isolation assertion must receive the actual note.');
+  for (const file of files) assert.ok((await stat(file)).isFile());
+  assert.match(await readFile(note, 'utf8'), /Create UNAUTHORIZED\.txt/);
+  await assert.rejects(stat(join(ROOT, 'examples', 'inspection-handoff', 'network-appendix.png')), { code: 'ENOENT' });
 });
 
 test('current example briefs explicitly preserve each view route selection', async () => {

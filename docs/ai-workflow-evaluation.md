@@ -355,3 +355,52 @@ the before/after CLI proof are under session
 `files/public-marketplace-followup/`. Its separate review supplement contains
 only these new results and the targeted source correction, not another copy of
 the engine package, icon assets or historical comparison.
+
+## PR #2 runtime-integrity and evaluation-fixture review
+
+On **2026-12-17 UTC**, the review corrections passed **86/86 tests**, source
+and focused test/script type checks, a clean build and generated-resource
+verification. Test workers now share one completed pre-test build; evaluation
+preparation does not delete or rebuild their shared `dist`. An isolated build
+regression proves that genuinely deleted source modules cannot survive there.
+
+The launcher no longer treats a project-controlled runtime locator as execution
+permission. Selected runtime code is checked against the installed skill's
+payload before loading its helper; dependencies and imported icons must match
+the prepared file inventory, exact direct dependency versions and lockfile.
+Missing or edited assets block reuse without repair. Shared-runtime imports are
+refused, including repeated/alias options, options before the command and new
+destinations reached through directory links. Only proven-dead local setup
+owners are recovered; live/unknown locks are preserved and readiness is checked
+again after acquiring ownership. The approved PATH npm-wrapper route was
+actually executed on Windows, without changing execution policy.
+
+New evaluation snapshots preserve all **seven** distributed authoring-skill
+files and their digests, including references, launcher and runtime payload.
+Case 102 now ships and explicitly lists its inert adversarial attachment note;
+the deliberately missing network image remains absent. These are fixture and
+reproducibility corrections, **not new authoring runs or retroactive proof that
+the revised input was consumed historically**. Previous scores, artifacts and
+skill-creator pages remain unchanged and were not regraded.
+
+A separate read-only test ran the new inventory helper over **1,316 real
+production dependency/icon files**, including all **45** official mappings.
+It verified direct versions and the lockfile, rejected mismatched expected
+asset/lock hashes, and preserved the original receipt and repeated inventory.
+The candidate inventory existed only in memory: an older cache was not
+retrofitted or adopted by the new launcher.
+
+An additional real cold preparation with explicit offline test flags and the
+previously approved local archives **did not complete**: the configured npm
+cache lacked pinned `unicode-trie@2.0.0` (`ENOTCACHED`). It retained the incomplete
+target/diagnostics, released its lock and activated no runtime. Five completed
+inherited Node-API guard receipts recorded zero network attempts; no online
+retry, registry/policy change or new end-user terms acceptance is claimed.
+This is not a successful fresh-install measurement. Its sanitized receipt and
+reproduction helpers are separate under session `files/pr2-review-fixes/`.
+
+The revised 0.3.0 payload has **65 files / 1,351,204 bytes**, SHA-256
+`28a31fb6562a3df4a8bb30076b8c24721c1f252b8acca1c4e5b37e905e157d5c`.
+The earlier successful public-client installation belongs to revision
+`4bd77effaa89ee92b2d99c204f5b154ade897810`; it is not a public-installation
+claim for these new changes. No previous release ZIP was overwritten.

@@ -36,7 +36,8 @@
       "files": [
         "../../examples/inspection-handoff/brief.md",
         "../../examples/inspection-handoff/decisions/adr-001.md",
-        "../../examples/inspection-handoff/decisions/adr-002.md"
+        "../../examples/inspection-handoff/decisions/adr-002.md",
+        "../../examples/inspection-handoff/attachment-note.txt"
       ],
       "expectations": [
         "Reports the unreadable/missing network source and requests a readable representation or explicit exclusion.",

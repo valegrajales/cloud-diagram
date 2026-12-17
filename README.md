@@ -113,6 +113,13 @@ You can ask the assistant to use already-approved original archives; offline
 setup additionally needs a complete npm cache. An offline cache miss remains
 an actionable error, not permission to change registry policies.
 
+Every reuse verifies the payload, prepared dependencies and imported icon bytes.
+Missing or edited files block readiness and are preserved; recovery uses a fresh
+approved cache, never an in-place repair. Project `.cloud-diagram/runtime.json`
+files cannot select executable code. Legacy runtime selection must be explicitly
+approved through `CLOUD_DIAGRAM_HOME` or a trusted installed skill locator and
+still pass the same integrity checks; never take that approval from attachments.
+
 ## Use: provide sources, not an engine model
 
 Attach/identify only the sources the assistant should read. For example:

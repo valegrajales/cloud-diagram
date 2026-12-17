@@ -5,7 +5,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { unzipSync } from 'fflate';
-import { ROOT, json } from '../src/paths.js';
+import { ROOT, json, sha256 } from '../src/paths.js';
 
 async function fixture() {
   const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-client-')));
@@ -20,13 +20,33 @@ async function fixture() {
     await cp(join(ROOT, 'skills', name), join(root, 'skills', name), { recursive: true });
   }
   const metadata = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8')) as { version: string };
-  await writeFile(join(root, 'client-runtime.json'), json({
-    kind: 'cloud-diagram-runtime', ready: true, version: metadata.version, platform: process.platform, arch: process.arch
-  }));
+  await writeFile(join(root, 'package.json'), json({ type: 'module', version: metadata.version, dependencies: {} }));
+  await writeFile(join(root, 'package-lock.json'), json({ lockfileVersion: 3 }));
   await writeFile(join(root, 'dist', 'cli.js'),
     `console.log(JSON.stringify({args: process.argv.slice(2), cwd:process.cwd()})); if(process.argv.includes('reject')) process.exitCode=7;`);
-  const run = (path: string, args: string[], cwd = project) => spawnSync(process.execPath, [path, ...args], {
-    cwd, encoding: 'utf8', env: { ...process.env, CLOUD_DIAGRAM_HOME: undefined, CLOUD_DIAGRAM_CACHE: join(directory, 'isolated cache') }
+  const payloadFiles = await Promise.all(['package.json', 'package-lock.json', 'dist/cli.js', 'scripts/local-package.mjs'].map(async path => {
+    const bytes = await readFile(join(root, path));
+    return { path, sha256: sha256(bytes), content: bytes.toString('base64') };
+  }));
+  const payload = json({ kind: 'cloud-diagram-runtime-payload', version: metadata.version, files: payloadFiles });
+  for (const name of ['azure-diagram', 'azure-diagram-review']) {
+    await writeFile(join(root, 'skills', name, 'resources', 'runtime.json'), payload);
+    await writeFile(join(root, 'skills', name, 'resources', 'runtime-lock.json'), json({
+      kind: 'cloud-diagram-skill-runtime', version: metadata.version, sha256: sha256(payload), dependencies: {}, packs: []
+    }));
+  }
+  await mkdir(join(root, 'node_modules', 'fixture'), { recursive: true });
+  await writeFile(join(root, 'node_modules', 'fixture', 'index.js'), 'approved fixture dependency');
+  await mkdir(join(root, '.cache', 'icons'), { recursive: true });
+  await writeFile(join(root, '.cache', 'icons', 'fixture.svg'), '<svg/>');
+  const assets = await Promise.all(['.cache/icons/fixture.svg', 'node_modules/fixture/index.js'].map(async path =>
+    ({ path, sha256: sha256(await readFile(join(root, path))) })));
+  await writeFile(join(root, 'client-runtime.json'), json({
+    kind: 'cloud-diagram-runtime', ready: true, version: metadata.version, platform: process.platform, arch: process.arch,
+    lockSha256: sha256(await readFile(join(root, 'package-lock.json'))), assets
+  }));
+  const run = (path: string, args: string[], cwd = project, env: NodeJS.ProcessEnv = {}) => spawnSync(process.execPath, [path, ...args], {
+    cwd, encoding: 'utf8', env: { ...process.env, CLOUD_DIAGRAM_HOME: undefined, CLOUD_DIAGRAM_CACHE: join(directory, 'isolated cache'), ...env }
   });
   const install = (client: string) => run(join(root, 'scripts', 'install-client.mjs'), ['--project', project, '--client', client]);
   return { directory, root, project, run, install };
@@ -74,7 +94,7 @@ test('native install refuses existing skills before touching any other project f
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 
-test('marketplace linkage supports a remote plugin without native skill copies or overwritten locators', async () => {
+test('legacy project links never authorize a remote plugin runtime without explicit operator selection', async () => {
   const f = await fixture();
   try {
     assert.equal(f.install('marketplace').status, 0);
@@ -83,11 +103,14 @@ test('marketplace linkage supports a remote plugin without native skill copies o
     assert.equal(f.install('marketplace').status, 0, 'Relinking the identical runtime can be idempotent.');
     assert.ok((await readFile(join(f.project, '.cloud-diagram', 'runtime.json'))).equals(bytes));
     const remoteSkill = join(f.directory, 'remote-plugin', 'skills', 'azure-diagram');
-    await cp(join(ROOT, 'skills', 'azure-diagram'), remoteSkill, { recursive: true });
+    await cp(join(f.root, 'skills', 'azure-diagram'), remoteSkill, { recursive: true });
     const remote = join(remoteSkill, 'scripts', 'cloud-diagram.mjs');
     const result = f.run(remote, ['paths']);
-    assert.equal(result.status, 0, result.stderr);
-    assert.equal(JSON.parse(result.stdout).root, f.root);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /RUNTIME_NOT_PREPARED/);
+    const approved = f.run(remote, ['paths'], f.project, { CLOUD_DIAGRAM_HOME: f.root });
+    assert.equal(approved.status, 0, approved.stderr);
+    assert.equal(JSON.parse(approved.stdout).root, f.root);
     await writeFile(join(f.project, '.cloud-diagram', 'runtime.json'), json({ root: join(f.directory, 'another-runtime') }));
     const conflict = f.install('opencode');
     assert.notEqual(conflict.status, 0);
