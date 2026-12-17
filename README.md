@@ -89,7 +89,8 @@ The raw URL is usable only after these catalog files are published to `main`.
 After you describe the solution, the assistant reads the sources and resolves
 material architecture gaps. Before its first rendering, it shows:
 
-- The exact locked production dependency versions and existing registry/cache.
+- Every locked production dependency version, including transitives and optional
+  platform constraints, plus the existing registry/cache.
 - All four pinned official icon archive sources, hashes and linked terms.
 - The new per-version/platform tool-cache path and expected setup effects.
 

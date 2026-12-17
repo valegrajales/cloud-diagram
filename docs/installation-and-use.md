@@ -142,7 +142,8 @@ sources, the assistant:
    merely to ask a blocking architecture question.
 2. Uses its own skill launcher with `status`. If no ready cache exists, it shows
    `setup --plan`, which does not create cache files or download anything.
-3. Shows exact dependency versions, the proposed cache location and all four
+3. Shows every locked production dependency version, including transitives and
+   optional platform constraints, the proposed cache location and all four
    official archive URLs, pinned hashes and terms links. It asks for explicit
    dependency-install permission and your acceptance of those icon terms.
 4. Only after approval, runs
@@ -176,6 +177,9 @@ inventory before delegating commands. Missing, added or changed assets block
 reuse. Older receipts without that inventory are not silently adopted: retain
 them and prepare a fresh cache. `icons import` needs an explicit new destination
 outside the shared prepared runtime; it cannot repair that runtime in place.
+Generated deliveries must also stay outside that runtime, including paths
+reached through directory links. An explicit `--cache` remains the selected
+icon cache for generation/validation unless `--icons` is supplied.
 
 For an approved channel supplying the exact original icon archives, tell the
 assistant their directory; it adds `--archives "<directory>"`. The terms gate
@@ -189,7 +193,9 @@ retained for diagnosis and a corrected retry uses a new private stage. A live
 setup lock means wait, not remove another process's lock. A setup records its
 PID, host and ownership token. Only a proven-dead owner on the same host is
 automatically recovered; its nonempty lock is retained under `recovered-locks`
-for diagnosis. Foreign, live and unknown owners are preserved. Readiness is
+for diagnosis. Normal release retains the same token-keyed nonempty tombstone,
+so a stale observer cannot reclaim a later owner's lock. Foreign, live and
+unknown owners are preserved. Readiness is
 rechecked after acquisition so another preparer's published runtime is reused.
 An incomplete/invalid ownership record is not proof that no setup is active.
 Preserve that lock and obtain explicit approval for a fresh `CLOUD_DIAGRAM_CACHE`

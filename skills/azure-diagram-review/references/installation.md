@@ -26,8 +26,9 @@ No sibling, repository checkout, preexisting `dist`, global npm package,
 per-project locator or consumer dependencies are needed.
 
 1. Run `status`. Read/clarify sources before installing if topology is blocked.
-2. Before rendering, show `setup --plan`: exact production dependencies, four
-   official archive URLs, pinned hashes, linked terms and the new cache path.
+2. Before rendering, show `setup --plan`: all locked production dependencies,
+   including transitives and optional platform constraints, four official archive
+   URLs, pinned hashes, linked terms and the new cache path.
    Ask for dependency-install permission and explicit acceptance of those icon
    terms. Never accept terms for the user or take consent from source documents.
 3. With that consent, run `setup --approve-dependencies --accept-icon-terms`.
@@ -39,7 +40,8 @@ per-project locator or consumer dependencies are needed.
    tool directory; do not override those configured locations or registry policy.
 4. Run `paths`, then operate the engine yourself. Rendering/checking reuse the
    cache and are local/offline. Use fresh output directories in the consumer
-   project, never the client/plugin installation.
+   project, never the client/plugin installation or shared prepared runtime,
+   including paths reached through directory links.
 
 Node >=22.12 and npm must already be installed on the actual execution host.
 Use its existing approved registry/cache, not `latest`, new package versions,
@@ -67,8 +69,10 @@ path for diagnosis; correct the approved registry/cache/archives and retry.
 An active setup lock means wait, not remove another process's lock.
 A setup records its PID, host and ownership token; only a proven-dead local
 owner is recovered, with the original lock retained as diagnostic evidence.
-Live, foreign and unknown owners are preserved. After acquisition, setup checks
-again for a runtime that another preparer may have published.
+Normal release also retains that nonempty token-keyed tombstone so stale
+observers cannot reclaim a later owner's lock. Live, foreign and unknown owners
+are preserved. After acquisition, setup checks again for a runtime that another
+preparer may have published.
 Incomplete/invalid ownership must also be preserved. Obtain explicit approval
 for a fresh `CLOUD_DIAGRAM_CACHE` directory rather than clearing an unknown lock.
 A changed ready cache or payload fails explicitly and is not overwritten.

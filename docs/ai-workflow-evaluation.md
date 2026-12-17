@@ -431,3 +431,40 @@ No new inference, benchmark, public-client installation or cold dependency
 preparation was performed in this pass. The previously recorded offline
 `ENOTCACHED`, platform/client limitations and historical artifacts remain
 unchanged.
+
+## Launcher ownership, output and consent follow-up
+
+A further four-comment review batch passed **99/99 tests**, strict source and
+focused test types, clean compilation and generated-resource verification.
+Two independent implementation agents handled launcher behavior and dependency
+consent separately; the combined changes were reviewed and validated together.
+All four comments were accepted without adding features or changing pinned
+dependency versions.
+
+A deterministic IPC regression pauses a stale receipt observer while the first
+owner releases and exits and a retry acquires the lock. Normal release now keeps
+the same nonempty, token-keyed tombstone used by reclamation. The observer cannot
+move the retry's live lock; that retry completes and readiness remains valid.
+Windows destination-collision handling preserves that behavior without ignoring
+unrelated rename failures.
+
+Generation destinations use the existing resolved-parent containment guard,
+including repeated/equals options, positional terminators, relative paths and
+directory links. Outside generation and no-overwrite behavior remain intact.
+Explicit `--cache` choices now survive injected icon defaults, while explicit
+`--icons` takes precedence. An actual engine invocation verifies missing and
+altered icons in the selected cache, including on validation.
+
+Both generated standalone `setup --plan` commands now report **31 production
+lock entries**, including **12 optional entries**, exact transitive versions,
+duplicate package paths and applicable OS/CPU/libc constraints. The plans match
+each other and the lockfile; neither creates its proposed cache or runs setup.
+Fixture coverage also preserves `devOptional` metadata and deterministic order
+while excluding dev-only entries.
+
+The compiled engine payload remains unchanged at **65 files / 1,353,220 bytes**,
+SHA-256 `8a4e6c6cbaf231083fa2fc7eab83bf2c4cbc7f83934220dbf2d0c2f5b6b14770`.
+Only the launchers, consent locks and related guidance were regenerated. This
+batch did not install dependencies/icons, repeat inference or benchmarks, or
+rerun public-client installation or cold preparation. The historical receipts
+and previously stated client/platform limits remain unchanged.

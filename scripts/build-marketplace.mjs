@@ -5,6 +5,7 @@ import { collectFiles, digest, json } from './local-package.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), check = process.argv.includes('--check');
 const metadata = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+const packageLock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
 const files = await Promise.all((await collectFiles(root, 'cloud-diagram-runtime-bundle')).map(async path => {
   const raw = await readFile(join(root, path));
   const bytes = path.endsWith('.ttf') ? raw : Buffer.from(raw.toString('utf8').replace(/\r\n/g, '\n'));
@@ -13,7 +14,10 @@ const files = await Promise.all((await collectFiles(root, 'cloud-diagram-runtime
 const runtime = json({ kind: 'cloud-diagram-runtime-payload', version: metadata.version, files });
 const lock = json({
   kind: 'cloud-diagram-skill-runtime', version: metadata.version, sha256: digest(runtime),
-  dependencies: metadata.dependencies,
+  dependencies: Object.keys(packageLock.packages).filter(path => path && !packageLock.packages[path].dev).sort().map(path => {
+    const { name, version, optional, devOptional, os, cpu, libc } = packageLock.packages[path];
+    return { name: name ?? path.split('node_modules/').at(-1), version, path, optional, devOptional, os, cpu, libc };
+  }),
   packs: JSON.parse(await readFile(join(root, 'catalog', 'packs.json'), 'utf8'))
 });
 const launcher = await readFile(join(root, 'scripts', 'skill-runtime.mjs'));

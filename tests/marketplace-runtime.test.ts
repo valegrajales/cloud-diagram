@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { hostname, tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { ROOT, json } from '../src/paths.js';
 
 const digest = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
@@ -247,6 +248,69 @@ test('prefixed engine options and positional terminators retain prepared icon-ca
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 
+test('explicit caches survive generation and validation defaults while explicit icons take precedence', async () => {
+  const f = await fixture();
+  try {
+    const prepared = f.run(f.approved);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const custom = join(f.directory, 'custom icons'), override = join(f.directory, 'override icons');
+    for (const command of ['generate', 'validate']) {
+      const base = [command, 'source.json', ...(command === 'generate' ? ['--out', 'new-output'] : [])];
+      const cases = [
+        { args: [...base, '--cache', custom], expected: [...base, '--cache', custom, '--icons', custom] },
+        { args: [...base, '--cache', override, `--cache=${custom}`],
+          expected: [...base, '--cache', override, `--cache=${custom}`, '--icons', custom] },
+        { args: [`--cache=${custom}`, '--json', ...base],
+          expected: [`--cache=${custom}`, '--json', ...base, '--icons', custom] },
+        { args: [...base, '--cache', custom, '--', '--cache', override],
+          expected: [...base, '--cache', custom, '--icons', custom, '--', '--cache', override] },
+        { args: [...base, '--icons', override, '--cache', custom],
+          expected: [...base, '--icons', override, '--cache', custom] }
+      ];
+      for (const { args, expected } of cases) {
+        const result = f.run(args);
+        assert.equal(result.status, 0, result.stderr);
+        assert.deepEqual(JSON.parse(result.stdout).args, expected);
+      }
+    }
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('selected caches receive actual engine icon verification, including validation', async () => {
+  const f = await fixture();
+  try {
+    await f.setCli(`await import(${JSON.stringify(pathToFileURL(join(ROOT, 'dist', 'cli.js')).href)});`);
+    const prepared = f.run(f.approved);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const model = join(ROOT, 'examples', 'private-web-pilot', 'architecture.json');
+    const custom = join(f.directory, 'custom icons'), override = join(f.directory, 'override icons');
+    await mkdir(custom);
+    await mkdir(override);
+    for (const command of ['generate', 'validate']) {
+      const base = [command, model, ...(command === 'generate' ? ['--out', 'new-output'] : [])];
+      for (const { options, selected } of [
+        { options: ['--cache', custom], selected: custom },
+        { options: ['--icons', override, '--cache', custom], selected: override }
+      ]) {
+        const result = f.run([...base, ...options]);
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr, /ICON_MISSING/);
+        assert.ok(result.stderr.includes(selected), result.stderr);
+      }
+    }
+    const architecture = JSON.parse(await readFile(model, 'utf8')) as { components: { service?: string }[] };
+    const [service] = architecture.components.flatMap(node => node.service ? [node.service] : []).sort();
+    const lock = JSON.parse(await readFile(join(ROOT, 'catalog', 'icons.lock.json'), 'utf8')) as {
+      assets: Record<string, { sha256: string }>;
+    };
+    await writeFile(join(custom, `${lock.assets[service!]!.sha256}.svg`), 'retouched icon');
+    const changed = f.run(['validate', model, '--cache', custom]);
+    assert.notEqual(changed.status, 0);
+    assert.match(changed.stderr, /ICON_HASH/);
+    await assert.rejects(stat(join(f.project, 'new-output')), { code: 'ENOENT' });
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
 for (const damage of ['missing dependencies', 'changed dependency', 'missing icon', 'changed icon']) {
   test(`readiness rejects ${damage} and preserves the damaged cache`, async () => {
     const f = await fixture();
@@ -309,6 +373,69 @@ test('a new icon destination cannot enter the shared runtime through an existing
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 
+test('generation guards final parsed destinations and directory links without blocking outside output', async () => {
+  const f = await fixture();
+  try {
+    await f.setCli(`
+import {mkdir,writeFile} from 'node:fs/promises';
+import {dirname,join,resolve} from 'node:path';
+import {parseArgs} from 'node:util';
+const args=process.argv.slice(2),{positionals,values}=parseArgs({args,allowPositionals:true,options:{
+out:{type:'string'},icons:{type:'string'},cache:{type:'string'},json:{type:'boolean'},help:{type:'boolean'}}});
+if(positionals[0]==='generate'&&!values.help){
+if(!values.out) throw new Error('ARGUMENT_REQUIRED --out');
+const out=resolve(values.out);await mkdir(dirname(out),{recursive:true});await mkdir(out);
+await writeFile(join(out,'delivery.json'),'generated',{flag:'wx'});
+}
+console.log(JSON.stringify({args}));
+`);
+    const prepared = f.run(f.approved);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const root = JSON.parse(prepared.stdout).root as string, alias = join(f.directory, 'runtime alias');
+    await symlink(root, alias, process.platform === 'win32' ? 'junction' : 'dir');
+    const inside = join(root, '.cache', 'icons', 'delivery'), outside = join(f.directory, 'delivery');
+    for (const args of [
+      ['generate', 'source.json', '--out', inside],
+      ['generate', 'source.json', '--out', root],
+      ['--out', inside, '--json', 'generate', 'source.json'],
+      ['generate', 'source.json', `--out=${inside}`],
+      ['generate', 'source.json', '--out', outside, '--out', inside],
+      ['generate', 'source.json', `--out=${outside}`, `--out=${inside}`],
+      ['generate', 'source.json', '--out', relative(f.project, inside)],
+      ['generate', 'source.json', '--out', join(alias, 'new parent', 'delivery')],
+      ['generate', 'source.json', '--out', inside, '--', '--out', outside]
+    ]) {
+      const blocked = f.run(args);
+      assert.notEqual(blocked.status, 0, JSON.stringify(args));
+      assert.match(blocked.stderr, /RUNTIME_CACHE_IMMUTABLE/);
+    }
+    await assert.rejects(stat(inside), { code: 'ENOENT' });
+    await assert.rejects(stat(join(root, 'new parent')), { code: 'ENOENT' });
+    const equals = join(f.directory, 'equals output'), terminated = join(f.directory, 'terminated output');
+    for (const args of [
+      ['generate', 'source.json', '--out', inside, '--out', outside],
+      ['generate', 'source.json', `--out=${inside}`, `--out=${equals}`],
+      ['generate', 'source.json', '--out', terminated, '--', '--out', inside],
+      ['generate', 'source.json', '--out', inside, '--help']
+    ]) {
+      const allowed = f.run(args);
+      assert.equal(allowed.status, 0, allowed.stderr);
+    }
+    for (const directory of [outside, equals, terminated]) {
+      assert.equal(await readFile(join(directory, 'delivery.json'), 'utf8'), 'generated');
+    }
+    const missing = f.run(['generate', 'source.json', '--', '--out', inside]);
+    assert.notEqual(missing.status, 0);
+    assert.match(missing.stderr, /ARGUMENT_REQUIRED/);
+    const overwrite = f.run(['generate', 'source.json', '--out', outside]);
+    assert.notEqual(overwrite.status, 0);
+    assert.match(overwrite.stderr, /EEXIST/);
+    assert.equal(await readFile(join(outside, 'delivery.json'), 'utf8'), 'generated');
+    assert.equal(JSON.parse(f.run(['status']).stdout).ready, true);
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
 test('setup preserves unknown and live locks, recovering only a proven-dead local owner', async () => {
   const f = await fixture();
   try {
@@ -331,6 +458,81 @@ test('setup preserves unknown and live locks, recovering only a proven-dead loca
     assert.deepEqual(await readdir(join(f.cache, 'locks')), []);
     assert.equal(await readFile(f.counter, 'utf8'), '1');
   } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('normal release prevents a stale receipt observer from reclaiming a live retry lock', { timeout: 90_000 }, async () => {
+  const f = await fixture(), children: ReturnType<typeof spawn>[] = [], exits: Promise<unknown>[] = [];
+  try {
+    const metadata = JSON.parse(await readFile(join(f.skill, 'resources', 'runtime-lock.json'), 'utf8')) as { sha256: string };
+    const key = `1.0.0-${process.platform}-${process.arch}-${metadata.sha256.slice(0, 16)}`;
+    const directory = join(f.cache, 'locks', key), ownerPath = join(directory, 'owner.json');
+    const preload = join(f.directory, 'lock-barrier.cjs');
+    await writeFile(preload, `
+const fs=require('node:fs/promises'),{syncBuiltinESMExports}=require('node:module');
+const read=fs.readFile,write=fs.writeFile,rename=fs.rename,mode=process.env.CLOUD_DIAGRAM_TEST_LOCK_BARRIER;
+const owner=${JSON.stringify(ownerPath)},lock=${JSON.stringify(directory)};
+let paused=false;
+async function pause(bytes){
+paused=true;const resumed=new Promise(resolve=>process.once('message',resolve));
+process.send(JSON.parse(String(bytes)));await resumed;process.disconnect();
+}
+fs.readFile=async(path,...args)=>{const bytes=await read(path,...args);
+if(mode==='observe'&&!paused&&path===owner) await pause(bytes);return bytes;};
+fs.writeFile=async(path,bytes,...args)=>{const result=await write(path,bytes,...args);
+if(mode==='own'&&!paused&&path===owner) await pause(bytes);return result;};
+fs.rename=async(path,...args)=>{if(mode==='observe'&&path===lock) process.stderr.write('STALE_RECLAIM_ATTEMPT\\n');return rename(path,...args);};
+syncBuiltinESMExports();
+`);
+    function launch(mode: string, fail = false) {
+      const child = spawn(process.execPath, ['--require', preload, join(f.skill, 'scripts', 'cloud-diagram.mjs'), ...f.approved], {
+        cwd: f.project, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], timeout: 60_000,
+        env: {
+          ...process.env, CLOUD_DIAGRAM_HOME: undefined, CLOUD_DIAGRAM_CACHE: f.cache, CLOUD_DIAGRAM_TEST_COUNT: f.counter,
+          CLOUD_DIAGRAM_TEST_LOCK_BARRIER: mode, CLOUD_DIAGRAM_TEST_FAIL: fail ? '1' : '0'
+        }
+      });
+      children.push(child);
+      let stdout = '', stderr = '', received = false;
+      child.stdout!.on('data', bytes => { stdout += bytes; });
+      child.stderr!.on('data', bytes => { stderr += bytes; });
+      child.on('error', error => { stderr += error.message; });
+      const done = new Promise<{ status: number | null; stdout: string; stderr: string }>(resolve => {
+        child.once('close', status => { resolve({ status, stdout, stderr }); });
+      });
+      exits.push(done);
+      const paused = new Promise<{ pid: number; host: string; token: string }>((resolve, reject) => {
+        child.once('message', value => { received = true; resolve(value as { pid: number; host: string; token: string }); });
+        child.once('close', () => { if (!received) reject(new Error(`Lock barrier was not reached: ${stderr}`)); });
+      });
+      return { child, paused, done };
+    }
+    const first = launch('own', true), original = await first.paused;
+    const observer = launch('observe');
+    assert.deepEqual(await observer.paused, original);
+    first.child.send('continue');
+    const released = await first.done;
+    assert.notEqual(released.status, 0);
+    assert.match(released.stderr, /Controlled preparation failure/);
+    const retry = launch('own'), current = await retry.paused;
+    assert.notEqual(current.token, original.token);
+    observer.child.send('continue');
+    const blocked = await observer.done;
+    assert.match(blocked.stderr, /STALE_RECLAIM_ATTEMPT/);
+    assert.notEqual(blocked.status, 0, blocked.stderr);
+    assert.match(blocked.stderr, /SETUP_IN_PROGRESS/);
+    assert.deepEqual(JSON.parse(await readFile(ownerPath, 'utf8')), current);
+    assert.deepEqual(JSON.parse(await readFile(join(f.cache, 'recovered-locks', `${key}-${original.token}`, 'owner.json'), 'utf8')), original);
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
+    retry.child.send('continue');
+    const completed = await retry.done;
+    assert.equal(completed.status, 0, completed.stderr);
+    assert.equal(await readFile(f.counter, 'utf8'), '2');
+    assert.equal(JSON.parse(f.run(['status']).stdout).ready, true);
+  } finally {
+    for (const child of children) if (child.exitCode === null && child.signalCode === null) child.kill();
+    await Promise.all(exits);
+    await rm(f.directory, { recursive: true, force: true });
+  }
 });
 
 test('setup rechecks readiness after acquiring a lock and reuses a concurrently published runtime', async () => {

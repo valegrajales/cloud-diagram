@@ -183,3 +183,91 @@ test('current example briefs explicitly preserve each view route selection', asy
     }
   }
 });
+
+type ConsentDependency = {
+  name: string; version: string; path: string; optional?: boolean; devOptional?: boolean;
+  os?: string[]; cpu?: string[]; libc?: string[];
+};
+type LockedDependency = Omit<Partial<ConsentDependency>, 'path'> & { dev?: boolean };
+
+async function marketplaceConsentFixture(packages: Record<string, LockedDependency>) {
+  await mkdir(join(ROOT, '.cache'), { recursive: true });
+  const root = await mkdtemp(join(ROOT, '.cache', 'marketplace-consent-'));
+  for (const directory of ['scripts', 'dist', 'schemas', 'catalog', 'assets', join('skills', 'azure-diagram', 'references')]) {
+    await mkdir(join(root, directory), { recursive: true });
+  }
+  for (const name of ['build-marketplace.mjs', 'local-package.mjs']) {
+    await copyFile(join(ROOT, 'scripts', name), join(root, 'scripts', name));
+  }
+  await copyFile(join(ROOT, 'package.json'), join(root, 'package.json'));
+  for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md', '.npmrc', join('dist', 'cli.js'),
+    ...['skill-runtime.mjs', 'prepare-client.mjs', 'fetch-assets.mjs'].map(name => join('scripts', name))]) {
+    await writeFile(join(root, file), 'fixture\n');
+  }
+  for (const name of ['installation.md', 'model-contract.md', 'source-reconciliation.md']) {
+    await writeFile(join(root, 'skills', 'azure-diagram', 'references', name), 'fixture\n');
+  }
+  await writeFile(join(root, 'catalog', 'packs.json'), json([]));
+  const build = async (entries = packages) => {
+    await writeFile(join(root, 'package-lock.json'), json({ lockfileVersion: 3, packages: entries }));
+    const result = spawnSync(process.execPath, [join(root, 'scripts', 'build-marketplace.mjs'), '--quiet'], {
+      cwd: root, encoding: 'utf8', timeout: 15_000
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const locks = await Promise.all(['azure-diagram', 'azure-diagram-review'].map(async name =>
+      JSON.parse(await readFile(join(root, 'skills', name, 'resources', 'runtime-lock.json'), 'utf8')) as {
+        dependencies: ConsentDependency[];
+      }));
+    assert.deepEqual(locks[0], locks[1]);
+    return locks[0].dependencies;
+  };
+  return { root, build };
+}
+
+test('marketplace dependency consent includes all production lock pins and platform constraints', async () => {
+  const lock = JSON.parse(await readFile(join(ROOT, 'package-lock.json'), 'utf8')) as {
+    packages: Record<string, LockedDependency>;
+  };
+  const fixture = await marketplaceConsentFixture(lock.packages);
+  try {
+    const dependencies = await fixture.build();
+    assert.deepEqual(dependencies.map(dependency => dependency.path),
+      Object.keys(lock.packages).filter(path => path && !lock.packages[path].dev).sort());
+    for (const dependency of dependencies) {
+      const locked = lock.packages[dependency.path];
+      assert.equal(dependency.name, locked.name ?? dependency.path.split('node_modules/').at(-1));
+      assert.equal(dependency.version, locked.version);
+      for (const field of ['optional', 'devOptional', 'os', 'cpu', 'libc'] as const) {
+        assert.deepEqual(dependency[field], locked[field], `${dependency.path}: ${field}`);
+      }
+    }
+    assert.equal(dependencies.find(dependency => dependency.name === 'unicode-trie')?.version, '2.0.0');
+    assert.equal(dependencies.find(dependency => dependency.name === 'fast-uri')?.version, '3.1.9');
+    assert.equal(dependencies.find(dependency => dependency.path === 'node_modules/unicode-trie/node_modules/pako')?.version, '0.2.9');
+    assert.ok(dependencies.some(dependency => dependency.optional && dependency.os && dependency.cpu && dependency.libc));
+  } finally { await rm(fixture.root, { recursive: true, force: true }); }
+});
+
+test('marketplace dependency consent retains duplicate paths and devOptional pins in stable order', async () => {
+  const packages = {
+    'node_modules/z-parent/node_modules/@scope/shared': { version: '2.0.0' },
+    'node_modules/z-parent': { version: '1.0.0' },
+    'node_modules/dev-only': { version: '4.0.0', dev: true },
+    'node_modules/@scope/shared': { version: '1.0.0' },
+    'node_modules/dev-optional': { version: '4.1.0', dev: true, optional: true },
+    'node_modules/shared-optional': { version: '3.0.0', devOptional: true, os: ['linux'], cpu: ['x64'], libc: ['musl'] },
+    '': { name: 'fixture', version: '1.0.0' }
+  };
+  const fixture = await marketplaceConsentFixture(packages);
+  try {
+    const dependencies = await fixture.build();
+    assert.deepEqual(dependencies, [
+      { name: '@scope/shared', version: '1.0.0', path: 'node_modules/@scope/shared' },
+      { name: 'shared-optional', version: '3.0.0', path: 'node_modules/shared-optional',
+        devOptional: true, os: ['linux'], cpu: ['x64'], libc: ['musl'] },
+      { name: 'z-parent', version: '1.0.0', path: 'node_modules/z-parent' },
+      { name: '@scope/shared', version: '2.0.0', path: 'node_modules/z-parent/node_modules/@scope/shared' }
+    ]);
+    assert.deepEqual(await fixture.build(Object.fromEntries(Object.entries(packages).reverse())), dependencies);
+  } finally { await rm(fixture.root, { recursive: true, force: true }); }
+});

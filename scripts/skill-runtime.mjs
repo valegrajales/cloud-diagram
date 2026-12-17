@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Canonical launcher. build-marketplace.mjs generates identical standalone skill copies.
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, readFile, realpath, rename, rm, rmdir, stat, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir, hostname } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -133,12 +133,13 @@ async function acquire(paths) {
         catch (error) { if (error.code === 'ESRCH') stale = true; else if (error.code !== 'EPERM') throw error; }
       }
       if (!stale) throw new Error(message);
-      // Retain a deterministic tombstone so a second stale observer cannot move a new owner's lock.
+      // Normal release retains the same nonempty tombstone so stale observers cannot move a new owner's lock.
       const recovered = join(paths.base, 'recovered-locks', `${paths.key}-${previous.token}`);
       await mkdir(dirname(recovered), { recursive: true });
       try { await rename(paths.lock, recovered); }
       catch (error) {
-        if (!['ENOENT', 'EEXIST', 'ENOTEMPTY'].includes(error.code)) throw error;
+        if (!['ENOENT', 'EEXIST', 'ENOTEMPTY'].includes(error.code) &&
+            !(error.code === 'EPERM' && await exists(recovered))) throw error;
       }
       continue;
     }
@@ -153,8 +154,9 @@ async function acquire(paths) {
 async function release(paths, owner) {
   const current = await optionalJson(join(paths.lock, 'owner.json'));
   if (current?.token !== owner.token) throw new Error('SETUP_LOCK_CHANGED: another owner holds the lock; it was preserved.');
-  await unlink(join(paths.lock, 'owner.json'));
-  await rmdir(paths.lock);
+  const recovered = join(paths.base, 'recovered-locks', `${paths.key}-${owner.token}`);
+  await mkdir(dirname(recovered), { recursive: true });
+  await rename(paths.lock, recovered);
 }
 function plan(lock) {
   return {
@@ -252,15 +254,18 @@ try {
           out: { type: 'string' }, icons: { type: 'string' }, cache: { type: 'string' },
           pack: { type: 'string' }, archive: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean' }
         } });
-        if (positionals[0] === 'icons' && positionals[1] === 'import' && !values.help) {
-          const target = values.icons ?? values.cache;
-          const message = 'RUNTIME_CACHE_IMMUTABLE: import icons into an explicit --cache or --icons directory outside the shared prepared runtime.';
+        const importing = positionals[0] === 'icons' && positionals[1] === 'import';
+        if (!values.help && (importing || (positionals[0] === 'generate' && values.out))) {
+          const target = importing ? values.icons ?? values.cache : values.out;
+          const message = importing ?
+            'RUNTIME_CACHE_IMMUTABLE: import icons into an explicit --cache or --icons directory outside the shared prepared runtime.' :
+            'RUNTIME_CACHE_IMMUTABLE: generate into an explicit --out directory outside the shared prepared runtime.';
           if (typeof target !== 'string' || !target) throw new Error(message);
           let parent = resolve(target);
           const missing = [];
           while (!(await exists(parent))) {
             const next = dirname(parent);
-            if (next === parent) throw new Error(`ICON_CACHE_PARENT: no existing parent for ${target}. Choose a writable local destination.`);
+            if (next === parent) throw new Error(`RUNTIME_DESTINATION_PARENT: no existing parent for ${target}. Choose a writable local destination.`);
             missing.unshift(basename(parent));
             parent = next;
           }
@@ -269,7 +274,7 @@ try {
         }
         if (values.icons === '' || values.cache === '') throw new Error('ICON_CACHE_ARGUMENT: provide a nonempty directory or omit the option to use the prepared cache.');
         const defaults = [];
-        if (['validate', 'generate'].includes(positionals[0]) && values.icons === undefined) defaults.push('--icons', icons);
+        if (['validate', 'generate'].includes(positionals[0]) && values.icons === undefined) defaults.push('--icons', values.cache ?? icons);
         if (positionals[0] === 'icons' && values.cache === undefined && values.icons === undefined) defaults.push('--cache', icons);
         const terminator = args.indexOf('--');
         args.splice(terminator < 0 ? args.length : terminator, 0, ...defaults);
