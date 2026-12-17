@@ -1,0 +1,151 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { unzipSync } from 'fflate';
+import { ROOT, json } from '../src/paths.js';
+
+async function fixture() {
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-client-')));
+  const root = join(directory, 'tool home'), project = join(directory, 'consumer project');
+  await mkdir(join(root, 'scripts'), { recursive: true });
+  await mkdir(join(root, 'dist'));
+  await mkdir(project);
+  for (const name of ['install-client.mjs', 'local-package.mjs']) {
+    await cp(join(ROOT, 'scripts', name), join(root, 'scripts', name));
+  }
+  for (const name of ['azure-diagram', 'azure-diagram-review']) {
+    await cp(join(ROOT, 'skills', name), join(root, 'skills', name), { recursive: true });
+  }
+  await writeFile(join(root, 'client-runtime.json'), json({
+    kind: 'cloud-diagram-runtime', ready: true, version: 'test', platform: process.platform, arch: process.arch
+  }));
+  await writeFile(join(root, 'dist', 'cli.js'),
+    `console.log(JSON.stringify({args: process.argv.slice(2), cwd:process.cwd()})); if(process.argv.includes('reject')) process.exitCode=7;`);
+  const run = (path: string, args: string[], cwd = project) => spawnSync(process.execPath, [path, ...args], { cwd, encoding: 'utf8' });
+  const install = (client: string) => run(join(root, 'scripts', 'install-client.mjs'), ['--project', project, '--client', client]);
+  return { directory, root, project, run, install };
+}
+
+test('native installs carry all references and resolve the shared runtime from an outside nested consumer', async () => {
+  const f = await fixture();
+  try {
+    const installed = f.install('all');
+    assert.equal(installed.status, 0, installed.stderr);
+    for (const client of ['.github', '.opencode']) {
+      const skills = join(f.project, client, 'skills'), author = join(skills, 'azure-diagram');
+      const launcher = join(author, 'scripts', 'cloud-diagram.mjs');
+      const nested = join(f.project, 'design', 'iteration-2');
+      await mkdir(nested, { recursive: true });
+      const paths = f.run(launcher, ['paths'], nested);
+      assert.equal(paths.status, 0, paths.stderr);
+      assert.equal(JSON.parse(paths.stdout).root, f.root);
+      for (const relative of ['references/model-contract.md', 'references/source-reconciliation.md', 'references/installation.md']) {
+        assert.ok((await stat(join(author, relative))).isFile());
+      }
+      assert.match(await readFile(join(skills, 'azure-diagram-review', 'SKILL.md'), 'utf8'), /\.\.\/azure-diagram\/references\/source-reconciliation\.md/);
+      const generate = f.run(launcher, ['generate', 'source.json', '--out', 'new-output'], nested);
+      assert.equal(generate.status, 0, generate.stderr);
+      assert.deepEqual(JSON.parse(generate.stdout).args, ['generate', 'source.json', '--out', 'new-output', '--icons', join(f.root, '.cache', 'icons')]);
+      assert.equal(JSON.parse(generate.stdout).cwd, nested);
+      assert.equal(f.run(launcher, ['validate', 'reject'], nested).status, 7, 'Engine failure must not become success.');
+    }
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('native install refuses existing skills before touching any other project file', async () => {
+  const f = await fixture();
+  try {
+    const existing = join(f.project, '.opencode', 'skills', 'azure-diagram-review');
+    await mkdir(existing, { recursive: true });
+    await writeFile(join(existing, 'SKILL.md'), 'user-edited existing skill');
+    const result = f.install('all');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /SKILL_EXISTS/);
+    assert.equal(await readFile(join(existing, 'SKILL.md'), 'utf8'), 'user-edited existing skill');
+    assert.deepEqual(await readdir(f.project), ['.opencode']);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('marketplace linkage supports a remote plugin without native skill copies or overwritten locators', async () => {
+  const f = await fixture();
+  try {
+    assert.equal(f.install('marketplace').status, 0);
+    assert.deepEqual(await readdir(f.project), ['.cloud-diagram']);
+    const bytes = await readFile(join(f.project, '.cloud-diagram', 'runtime.json'));
+    assert.equal(f.install('marketplace').status, 0, 'Relinking the identical runtime can be idempotent.');
+    assert.ok((await readFile(join(f.project, '.cloud-diagram', 'runtime.json'))).equals(bytes));
+    const remote = join(f.directory, 'remote-plugin', 'skills', 'azure-diagram', 'scripts', 'cloud-diagram.mjs');
+    await mkdir(dirname(remote), { recursive: true });
+    await cp(join(ROOT, 'skills', 'azure-diagram', 'scripts', 'cloud-diagram.mjs'), remote);
+    const result = f.run(remote, ['paths']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).root, f.root);
+    await writeFile(join(f.project, '.cloud-diagram', 'runtime.json'), json({ root: join(f.directory, 'another-runtime') }));
+    const conflict = f.install('opencode');
+    assert.notEqual(conflict.status, 0);
+    assert.match(conflict.stderr, /RUNTIME_EXISTS/);
+    assert.deepEqual(await readdir(f.project), ['.cloud-diagram']);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('unsafe installation parents and incomplete runtimes fail explicitly without writes', async () => {
+  const f = await fixture();
+  try {
+    await writeFile(join(f.project, '.github'), 'not a directory');
+    const parent = f.install('copilot');
+    assert.notEqual(parent.status, 0);
+    assert.match(parent.stderr, /INSTALL_PARENT_UNSAFE/);
+    assert.deepEqual(await readdir(f.project), ['.github']);
+    await writeFile(join(f.root, 'client-runtime.json'), json({ kind: 'cloud-diagram-runtime', ready: false }));
+    const runtime = f.run(join(f.root, 'skills', 'azure-diagram', 'scripts', 'cloud-diagram.mjs'), ['paths']);
+    assert.notEqual(runtime.status, 0);
+    assert.match(runtime.stderr, /RUNTIME_NOT_PREPARED/);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('preparation rejects a wrong original icon archive before creating a target or invoking npm', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-invalid-archive-'));
+  try {
+    const packs = JSON.parse(await readFile(join(ROOT, 'catalog', 'packs.json'), 'utf8')) as { archive: string }[];
+    for (const pack of packs) await writeFile(join(directory, pack.archive), 'not an official archive');
+    const output = join(directory, 'new-runtime');
+    const result = spawnSync(process.execPath, [join(ROOT, 'scripts', 'prepare-client.mjs'), '--out', output, '--archives', directory], {
+      cwd: directory, encoding: 'utf8'
+    });
+
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /ICON_ARCHIVE_MISMATCH/);
+    await assert.rejects(stat(output), { code: 'ENOENT' });
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('local bundle excludes dependencies/icons and rejects modified bytes before preparation', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-bundle-'));
+  try {
+    const archive = join(directory, 'local.zip');
+    const built = spawnSync(process.execPath, [join(ROOT, 'scripts', 'package-local.mjs'), '--out', archive], { cwd: ROOT, encoding: 'utf8' });
+    assert.equal(built.status, 0, built.stderr);
+    const contents = unzipSync(await readFile(archive)), files = Object.keys(contents);
+    assert.ok(files.includes('package-lock.json') && files.includes('dist/cli.js'));
+    assert.ok(files.includes('.github/plugin/marketplace.json'));
+    assert.ok(files.includes('skills/azure-diagram/references/source-reconciliation.md'));
+    assert.ok(files.every(path => !/(^|\/)(?:node_modules|\.cache|output|azure-diagram-workspace)(?:\/|$)|\.zip$/i.test(path)));
+    const extracted = join(directory, 'extracted');
+    for (const [path, bytes] of Object.entries(contents)) {
+      const target = join(extracted, path);
+      await mkdir(dirname(target), { recursive: true });
+      await writeFile(target, bytes);
+    }
+    await writeFile(join(extracted, 'README.md'), 'tampered transport fixture');
+    const output = join(directory, 'never-created');
+    const result = spawnSync(process.execPath, [join(extracted, 'scripts', 'prepare-client.mjs'), '--out', output, '--archives', directory], {
+      cwd: directory, encoding: 'utf8'
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /BUNDLE_HASH_MISMATCH: README.md/);
+    await assert.rejects(stat(output), { code: 'ENOENT' });
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});

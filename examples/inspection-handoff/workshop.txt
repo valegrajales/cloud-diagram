@@ -1,0 +1,13 @@
+00:03:10 Casey (Facilities Operations): Field Pad is our custom tablet app. It
+    submits an inspection to our Inspection Portal workload, not straight to the
+    record store. Facilities Operations owns the app, portal and store.
+00:04:40 Devon (Platform Operations): Azure Monitor is ours. The portal sends
+    telemetry to it separately; don't make Monitor a step in submitting a record.
+00:06:05 Casey: The old SQL proposal in ADR-001 is attractive for reporting, but
+    we agreed to use the accepted replacement decision for this handoff.
+00:07:25 Rowan: Maybe we should add API Management, a firewall and private DNS
+    like that reference architecture. This is a suggestion, not a decision.
+00:08:30 Casey: Please label the store as "Inspection records". The portal writes
+    the accepted JSON record. "Internal" in my notes means an internal business
+    process, not proof of any network access mode. We still need the sponsor's
+    answer for the portal-to-store connection.

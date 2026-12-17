@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="310" viewBox="0 0 1000 310">
+  <rect width="1000" height="310" fill="#ffffff"/>
+  <g fill="#111111" font-family="sans-serif">
+    <text x="35" y="40" font-size="24">Inspection handoff: custom workload context</text>
+    <text x="35" y="75" font-size="17">Rough workshop input. No Microsoft service placement implied.</text>
+    <rect x="60" y="115" width="245" height="100" rx="8" fill="#f3f2f1" stroke="#333333"/>
+    <text x="92" y="155" font-size="22">Field Pad</text>
+    <text x="92" y="185" font-size="17">Custom tablet app</text>
+    <path d="M310 165 H590 L575 155 M590 165 L575 175" fill="none" stroke="#0078d4" stroke-width="3"/>
+    <text x="335" y="143" font-size="18">Submit inspection</text>
+    <rect x="600" y="115" width="305" height="100" rx="8" fill="#f3f2f1" stroke="#333333"/>
+    <text x="628" y="155" font-size="22">Inspection Portal</text>
+    <text x="628" y="185" font-size="17">Custom receiving workload</text>
+    <text x="35" y="270" font-size="17">Storage choice and networking: consult accepted decisions, not this sketch.</text>
+  </g>
+</svg>
