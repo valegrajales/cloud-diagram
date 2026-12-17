@@ -358,7 +358,7 @@ the engine package, icon assets or historical comparison.
 
 ## PR #2 runtime-integrity and evaluation-fixture review
 
-On **2026-12-17 UTC**, the review corrections passed **86/86 tests**, source
+On **2026-12-17 UTC**, revision `4158dcb` passed **86/86 tests**, source
 and focused test/script type checks, a clean build and generated-resource
 verification. Test workers now share one completed pre-test build; evaluation
 preparation does not delete or rebuild their shared `dist`. An isolated build
@@ -404,3 +404,30 @@ The revised 0.3.0 payload has **65 files / 1,351,204 bytes**, SHA-256
 The earlier successful public-client installation belongs to revision
 `4bd77effaa89ee92b2d99c204f5b154ade897810`; it is not a public-installation
 claim for these new changes. No previous release ZIP was overwritten.
+
+## Additional runtime review
+
+The next review pass passed **93/93 tests**, strict source/test/script types,
+clean compilation and generated-resource verification. Its additional
+regressions exercise a real shadow-dependency import attempt, native ancestor
+receipt rejection, prefixed/terminated CLI arguments, a controlled child stderr
+warning, failed/invalid lock ownership with explicit alternate-cache recovery,
+and atomic icon-output replacement through a hard-linked receipt alias.
+The existing shared receipt remains unchanged in that file-alias test.
+
+Seven concrete corrections were made. One requested extension was declined:
+the approved local runtime and receipt are trusted user-owned state, not a
+separately authenticated or signed cache. Defending against a principal allowed
+to rewrite both would require a new trust system; it is not claimed by these
+checksum checks. Untrusted project ancestors no longer select executable roots.
+Unknown locks are deliberately preserved, with an explicit approved fresh-cache
+recovery path rather than unsafe automatic deletion.
+
+The permission plan now discloses npm's configured package-cache/log writes
+outside the tool directory without changing inherited registry/cache policy.
+The updated payload contains **65 files / 1,353,220 bytes**, SHA-256
+`8a4e6c6cbaf231083fa2fc7eab83bf2c4cbc7f83934220dbf2d0c2f5b6b14770`.
+No new inference, benchmark, public-client installation or cold dependency
+preparation was performed in this pass. The previously recorded offline
+`ENOTCACHED`, platform/client limitations and historical artifacts remain
+unchanged.

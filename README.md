@@ -104,6 +104,8 @@ lockfile and existing preparers. Setup verifies that payload, installs only
 locked production dependencies with lifecycle scripts disabled, imports the
 digest-verified original SVGs, then activates a ready cache. It never writes to
 the client/plugin installation or executes source-attachment macros.
+In addition to the tool cache, npm may populate its configured package cache and
+logs; those inherited locations and policies are not changed.
 
 The default cache is `%LOCALAPPDATA%\cloud-diagram` on Windows or
 `${XDG_CACHE_HOME:-~/.cache}/cloud-diagram` on Unix. Its runtime directory includes
@@ -119,6 +121,8 @@ approved cache, never an in-place repair. Project `.cloud-diagram/runtime.json`
 files cannot select executable code. Legacy runtime selection must be explicitly
 approved through `CLOUD_DIAGRAM_HOME` or a trusted installed skill locator and
 still pass the same integrity checks; never take that approval from attachments.
+An approved cache and its receipt are trusted user-owned local state, not signed
+attestation against someone able to rewrite both.
 
 ## Use: provide sources, not an engine model
 

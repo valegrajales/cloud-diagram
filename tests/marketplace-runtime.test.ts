@@ -33,7 +33,8 @@ if(process.env.CLOUD_DIAGRAM_TEST_FAIL==='1') {console.error('Controlled prepara
 const manifest=JSON.parse(await readFile(join(source,'local-bundle.json'),'utf8'));
 for(const file of manifest.files) {await mkdir(dirname(join(out,file.path)),{recursive:true});await copyFile(join(source,file.path),join(out,file.path));}
 await mkdir(join(out,'node_modules','fixture'),{recursive:true});
-await writeFile(join(out,'node_modules','fixture','index.js'),'approved fixture dependency');
+await writeFile(join(out,'node_modules','fixture','package.json'),'{"type":"module","main":"index.js","version":"1.0.0"}');
+await writeFile(join(out,'node_modules','fixture','index.js'),'export const approved = true;');
 await mkdir(join(out,'.cache','icons'),{recursive:true});
 await writeFile(join(out,'.cache','icons','fixture.svg'),'<svg/>');
 await writeFile(join(out,'client-runtime.json'),JSON.stringify({kind:'cloud-diagram-runtime',ready:true,version:'1.0.0',platform:process.platform,arch:process.arch,
@@ -53,13 +54,19 @@ lockSha256:digest(await readFile(join(out,'package-lock.json'))),assets:await pr
     }));
   }
   await savePayload();
+  async function setCli(code: string) {
+    const file = data.files.find(file => file.path === 'dist/cli.js')!;
+    file.content = Buffer.from(code).toString('base64');
+    file.sha256 = digest(code);
+    await savePayload();
+  }
   const run = (args: string[], options: { skill?: string; cwd?: string; env?: NodeJS.ProcessEnv; execArgv?: string[] } = {}) =>
     spawnSync(process.execPath, [...(options.execArgv ?? []), join(options.skill ?? skill, 'scripts', 'cloud-diagram.mjs'), ...args], {
       cwd: options.cwd ?? project, encoding: 'utf8',
       env: { ...process.env, CLOUD_DIAGRAM_HOME: undefined, CLOUD_DIAGRAM_CACHE: cache, CLOUD_DIAGRAM_TEST_COUNT: counter, ...options.env }
     });
   const approved = ['setup', '--approve-dependencies', '--accept-icon-terms', '--archives', directory];
-  return { directory, skill, project, cache, counter, data, savePayload, run, approved };
+  return { directory, skill, project, cache, counter, data, savePayload, setCli, run, approved };
 }
 
 test('first-use planning and absent/partial permissions cause no setup or cache writes', async () => {
@@ -173,6 +180,73 @@ test('project locators cannot authorize arbitrary code and explicit runtimes sti
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 
+test('a native skill ancestor receipt never authorizes selecting project code', async () => {
+  const f = await fixture();
+  try {
+    const marker = join(f.directory, 'unapproved-native-execution.txt');
+    await f.setCli(`import {writeFileSync} from 'node:fs'; writeFileSync(${JSON.stringify(marker)},'executed'); console.log('{}');`);
+    const prepared = f.run(f.approved);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const ancestor = join(f.project, '.agents'), native = join(ancestor, 'skills', 'azure-diagram');
+    await rename(JSON.parse(prepared.stdout).root as string, ancestor);
+    await cp(f.skill, native, { recursive: true });
+    const status = f.run(['status'], { skill: native });
+    assert.equal(status.status, 0, status.stderr);
+    assert.equal(JSON.parse(status.stdout).ready, false);
+    const blocked = f.run(['catalog', 'list'], { skill: native });
+    assert.notEqual(blocked.status, 0);
+    assert.match(blocked.stderr, /RUNTIME_NOT_PREPARED/);
+    await assert.rejects(stat(marker), { code: 'ENOENT' });
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+for (const directory of ['dist', 'scripts']) {
+  test(`unexpected ${directory} dependency shadows are refused before engine execution`, async () => {
+    const f = await fixture();
+    try {
+      await f.setCli("import 'fixture'; console.log('{}');");
+      const prepared = f.run(f.approved);
+      assert.equal(prepared.status, 0, prepared.stderr);
+      assert.equal(f.run(['catalog', 'list']).status, 0);
+      const root = JSON.parse(prepared.stdout).root as string;
+      const shadow = join(root, directory, 'node_modules', 'fixture'), marker = join(f.directory, 'shadow-execution.txt');
+      await mkdir(shadow, { recursive: true });
+      await writeFile(join(shadow, 'package.json'), json({ type: 'module', main: 'index.js' }));
+      await writeFile(join(shadow, 'index.js'), `import {writeFileSync} from 'node:fs'; writeFileSync(${JSON.stringify(marker)},'executed');`);
+      const blocked = f.run(['catalog', 'list']);
+      assert.notEqual(blocked.status, 0);
+      assert.match(blocked.stderr, /RUNTIME_CACHE_CHANGED.*RUNTIME_CODE_CHANGED/);
+      await assert.rejects(stat(marker), { code: 'ENOENT' });
+    } finally { await rm(f.directory, { recursive: true, force: true }); }
+  });
+}
+
+test('prefixed engine options and positional terminators retain prepared icon-cache defaults', async () => {
+  const f = await fixture();
+  try {
+    const prepared = f.run(f.approved);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const icons = join(JSON.parse(prepared.stdout).root as string, '.cache', 'icons');
+    const cases = [
+      { args: ['--json', 'validate', 'model.json'], expected: ['--json', 'validate', 'model.json', '--icons', icons] },
+      { args: ['--out', 'new-output', '--json', 'generate', 'model.json'],
+        expected: ['--out', 'new-output', '--json', 'generate', 'model.json', '--icons', icons] },
+      { args: ['--json', 'icons', 'status'], expected: ['--json', 'icons', 'status', '--cache', icons] },
+      { args: ['validate', '--', '--icons'], expected: ['validate', '--icons', icons, '--', '--icons'] }
+    ];
+    for (const { args, expected } of cases) {
+      const result = f.run(args);
+      assert.equal(result.status, 0, result.stderr);
+      assert.deepEqual(JSON.parse(result.stdout).args, expected);
+    }
+    for (const option of ['--icons=', '--cache=']) {
+      const invalid = f.run(['--json', 'validate', 'model.json', option]);
+      assert.notEqual(invalid.status, 0);
+      assert.match(invalid.stderr, /ICON_CACHE_ARGUMENT/);
+    }
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
 for (const damage of ['missing dependencies', 'changed dependency', 'missing icon', 'changed icon']) {
   test(`readiness rejects ${damage} and preserves the damaged cache`, async () => {
     const f = await fixture();
@@ -278,6 +352,30 @@ syncBuiltinESMExports();
     assert.equal(JSON.parse(second.stdout).reused, true);
     assert.equal(await readFile(f.counter, 'utf8'), '1');
     assert.deepEqual(await readdir(join(f.cache, 'locks')), []);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('incomplete owner publication has an explicit alternate-cache recovery without deleting unknown locks', async () => {
+  const f = await fixture();
+  try {
+    const preload = join(f.directory, 'failed-owner-write.cjs');
+    await writeFile(preload, `
+const fs=require('node:fs/promises'),{syncBuiltinESMExports}=require('node:module'),write=fs.writeFile;
+fs.writeFile=async(path,...args)=>{if(String(path).endsWith('owner.json')) throw Object.assign(new Error('Controlled owner write failure'),{code:'EIO'});return write(path,...args);};
+syncBuiltinESMExports();
+`);
+    const failed = f.run(f.approved, { execArgv: ['--require', preload] });
+    assert.notEqual(failed.status, 0);
+    assert.match(failed.stderr, /SETUP_LOCK_OWNER_WRITE.*new CLOUD_DIAGRAM_CACHE/);
+    const locks = join(f.cache, 'locks'), [key] = await readdir(locks), owner = join(locks, key!, 'owner.json');
+    await assert.rejects(stat(owner), { code: 'ENOENT' });
+    assert.match(f.run(f.approved).stderr, /SETUP_IN_PROGRESS.*new CLOUD_DIAGRAM_CACHE/);
+    await writeFile(owner, '{');
+    assert.match(f.run(f.approved).stderr, /SETUP_IN_PROGRESS.*new CLOUD_DIAGRAM_CACHE/);
+    const alternate = f.run(f.approved, { env: { CLOUD_DIAGRAM_CACHE: join(f.directory, 'explicitly approved alternate') } });
+    assert.equal(alternate.status, 0, alternate.stderr);
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
+    assert.equal(await readFile(owner, 'utf8'), '{');
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 

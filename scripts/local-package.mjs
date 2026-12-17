@@ -19,6 +19,7 @@ function entries(kind) {
   if (kind === 'cloud-diagram-local-bundle') return packageEntries;
   if (kind === 'cloud-diagram-runtime-bundle') return runtimeEntries;
   if (kind === 'cloud-diagram-prepared-assets') return ['node_modules', '.cache/icons'];
+  if (kind === 'cloud-diagram-executable-files') return ['dist', 'scripts'];
   throw new Error('BUNDLE_MANIFEST_INVALID: use an intact trusted bundle.');
 }
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -50,6 +51,14 @@ export async function preparedAssets(root) {
       ({ path, sha256: digest(await readFile(join(root, path))) }))));
   }
   return result;
+}
+export async function verifyExecutableFiles(root, files) {
+  const actual = await collectFiles(root, 'cloud-diagram-executable-files');
+  const dist = paths => paths.filter(path => path.startsWith('dist/')).sort();
+  if (actual.some(path => path.split('/').slice(1, -1).includes('node_modules')) ||
+      JSON.stringify(dist(actual)) !== JSON.stringify(dist(files.map(file => file.path)))) {
+    throw new Error('RUNTIME_CODE_CHANGED: unexpected compiler output or a nested dependency shadow; preserve this installation.');
+  }
 }
 export async function verifyPreparedAssets(root, receipt) {
   if (!Array.isArray(receipt.assets) || !receipt.assets.length) {

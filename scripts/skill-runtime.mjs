@@ -67,8 +67,7 @@ async function legacy() {
     if (typeof installed.root !== 'string') throw new Error('RUNTIME_LOCATOR_INVALID: inspect the legacy skill locator.');
     return resolve(here, installed.root);
   }
-  const root = resolve(here, '..', '..', '..');
-  return await exists(join(root, 'client-runtime.json')) ? root : undefined;
+  return undefined;
 }
 async function ready(root, lock) {
   const receipt = await optionalJson(join(root, 'client-runtime.json'));
@@ -79,7 +78,8 @@ async function ready(root, lock) {
   if (receipt.platform !== process.platform || receipt.arch !== process.arch) {
     throw new Error('RUNTIME_PLATFORM: prepare on this operating system and architecture.');
   }
-  for (const file of (await payload(lock)).files) {
+  const files = (await payload(lock)).files;
+  for (const file of files) {
     let bytes;
     try { bytes = await readFile(join(root, file.path)); }
     catch (error) {
@@ -90,8 +90,12 @@ async function ready(root, lock) {
       throw new Error(`RUNTIME_CACHE_CHANGED: ${file.path}; preserve the cache for diagnosis and prepare in a new CLOUD_DIAGRAM_CACHE directory.`);
     }
   }
-  const { verifyPreparedAssets } = await import(pathToFileURL(join(root, 'scripts', 'local-package.mjs')).href);
-  try { await verifyPreparedAssets(root, receipt); }
+  // This payload-verified helper imports Node built-ins only.
+  const { verifyExecutableFiles, verifyPreparedAssets } = await import(pathToFileURL(join(root, 'scripts', 'local-package.mjs')).href);
+  try {
+    await verifyExecutableFiles(root, files);
+    await verifyPreparedAssets(root, receipt);
+  }
   catch (error) {
     throw new Error(`RUNTIME_CACHE_CHANGED: ${error.message}; preserve this cache and prepare in a new CLOUD_DIAGRAM_CACHE directory.`);
   }
@@ -115,14 +119,20 @@ async function acquire(paths) {
       await mkdir(paths.lock);
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
-      const previous = await optionalJson(join(paths.lock, 'owner.json'));
+      const message = `SETUP_IN_PROGRESS: ${paths.lock}. The owner is live or cannot be proven stale; do not remove its lock. For incomplete or unreadable ownership, obtain approval for a new CLOUD_DIAGRAM_CACHE directory instead.`;
+      let previous;
+      try { previous = await optionalJson(join(paths.lock, 'owner.json')); }
+      catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+        throw new Error(message);
+      }
       let stale = false;
       if (previous?.host === owner.host && Number.isSafeInteger(previous.pid) && previous.pid > 0 &&
           /^[a-f0-9-]{36}$/.test(previous.token)) {
         try { process.kill(previous.pid, 0); }
         catch (error) { if (error.code === 'ESRCH') stale = true; else if (error.code !== 'EPERM') throw error; }
       }
-      if (!stale) throw new Error(`SETUP_IN_PROGRESS: ${paths.lock}. The owner is live or cannot be proven stale; do not remove its lock.`);
+      if (!stale) throw new Error(message);
       // Retain a deterministic tombstone so a second stale observer cannot move a new owner's lock.
       const recovered = join(paths.base, 'recovered-locks', `${paths.key}-${previous.token}`);
       await mkdir(dirname(recovered), { recursive: true });
@@ -132,7 +142,10 @@ async function acquire(paths) {
       }
       continue;
     }
-    await writeFile(join(paths.lock, 'owner.json'), json(owner), { flag: 'wx' });
+    try { await writeFile(join(paths.lock, 'owner.json'), json(owner), { flag: 'wx' }); }
+    catch (error) {
+      throw new Error(`SETUP_LOCK_OWNER_WRITE: ${error.message}. Preserve ${paths.lock}; obtain approval for a new CLOUD_DIAGRAM_CACHE directory instead of removing an unidentified lock.`);
+    }
     return owner;
   }
   throw new Error('SETUP_IN_PROGRESS: another preparer acquired the lock; retry after it completes.');
@@ -150,7 +163,7 @@ function plan(lock) {
     dependencies: lock.dependencies,
     iconPermission: 'Read the following official terms and obtain explicit acceptance before downloading/importing these pinned packs.',
     packs: lock.packs,
-    effects: 'Only a new versioned tool cache is written. No project link, PATH, client profile, client install, policy or user attachment is modified/executed.',
+    effects: 'A new versioned tool cache is written. npm also uses and may populate its configured package cache and logs outside that directory. No project link, PATH, client profile, client install, policy or user attachment is modified/executed.',
     next: 'After explicit dependency permission and icon terms acceptance: setup --approve-dependencies --accept-icon-terms. Optional: --archives <approved-existing-directory>, --offline.'
   };
 }
@@ -254,8 +267,12 @@ try {
           const inside = relative(root, join(await realpath(parent), ...missing));
           if (inside === '' || (!isAbsolute(inside) && !inside.startsWith(`..${sep}`) && inside !== '..')) throw new Error(message);
         }
-        if (['validate', 'generate'].includes(command) && !args.some(arg => arg === '--icons' || arg.startsWith('--icons='))) args.push('--icons', icons);
-        if (command === 'icons' && !args.some(arg => ['--cache', '--icons'].includes(arg) || /^--(?:cache|icons)=/.test(arg))) args.push('--cache', icons);
+        if (values.icons === '' || values.cache === '') throw new Error('ICON_CACHE_ARGUMENT: provide a nonempty directory or omit the option to use the prepared cache.');
+        const defaults = [];
+        if (['validate', 'generate'].includes(positionals[0]) && values.icons === undefined) defaults.push('--icons', icons);
+        if (positionals[0] === 'icons' && values.cache === undefined && values.icons === undefined) defaults.push('--cache', icons);
+        const terminator = args.indexOf('--');
+        args.splice(terminator < 0 ? args.length : terminator, 0, ...defaults);
         const child = spawnSync(process.execPath, [cli, ...args], { stdio: 'inherit', windowsHide: true });
         if (child.error) throw child.error;
         if (child.signal) throw new Error(`ENGINE_INTERRUPTED: ${child.signal}`);

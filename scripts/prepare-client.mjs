@@ -50,11 +50,12 @@ export async function npmCommand(args, { env = process.env, node = process.execP
   }
   throw new Error('NPM_NOT_FOUND: install Node and npm through the approved OS channel, or run npm run client:prepare -- <arguments>.');
 }
-function run(file, args, cwd, options = {}) {
+export function run(file, args, cwd, options = {}) {
   const child = spawnSync(file, args, { cwd, encoding: 'utf8', windowsHide: true, ...options });
   if (child.error) throw child.error;
   if (child.status !== 0) throw new Error(`PREPARATION_COMMAND_FAILED (${child.status}): ${file}\n${child.stdout}\n${child.stderr}`);
-  return `${child.stdout}${child.stderr}`;
+  if (child.stderr) process.stderr.write(child.stderr);
+  return { stdout: child.stdout, stderr: child.stderr };
 }
 async function main() {
   const { values } = parseArgs({
@@ -86,12 +87,12 @@ async function main() {
     await copyFile(join(source, path), target);
   }
   const log = run(npm.file, npm.args, output, { windowsVerbatimArguments: npm.windowsVerbatimArguments });
-  await writeFile(join(output, 'preparation-npm.log'), log, { flag: 'wx' });
+  await writeFile(join(output, 'preparation-npm.log'), `${log.stdout}${log.stderr}`, { flag: 'wx' });
   const cli = join(output, 'dist', 'cli.js'), icons = join(output, '.cache', 'icons');
   for (const pack of packs) {
     run(process.execPath, [cli, 'icons', 'import', '--pack', pack.id, '--archive', join(archives, pack.archive), '--cache', icons], output);
   }
-  const status = JSON.parse(run(process.execPath, [cli, 'icons', 'status', '--cache', icons], output));
+  const status = JSON.parse(run(process.execPath, [cli, 'icons', 'status', '--cache', icons], output).stdout);
   await writeFile(join(output, 'client-runtime.json'), json({
     kind: 'cloud-diagram-runtime', ready: true, version: metadata.version,
     platform: process.platform, arch: process.arch, node: process.version,

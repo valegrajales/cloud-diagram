@@ -161,6 +161,9 @@ pinned downloader and production preparer, runs locked `npm ci --omit=dev
 only then activates a ready cache. It does not execute dependency lifecycle
 scripts, attached scripts/macros, a remote installer or a diagramming service.
 It never modifies the client/plugin installation.
+npm also uses and may populate its inherited package-cache and log locations
+outside the tool directory. The plan discloses these writes before consent;
+setup does not replace the approved npm configuration or registry policy.
 
 Runtime directories are keyed by version, OS, architecture and payload digest
 under `%LOCALAPPDATA%\cloud-diagram` (Windows) or
@@ -188,9 +191,14 @@ PID, host and ownership token. Only a proven-dead owner on the same host is
 automatically recovered; its nonempty lock is retained under `recovered-locks`
 for diagnosis. Foreign, live and unknown owners are preserved. Readiness is
 rechecked after acquisition so another preparer's published runtime is reused.
-A changed ready cache
-or payload fails explicitly and is not overwritten. Hashes detect byte changes,
+An incomplete/invalid ownership record is not proof that no setup is active.
+Preserve that lock and obtain explicit approval for a fresh `CLOUD_DIAGRAM_CACHE`
+directory; this is the safe recovery path without clearing another owner's lock.
+A changed ready cache or payload fails explicitly and is not overwritten. Hashes detect byte changes,
 not publisher identity; trust the marketplace repository before executing code.
+The approved local cache and its receipt are trusted user-owned state, not signed
+attestation against an actor allowed to rewrite both. Compiled output is checked
+for unexpected files and nested dependency shadows before engine delegation.
 Locally imported Microsoft icons are not a library to redistribute.
 
 ## Use multiple sources
@@ -291,7 +299,7 @@ project links nor automatic changes to local customizations.
 | `NODE_VERSION` / `NPM_NOT_FOUND` | Install the prerequisite Node/npm through the approved OS channel; do not substitute a global unpublished package |
 | `ENOTCACHED` / registry security block | Use approved access/cache preparation; never change policies or force a new package version |
 | `OFFLINE_ARCHIVES_REQUIRED` | Supply the exact approved archive directory for offline setup |
-| `SETUP_IN_PROGRESS` | Wait for that setup; do not clear another process's lock |
+| `SETUP_IN_PROGRESS` / `SETUP_LOCK_OWNER_WRITE` | Preserve live/unknown locks; wait for an active setup, or explicitly approve a fresh `CLOUD_DIAGRAM_CACHE` for incomplete ownership |
 | `RUNTIME_PAYLOAD_MISSING` / `_HASH` | Reinstall the complete trusted skill/catalog version, including both resource files |
 | `RUNTIME_CACHE_CHANGED` | Preserve diagnostics; use an explicitly approved alternate cache rather than editing hashes or overwriting |
 | `RUNTIME_CACHE_IMMUTABLE` | Use a separate explicit icon-import destination outside the prepared runtime |

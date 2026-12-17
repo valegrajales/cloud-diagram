@@ -35,6 +35,8 @@ per-project locator or consumer dependencies are needed.
    private staging directory; calls the existing pinned downloader and locked
    production preparer; verifies all 45 mappings; and activates a ready cache.
    It does not execute dependency lifecycle scripts or attachment macros.
+   The plan also discloses npm's inherited package-cache/log writes outside the
+   tool directory; do not override those configured locations or registry policy.
 4. Run `paths`, then operate the engine yourself. Rendering/checking reuse the
    cache and are local/offline. Use fresh output directories in the consumer
    project, never the client/plugin installation.
@@ -67,10 +69,15 @@ A setup records its PID, host and ownership token; only a proven-dead local
 owner is recovered, with the original lock retained as diagnostic evidence.
 Live, foreign and unknown owners are preserved. After acquisition, setup checks
 again for a runtime that another preparer may have published.
+Incomplete/invalid ownership must also be preserved. Obtain explicit approval
+for a fresh `CLOUD_DIAGRAM_CACHE` directory rather than clearing an unknown lock.
 A changed ready cache or payload fails explicitly and is not overwritten.
 Hashes establish byte integrity, not publisher identity: trust the repository
 before installing shared agent code. Locally imported artwork is not a library
 to redistribute.
+The approved cache and its receipt are trusted user-owned local state, not signed
+attestation against a principal able to rewrite both. A consumer directory or an
+ancestor's fabricated receipt never selects a runtime.
 
 ## Host and update boundaries
 

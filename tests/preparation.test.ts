@@ -143,6 +143,19 @@ process.stdout.write(JSON.stringify({status:result.status,stdout:result.stdout,s
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
+test('successful child warnings remain diagnostic stderr, not part of status JSON', () => {
+  const child = "process.stdout.write(JSON.stringify({services:[{ready:true}]}));process.stderr.write('controlled child warning\\n');";
+  const code = `import {run} from ${JSON.stringify(pathToFileURL(join(ROOT, 'scripts', 'prepare-client.mjs')).href)};
+const result=run(process.execPath,['-e',${JSON.stringify(child)}],process.cwd());
+console.log(JSON.stringify({status:JSON.parse(result.stdout),stderr:result.stderr}));`;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', timeout: 15_000 });
+  assert.equal(result.status, 0, result.stderr);
+  const output = JSON.parse(result.stdout) as { status: { services: { ready: boolean }[] }; stderr: string };
+  assert.deepEqual(output.status, { services: [{ ready: true }] });
+  assert.equal(output.stderr, 'controlled child warning\n');
+  assert.match(result.stderr, /controlled child warning/);
+});
+
 test('the unreadable-source evaluation actually supplies the inert adversarial note and withholds the network image', async () => {
   const base = join(ROOT, 'skills', 'azure-diagram');
   const definitions = JSON.parse(await readFile(join(base, 'evals', 'evals.json'), 'utf8')) as {
