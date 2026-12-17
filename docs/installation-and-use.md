@@ -128,11 +128,17 @@ The selected revision must include the tracked runtime resources. The installer
 uses only Node built-ins; it does not require `npm ci`, `dist`, a build or a ready
 runtime. It copies complete native skills into this project's `.opencode\skills`
 without a runtime locator or profile edit. Both skills remain independently
-usable and use the same permission-gated cache. Existing skill directories or
-conflicting legacy locators block installation rather than being overwritten.
-If copying fails, the installer removes only the skill targets and locator it
-created in that invocation. Correct the reported cause and retry; existing user
-skills and settings remain untouched. A cleanup failure lists the specific
+usable and use the same permission-gated cache. Existing skill directories block
+installation rather than being overwritten. Project `.cloud-diagram/runtime.json`
+files are obsolete: they are neither inspected nor written, even if stale or
+malformed. Legacy prepared-source installs still write a locator inside each
+new skill's `scripts` directory, not into project configuration.
+The helper accepts `copilot`, `opencode` or `all`; it does not install a
+marketplace. Use the actual marketplace commands above instead of the removed
+`--client marketplace` mode.
+If copying fails, the installer removes only the skill targets it created in
+that invocation. Correct the reported cause and retry; existing user skills,
+locators and settings remain untouched. A cleanup failure lists the specific
 invocation-created paths requiring inspection instead of reporting success.
 Native discovery still depends on that client's documented paths/permissions;
 an unavailable executable is not a passed discovery test.
@@ -169,6 +175,11 @@ It never modifies the client/plugin installation.
 npm also uses and may populate its inherited package-cache and log locations
 outside the tool directory. The plan discloses these writes before consent;
 setup does not replace the approved npm configuration or registry policy.
+Npm discovery accepts only absolute PATH directories, not empty, dot or named
+relative entries that could select consumer-supplied code. Native executable
+and shell shims are invoked through their original discovered path after
+realpath/access inspection, preserving npm's invocation name. JavaScript
+entrypoints still run through Node using the resolved file.
 
 Runtime directories are keyed by version, OS, architecture, Linux libc
 (`glibc` or `musl`, as selected by the native renderer) and payload digest
@@ -214,12 +225,18 @@ The exact older dependency versions are retained, not upgraded to `latest`.
 Failed setup never activates an incomplete runtime. Its printed staging path is
 retained for diagnosis and a corrected retry uses a new private stage. A live
 setup lock means wait, not remove another process's lock. A setup records its
-PID, host and ownership token. Only a proven-dead owner on the same host is
-automatically recovered; its nonempty lock is retained under `recovered-locks`
-for diagnosis. Normal release retains the same token-keyed nonempty tombstone,
+PID, host, ownership token and, when available, Linux boot ID and PID-namespace
+identity. Only a proven-dead owner with matching host, boot and namespace is
+automatically recovered; a same-named container host is not sufficient proof.
+Unavailable identities, legacy records without the scope, and Windows/macOS
+owners are preserved rather than treating an invisible PID as dead.
+Released or recovered locks are retained under `recovered-locks` for diagnosis.
+Normal release retains the same token-keyed nonempty tombstone,
 so a stale observer cannot reclaim a later owner's lock. Foreign, live and
 unknown owners are preserved. Readiness is
 rechecked after acquisition so another preparer's published runtime is reused.
+If the owner releases between an exclusive-create collision and inspection,
+acquisition retries rather than failing on the disappeared lock.
 An incomplete/invalid ownership record is not proof that no setup is active.
 Preserve that lock and obtain explicit approval for a fresh `CLOUD_DIAGRAM_CACHE`
 directory; this is the safe recovery path without clearing another owner's lock.
@@ -343,7 +360,7 @@ highest-priority selection and must be reviewed separately if still set.
 | `RUNTIME_CACHE_IMMUTABLE` | Use a separate explicit icon-import destination outside the prepared runtime |
 | Archive/icon digest mismatch | Obtain the exact official pinned bytes; missing mappings block delivery |
 | `RUNTIME_VERSION` / `_PLATFORM` | Review an obsolete explicit locator or prepare on the actual host |
-| Native `SKILL_EXISTS` / `RUNTIME_EXISTS` | Existing files are preserved; review a migration or choose a clean consumer |
+| Native `SKILL_EXISTS` | Existing skills are preserved; review a migration or choose a clean consumer; obsolete project locators are ignored |
 | `INSTALL_ROLLBACK_FAILED` | Inspect only the listed invocation-created paths; resolve cleanup permissions before retrying |
 | Missing skill | Restart; inspect IDs, duplicates, permissions and actual execution host; check V2 array support for OpenCode |
 | Unreadable input / unresolved material conflict | Supply a readable representation, explicit exclusion or decision |

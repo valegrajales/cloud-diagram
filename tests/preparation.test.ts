@@ -169,6 +169,73 @@ test('npm discovery ignores other package managers in npm_execpath before the ap
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
+test('npm discovery never executes consumer wrappers from relative PATH entries', async () => {
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-relative-npm-')));
+  try {
+    const project = join(directory, 'consumer'), bin = join(directory, 'approved bin');
+    await mkdir(join(project, 'relative bin'), { recursive: true });
+    await mkdir(bin);
+    const name = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    const wrapper = (label: string) => process.platform === 'win32' ?
+      `@echo off\r\necho ${label}\r\n` : `#!/bin/sh\nprintf '${label}\\n'\n`;
+    for (const [path, label] of [[join(bin, name), 'approved-npm'], [join(project, name), 'consumer-code'],
+      [join(project, 'relative bin', name), 'consumer-code']]) {
+      await writeFile(path, wrapper(label));
+      await chmod(path, 0o755);
+    }
+    for (const entry of ['', '.', 'relative bin', '"."']) {
+      const options = {
+        node: join(directory, 'separate node', process.platform === 'win32' ? 'node.exe' : 'node'),
+        platform: process.platform,
+        env: { PATH: `${entry}${delimiter}${bin}`, ComSpec: process.env.ComSpec, SystemRoot: process.env.SystemRoot }
+      };
+      const code = `import assert from 'node:assert/strict';
+import {npmCommand} from ${JSON.stringify(pathToFileURL(join(ROOT, 'scripts', 'prepare-client.mjs')).href)};
+import {spawnSync} from 'node:child_process';
+const options=${JSON.stringify(options)},command=await npmCommand(['ci'],options);
+const child=spawnSync(command.file,command.args,{encoding:'utf8',windowsVerbatimArguments:command.windowsVerbatimArguments});
+assert.equal(child.status,0,child.stderr);assert.equal(child.stdout.trim(),'approved-npm');
+await assert.rejects(npmCommand(['ci'],{...options,env:{...options.env,PATH:${JSON.stringify(entry)}}}),/NPM_NOT_FOUND/);`;
+      const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
+        cwd: project, encoding: 'utf8', timeout: 15_000
+      });
+      assert.equal(result.status, 0, `${entry}: ${result.stderr}`);
+    }
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('npm discovery invokes a name-dispatching symlinked shim through its npm candidate', async () => {
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-npm-shim-')));
+  try {
+    const bin = join(directory, 'approved bin');
+    await mkdir(bin);
+    const suffix = process.platform === 'win32' ? '.cmd' : '';
+    const target = join(directory, `name-dispatcher${suffix}`), wrapper = join(bin, `npm${suffix}`);
+    await writeFile(target, process.platform === 'win32' ?
+      '@echo off\r\nif /I not "%~n0"=="npm" exit /b 23\r\necho approved-name-shim %*\r\n' :
+      '#!/bin/sh\n[ "${0##*/}" = npm ] || exit 23\nprintf "approved-name-shim %s\\n" "$*"\n');
+    await chmod(target, 0o755);
+    await symlink(target, wrapper, 'file');
+    const invoke = (path: string) => process.platform === 'win32' ?
+      spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `""${path}" ci"`], {
+        encoding: 'utf8', windowsVerbatimArguments: true
+      }) : spawnSync(path, ['ci'], { encoding: 'utf8' });
+    assert.equal(invoke(wrapper).status, 0, 'The fixture npm link must be independently usable.');
+    assert.equal(invoke(target).status, 23, 'The resolved target must distinguish its invocation name.');
+    const { npmCommand } = await import(pathToFileURL(join(ROOT, 'scripts', 'prepare-client.mjs')).href);
+    const command = await npmCommand(['ci'], {
+      node: join(directory, 'separate node', process.platform === 'win32' ? 'node.exe' : 'node'),
+      platform: process.platform,
+      env: { PATH: bin, ComSpec: process.env.ComSpec, SystemRoot: process.env.SystemRoot }
+    });
+    const result = spawnSync(command.file, command.args, {
+      encoding: 'utf8', windowsVerbatimArguments: command.windowsVerbatimArguments
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.trim(), 'approved-name-shim ci');
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
 test('npm discovery skips unavailable candidates at each inspection step but propagates unexpected failures', async () => {
   const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-npm-candidates-')));
   try {

@@ -63,6 +63,7 @@ test('native installs carry all references and resolve the shared runtime from a
   try {
     const installed = f.install('all');
     assert.equal(installed.status, 0, installed.stderr);
+    await assert.rejects(stat(join(f.project, '.cloud-diagram')), { code: 'ENOENT' });
     for (const client of ['.github', '.opencode']) {
       const skills = join(f.project, client, 'skills'), author = join(skills, 'azure-diagram');
       const launcher = join(author, 'scripts', 'cloud-diagram.mjs');
@@ -136,11 +137,10 @@ syncBuiltinESMExports();
 test('legacy project links never authorize a remote plugin runtime without explicit operator selection', async () => {
   const f = await fixture();
   try {
-    assert.equal(f.install('marketplace').status, 0);
-    assert.deepEqual(await readdir(f.project), ['.cloud-diagram']);
-    const bytes = await readFile(join(f.project, '.cloud-diagram', 'runtime.json'));
-    assert.equal(f.install('marketplace').status, 0, 'Relinking the identical runtime can be idempotent.');
-    assert.ok((await readFile(join(f.project, '.cloud-diagram', 'runtime.json'))).equals(bytes));
+    const locator = join(f.project, '.cloud-diagram', 'runtime.json');
+    await mkdir(dirname(locator));
+    await writeFile(locator, json({ root: f.root }));
+    const bytes = await readFile(locator);
     const remoteSkill = join(f.directory, 'remote-plugin', 'skills', 'azure-diagram');
     await cp(join(f.root, 'skills', 'azure-diagram'), remoteSkill, { recursive: true });
     const remote = join(remoteSkill, 'scripts', 'cloud-diagram.mjs');
@@ -150,11 +150,35 @@ test('legacy project links never authorize a remote plugin runtime without expli
     const approved = f.run(remote, ['paths'], f.project, { CLOUD_DIAGRAM_HOME: f.root });
     assert.equal(approved.status, 0, approved.stderr);
     assert.equal(JSON.parse(approved.stdout).root, f.root);
-    await writeFile(join(f.project, '.cloud-diagram', 'runtime.json'), json({ root: join(f.directory, 'another-runtime') }));
-    const conflict = f.install('opencode');
-    assert.notEqual(conflict.status, 0);
-    assert.match(conflict.stderr, /RUNTIME_EXISTS/);
-    assert.deepEqual(await readdir(f.project), ['.cloud-diagram']);
+    assert.deepEqual(await readFile(locator), bytes);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('native installs ignore and preserve obsolete project locators in prepared and source-only mode', async () => {
+  for (const sourceOnly of [false, true]) {
+    const f = await fixture();
+    try {
+      if (sourceOnly) await rm(join(f.root, 'client-runtime.json'));
+      const locator = join(f.project, '.cloud-diagram', 'runtime.json');
+      await mkdir(dirname(locator));
+      const bytes = Buffer.from('retained stale project data, not an executable locator');
+      await writeFile(locator, bytes);
+      const result = f.install('opencode');
+      assert.equal(result.status, 0, result.stderr);
+      assert.deepEqual(await readFile(locator), bytes);
+      assert.ok((await stat(join(f.project, '.opencode', 'skills', 'azure-diagram', 'SKILL.md'))).isFile());
+      assert.deepEqual(await readdir(dirname(locator)), ['runtime.json']);
+    } finally { await rm(f.directory, { recursive: true, force: true }); }
+  }
+});
+
+test('the obsolete native marketplace mode fails actionably without changing the consumer', async () => {
+  const f = await fixture();
+  try {
+    const result = f.install('marketplace');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /copilot plugin marketplace add valegrajales\/cloud-diagram/);
+    assert.deepEqual(await readdir(f.project), []);
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 

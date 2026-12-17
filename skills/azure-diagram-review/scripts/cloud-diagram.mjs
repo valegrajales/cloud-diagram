@@ -142,16 +142,29 @@ async function locate(lock) {
   if (stamp?.payloadSha256 !== lock.sha256) throw new Error('RUNTIME_CACHE_CHANGED: cache provenance differs; inspect it rather than overwriting it.');
   return await realpath(root);
 }
+async function lockScope() {
+  if (process.platform !== 'linux') return undefined;
+  try {
+    const bootId = (await readFile('/proc/sys/kernel/random/boot_id', 'utf8')).trim();
+    const namespace = await stat('/proc/self/ns/pid', { bigint: true });
+    if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(bootId)) return undefined;
+    return { bootId, pidNamespace: `${namespace.dev}:${namespace.ino}` };
+  } catch (error) {
+    if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(error.code)) return undefined;
+    throw error;
+  }
+}
 async function acquire(paths) {
   await cacheDirectory(dirname(paths.lock), { create: true });
-  const owner = { pid: process.pid, host: hostname(), token: randomUUID() };
+  const owner = { pid: process.pid, host: hostname(), scope: await lockScope(), token: randomUUID() };
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       await mkdir(paths.lock, { mode: 0o700 });
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
-      await cacheDirectory(paths.lock, { privateRoot: true });
-      const message = `SETUP_IN_PROGRESS: ${paths.lock}. The owner is live or cannot be proven stale; do not remove its lock. For incomplete or unreadable ownership, obtain approval for a new CLOUD_DIAGRAM_CACHE directory instead.`;
+      try { await cacheDirectory(paths.lock, { privateRoot: true }); }
+      catch (error) { if (error.code === 'ENOENT') continue; throw error; }
+      const message = `SETUP_IN_PROGRESS: ${paths.lock}. The owner is live or cannot be proven stale; do not remove its lock. For unknown host/process scope or incomplete ownership, obtain approval for a new CLOUD_DIAGRAM_CACHE directory instead.`;
       let previous;
       try { previous = await optionalJson(join(paths.lock, 'owner.json')); }
       catch (error) {
@@ -159,7 +172,9 @@ async function acquire(paths) {
         throw new Error(message);
       }
       let stale = false;
-      if (previous?.host === owner.host && Number.isSafeInteger(previous.pid) && previous.pid > 0 &&
+      if (previous?.host === owner.host && owner.scope &&
+          previous.scope?.bootId === owner.scope.bootId && previous.scope?.pidNamespace === owner.scope.pidNamespace &&
+          Number.isSafeInteger(previous.pid) && previous.pid > 0 &&
           /^[a-f0-9-]{36}$/.test(previous.token)) {
         try { process.kill(previous.pid, 0); }
         catch (error) { if (error.code === 'ESRCH') stale = true; else if (error.code !== 'EPERM') throw error; }

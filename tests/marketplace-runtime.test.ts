@@ -754,7 +754,18 @@ test('setup preserves unknown and live locks, recovering only a proven-dead loca
     const key = basename(JSON.parse(f.run(['status']).stdout).root as string), directory = join(f.cache, 'locks', key);
     await mkdir(directory, { recursive: true, mode: 0o700 });
     assert.match(f.run(f.approved).stderr, /SETUP_IN_PROGRESS/);
-    const owner = { pid: process.pid, host: hostname(), token: randomUUID() }, path = join(directory, 'owner.json');
+    let scope: { bootId: string; pidNamespace: string } | undefined;
+    if (process.platform === 'linux') {
+      try {
+        const bootId = (await readFile('/proc/sys/kernel/random/boot_id', 'utf8')).trim();
+        const namespace = await stat('/proc/self/ns/pid', { bigint: true });
+        scope = { bootId, pidNamespace: `${namespace.dev}:${namespace.ino}` };
+      } catch (error) {
+        if (!['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error;
+      }
+    }
+    const owner = { pid: process.pid, host: hostname(), token: randomUUID(), ...(scope ? { scope } : {}) };
+    const path = join(directory, 'owner.json');
     await writeFile(path, json(owner));
     assert.match(f.run(f.approved).stderr, /SETUP_IN_PROGRESS/);
     assert.deepEqual(JSON.parse(await readFile(path, 'utf8')), owner);
@@ -764,11 +775,81 @@ test('setup preserves unknown and live locks, recovering only a proven-dead loca
     owner.pid = Number(exited.stdout.trim());
     await writeFile(path, json(owner));
     const recovered = f.run(f.approved);
+    if (!scope) {
+      assert.notEqual(recovered.status, 0);
+      assert.match(recovered.stderr, /SETUP_IN_PROGRESS/);
+      assert.deepEqual(JSON.parse(await readFile(path, 'utf8')), owner);
+      assert.equal(await readFile(f.counter, 'utf8'), '0');
+      return;
+    }
     assert.equal(recovered.status, 0, recovered.stderr);
     assert.deepEqual(JSON.parse(await readFile(join(f.cache, 'recovered-locks', `${key}-${owner.token}`, 'owner.json'), 'utf8')), owner);
     assert.deepEqual(await readdir(join(f.cache, 'locks')), []);
     assert.equal(await readFile(f.counter, 'utf8'), '1');
   } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('simulated process scopes preserve foreign or unknown locks before probing PIDs', async () => {
+  const scope = { bootId: '01234567-89ab-4cde-8f01-23456789abcd', pidNamespace: '4:1234' };
+  for (const state of ['foreign-namespace', 'foreign-boot', 'foreign-host', 'missing-owner-scope', 'unavailable-current-scope', 'matching-scope']) {
+    const f = await fixture();
+    try {
+      const preload = join(f.directory, 'process-scope.cjs'), probed = join(f.directory, 'pid-probed');
+      const exited = spawnSync(process.execPath, ['-e', 'console.log(process.pid)'], { encoding: 'utf8' });
+      assert.equal(exited.status, 0, exited.stderr);
+      const owner = {
+        pid: state === 'matching-scope' ? Number(exited.stdout.trim()) : process.pid,
+        host: state === 'foreign-host' ? 'another-host' : hostname(), token: randomUUID(),
+        scope: state === 'missing-owner-scope' ? undefined : {
+          ...scope, ...(state === 'foreign-namespace' ? { pidNamespace: '4:5678' } : {}),
+          ...(state === 'foreign-boot' ? { bootId: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee' } : {})
+        }
+      };
+      await writeFile(preload, `
+const fs=require('node:fs/promises'),sync=require('node:fs'),{syncBuiltinESMExports}=require('node:module');
+Object.defineProperty(process,'platform',{value:'linux'});process.geteuid=()=>0;
+process.report.getReport=()=>({header:{glibcVersionRuntime:'2.36'}});
+const read=fs.readFile,stat=fs.stat,lstat=fs.lstat,kill=process.kill;
+fs.readFile=async(path,...args)=>path==='/proc/sys/kernel/random/boot_id'?${JSON.stringify(scope.bootId + '\n')}:read(path,...args);
+fs.stat=async(path,...args)=>{
+  if(path==='/proc/self/ns/pid') {
+    if(${JSON.stringify(state)}==='unavailable-current-scope') throw Object.assign(new Error('Controlled unavailable namespace'),{code:'EACCES'});
+    return {dev:4n,ino:1234n};
+  }
+  return stat(path,...args);
+};
+fs.lstat=async(...args)=>{const entry=await lstat(...args);entry.uid=0;if(entry.isDirectory())entry.mode&=~0o077;return entry;};
+process.kill=(pid,signal)=>{
+  if(pid===${owner.pid}&&signal===0) {
+    sync.writeFileSync(${JSON.stringify(probed)},'probed');
+    if(${JSON.stringify(state)}!=='matching-scope') throw Object.assign(new Error('Owner invisible across namespace'),{code:'ESRCH'});
+  }
+  return kill(pid,signal);
+};
+syncBuiltinESMExports();
+`);
+      const env = { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require ${JSON.stringify(preload)}` };
+      const status = f.run(['status'], { env });
+      assert.equal(status.status, 0, status.stderr);
+      const key = basename(JSON.parse(status.stdout).root as string), lock = join(f.cache, 'locks', key);
+      await mkdir(lock, { recursive: true, mode: 0o700 });
+      const path = join(lock, 'owner.json'), bytes = json(owner);
+      await writeFile(path, bytes);
+      const result = f.run(f.approved, { env });
+      if (state === 'matching-scope') {
+        assert.equal(result.status, 0, result.stderr);
+        assert.equal(await readFile(probed, 'utf8'), 'probed');
+        assert.equal(await readFile(join(f.cache, 'recovered-locks', `${key}-${owner.token}`, 'owner.json'), 'utf8'), bytes);
+        assert.equal(await readFile(f.counter, 'utf8'), '1');
+      } else {
+        assert.notEqual(result.status, 0, state);
+        assert.match(result.stderr, /SETUP_IN_PROGRESS/, state);
+        assert.equal(await readFile(path, 'utf8'), bytes);
+        await assert.rejects(stat(probed), { code: 'ENOENT' });
+        assert.equal(await readFile(f.counter, 'utf8'), '0');
+      }
+    } finally { await rm(f.directory, { recursive: true, force: true }); }
+  }
 });
 
 test('normal release prevents a stale receipt observer from reclaiming a live retry lock', { timeout: 90_000 }, async () => {
@@ -793,6 +874,7 @@ if(mode==='own'&&!paused&&path===owner) await pause(bytes);return result;};
 fs.rename=async(path,...args)=>{if(mode==='observe'&&path===lock) process.stderr.write('STALE_RECLAIM_ATTEMPT\\n');return rename(path,...args);};
 syncBuiltinESMExports();
 `);
+    type Owner = { pid: number; host: string; token: string; scope?: { bootId: string; pidNamespace: string } };
     function launch(mode: string, fail = false) {
       const child = spawn(process.execPath, ['--require', preload, join(f.skill, 'scripts', 'cloud-diagram.mjs'), ...f.approved], {
         cwd: f.project, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], timeout: 60_000,
@@ -810,8 +892,8 @@ syncBuiltinESMExports();
         child.once('close', status => { resolve({ status, stdout, stderr }); });
       });
       exits.push(done);
-      const paused = new Promise<{ pid: number; host: string; token: string }>((resolve, reject) => {
-        child.once('message', value => { received = true; resolve(value as { pid: number; host: string; token: string }); });
+      const paused = new Promise<Owner>((resolve, reject) => {
+        child.once('message', value => { received = true; resolve(value as Owner); });
         child.once('close', () => { if (!received) reject(new Error(`Lock barrier was not reached: ${stderr}`)); });
       });
       return { child, paused, done };
@@ -827,7 +909,8 @@ syncBuiltinESMExports();
     assert.notEqual(current.token, original.token);
     observer.child.send('continue');
     const blocked = await observer.done;
-    assert.match(blocked.stderr, /STALE_RECLAIM_ATTEMPT/);
+    if (original.scope) assert.match(blocked.stderr, /STALE_RECLAIM_ATTEMPT/);
+    else assert.doesNotMatch(blocked.stderr, /STALE_RECLAIM_ATTEMPT/);
     assert.notEqual(blocked.status, 0, blocked.stderr);
     assert.match(blocked.stderr, /SETUP_IN_PROGRESS/);
     assert.deepEqual(JSON.parse(await readFile(ownerPath, 'utf8')), current);
@@ -863,6 +946,43 @@ syncBuiltinESMExports();
     assert.equal(second.status, 0, second.stderr);
     assert.equal(JSON.parse(second.stdout).reused, true);
     assert.equal(await readFile(f.counter, 'utf8'), '1');
+    assert.deepEqual(await readdir(join(f.cache, 'locks')), []);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('setup retries when the owner releases between EEXIST and lock inspection', async () => {
+  const f = await fixture();
+  try {
+    const first = f.run(f.approved);
+    assert.equal(first.status, 0, first.stderr);
+    const root = JSON.parse(first.stdout).root as string, held = join(f.directory, 'completed runtime');
+    await rename(root, held);
+    const key = basename(root), lock = join(f.cache, 'locks', key), retained = join(f.directory, 'released owner');
+    await mkdir(lock);
+    const bytes = json({ pid: process.pid, host: hostname(), token: randomUUID() });
+    await writeFile(join(lock, 'owner.json'), bytes);
+    const preload = join(f.directory, 'release-after-eexist.cjs');
+    await writeFile(preload, `
+const fs=require('node:fs/promises'),{syncBuiltinESMExports}=require('node:module'),mkdir=fs.mkdir;
+let released=false;
+fs.mkdir=async(path,...args)=>{
+  try{return await mkdir(path,...args);}
+  catch(error){
+    if(path===${JSON.stringify(lock)}&&error.code==='EEXIST'&&!released){
+      released=true;
+      await fs.rename(path,${JSON.stringify(retained)});
+      await fs.rename(${JSON.stringify(held)},${JSON.stringify(root)});
+    }
+    throw error;
+  }
+};
+syncBuiltinESMExports();
+`);
+    const result = f.run(f.approved, { execArgv: ['--require', preload] });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).reused, true);
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
+    assert.equal(await readFile(join(retained, 'owner.json'), 'utf8'), bytes);
     assert.deepEqual(await readdir(join(f.cache, 'locks')), []);
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });

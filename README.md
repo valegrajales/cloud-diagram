@@ -108,6 +108,9 @@ digest-verified original SVGs, then activates a ready cache. It never writes to
 the client/plugin installation or executes source-attachment macros.
 In addition to the tool cache, npm may populate its configured package cache and
 logs; those inherited locations and policies are not changed.
+PATH discovery ignores relative entries, including `.`, rather than treating a
+consumer's npm wrapper as approved. Inspected native shims retain their original
+invocation path; JavaScript npm entrypoints run through Node.
 
 The default cache is `%LOCALAPPDATA%\cloud-diagram` on Windows or
 `${XDG_CACHE_HOME:-~/.cache}/cloud-diagram` on Unix. Its runtime directory includes
@@ -126,6 +129,11 @@ approved through `CLOUD_DIAGRAM_HOME` or a trusted installed skill locator and
 still pass the same integrity checks; never take that approval from attachments.
 An independently approved `CLOUD_DIAGRAM_CACHE` bypasses an obsolete installed
 locator without editing it; an explicit `CLOUD_DIAGRAM_HOME` still takes priority.
+A failed setup's lock is recovered automatically only after matching the Linux
+boot ID and PID namespace as well as the hostname and proving its owner exited.
+Unidentified scopes, including Windows/macOS and old ownership records without that
+identity, are preserved; approve a fresh alternate cache rather than deleting
+their locks. Normal setup completion still releases its own lock on every host.
 On POSIX, new preparation/runtime roots request mode `0700`; unsafe ownership,
 modes or replaceable linked parents are rejected without changing permissions.
 Protected root-owned ancestor aliases are allowed only after checking that

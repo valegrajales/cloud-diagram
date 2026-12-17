@@ -1,6 +1,6 @@
 import { access, lstat, mkdir, readFile, realpath, stat, unlink, writeFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { basename, dirname, join, resolve, delimiter } from 'node:path';
+import { basename, dirname, isAbsolute, join, resolve, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
@@ -41,9 +41,11 @@ export async function npmCommand(args, { env = process.env, node = process.execP
     join(dirname(node), 'node_modules', 'npm', 'bin', 'npm-cli.js'),
     resolve(dirname(node), '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')
   ];
-  for (const directory of (env.PATH ?? '').split(delimiter).filter(Boolean)) {
+  for (const entry of (env.PATH ?? '').split(delimiter)) {
+    const directory = entry.replace(/^"(.*)"$/, '$1');
+    if (!isAbsolute(directory)) continue;
     for (const name of platform === 'win32' ? ['npm.exe', 'npm.com', 'npm.cmd', 'npm.bat', 'npm.ps1', 'npm'] : ['npm']) {
-      candidates.push(join(directory.replace(/^"(.*)"$/, '$1'), name));
+      candidates.push(join(directory, name));
     }
   }
   for (const candidate of candidates) {
@@ -61,21 +63,21 @@ export async function npmCommand(args, { env = process.env, node = process.execP
     if (/\.[cm]?js$/i.test(path)) return { file: node, args: [path, ...args] };
     if (platform === 'win32') {
       if (/\.(cmd|bat)$/i.test(path)) {
-        if (/["%\r\n]/.test(path) || args.some(arg => !/^[a-zA-Z0-9._=-]+$/.test(arg))) {
+        if ([candidate, path].some(value => /["%\r\n]/.test(value)) || args.some(arg => !/^[a-zA-Z0-9._=-]+$/.test(arg))) {
           throw new Error('NPM_SHIM_ARGUMENT: use an approved npm shim path without quotes, percent signs or newlines.');
         }
         return {
           file: env.ComSpec || env.COMSPEC || 'cmd.exe',
-          args: ['/d', '/s', '/c', `""${path}" ${args.join(' ')}"`],
+          args: ['/d', '/s', '/c', `""${candidate}" ${args.join(' ')}"`],
           windowsVerbatimArguments: true
         };
       }
       if (/\.ps1$/i.test(path)) return {
         file: join(env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
-        args: ['-NoProfile', '-NonInteractive', '-File', path, ...args]
+        args: ['-NoProfile', '-NonInteractive', '-File', candidate, ...args]
       };
-      if (/\.(exe|com)$/i.test(path)) return { file: path, args };
-    } else return { file: path, args };
+      if (/\.(exe|com)$/i.test(path)) return { file: candidate, args };
+    } else return { file: candidate, args };
   }
   throw new Error('NPM_NOT_FOUND: install Node and npm through the approved OS channel, or run npm run client:prepare -- <arguments>.');
 }

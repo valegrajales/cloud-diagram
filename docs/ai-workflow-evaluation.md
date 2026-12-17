@@ -654,3 +654,72 @@ No production dependency/icon installation, public-client installation, new
 inference or benchmark was run. Native POSIX ownership/mode behavior, the
 minimum Node version and the previously recorded platform/client boundaries
 remain unverified.
+
+## npm discovery, process-scope locks and obsolete project locators
+
+The next five review comments were accepted. Seven targeted regression paths
+failed before product changes and passed afterward. The process-scope fixture
+first needed a Windows `NODE_OPTIONS` quoting correction; its subsequent
+pre-fix run reproduced lock takeover instead of failing during fixture startup.
+No prior benchmark, historical snapshot or client-installation result was
+reclassified.
+
+An actual harmless consumer `npm` wrapper ran when PATH contained `.` ahead of
+the approved absolute directory. Discovery now ignores empty and relative PATH
+directories. Coverage checks dot, quoted-dot and named relative entries against
+a working approved wrapper and requires `NPM_NOT_FOUND` for relative-only PATH.
+An actual Windows name-dispatching shim independently succeeded through its
+`npm.cmd` symlink but exited **23** through the resolved target. Realpath/access
+inspection is retained, but native executables and shell shims now keep their
+original invocation path. JavaScript entrypoints still use Node and the resolved
+source. Windows shell-path checks cover both candidate and target.
+
+Stale-lock recovery now requires matching hostname, Linux boot ID and
+PID-namespace identity before probing the recorded PID. A shared hostname alone
+cannot establish that another container's PID is visible. Six controlled scope
+cases cover another namespace, another boot, another hostname, missing owner
+scope, unavailable current scope and a matching exited owner. Foreign/unknown
+cases preserve the original bytes, do not probe the PID and do not prepare;
+only the matching case recovers. These are simulated Linux process/permission
+metadata on Windows, not native-container measurements.
+
+There is deliberately no automatic stale recovery when that identity cannot be
+established, including Windows/macOS and old ownership records without a scope.
+Normal release still works on every host; an unknown abandoned lock uses the
+existing explicitly approved alternate-cache path. The earlier stale-observer
+regression still exercises matching-scope reclamation where native identity is
+available, and proves no reclamation on this Windows host instead. A separate
+deterministic barrier releases a lock and publishes a completed runtime between
+`mkdir`'s `EEXIST` and inspection; setup now retries, reuses that runtime and does
+not prepare again. Token-keyed tombstones and unknown-owner preservation remain.
+
+The native installer no longer reads or writes obsolete project
+`.cloud-diagram/runtime.json` files. Prepared and source-only installations
+ignore malformed retained bytes without modifying them; prepared skill-local
+locators still resolve the approved runtime from outside the tool directory.
+The ineffective `--client marketplace` mode is removed and fails with the real
+marketplace commands without changing the consumer. Native no-overwrite and
+invocation-owned rollback regressions remain passing.
+
+The integrated Windows group passed **69 tests with eight platform-only skips
+(77 total across four affected files)**. The full suite passed **123 tests with
+the same eight skips (131 total)**. Commands:
+
+```powershell
+node --import tsx --test tests\marketplace-runtime.test.ts tests\preparation.test.ts tests\client-installation.test.ts tests\grade-evals.test.ts
+npm test
+npm run check
+node node_modules\typescript\bin\tsc --noEmit --module NodeNext --moduleResolution NodeNext --target ES2022 --strict --esModuleInterop --skipLibCheck tests\preparation.test.ts tests\client-installation.test.ts tests\marketplace-runtime.test.ts tests\grade-evals.test.ts
+npm run marketplace:check
+git --no-pager diff --check
+```
+
+Clean compilation, strict source/test types and generated-resource checks
+passed. Both shipped launchers' actual plans matched all **31 production lock
+entries** and created no proposed cache. The identical regenerated payloads
+contain **65 files / 1,356,444 bytes**, SHA-256
+`be3ba6102ffb7a0255d4152bc6505c5480678e354db52513b945810ddf8098e9`.
+No production dependency/icon installation, public-client registration, new
+inference or benchmark was run. Native PID-namespace/container behavior, POSIX
+permissions, macOS, the declared minimum Node version and the previously
+documented ACL/concurrent-writer and client boundaries remain unverified.
