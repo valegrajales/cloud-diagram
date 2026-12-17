@@ -172,3 +172,133 @@ logs, manifest-schema verification, previous-skill snapshot, reproducible
 evidence helpers and final local ZIP/SHA-256. The static viewer is generated
 with the upstream script, not a replacement custom review application.
 Historical T9 deliverables were not regraded, republished or overwritten.
+
+## Marketplace 0.3.0 supplement
+
+This is a **separate measurement** of repository-marketplace distribution and
+post-setup conversation regression. The preceding 0.2.0 results and their
+original outputs remain unchanged. No registry release, remote publication or
+real client-profile/policy modification was performed.
+
+### Distribution and first use
+
+The final runtime payload contains **65 files / 1,346,180 bytes**, SHA-256
+`b6d0d3b1f9355b301df8745fab75d3ed11e0d4e8155062383293e47991a33ff3`.
+Both independently downloadable skills carry the same generated runtime, not
+forked engine implementations. It contains compiled code, schema, catalog,
+lockfile, preparers, licenses and font; no dependencies, icon archives/cache or
+redistributable gallery.
+
+A Git archive of staged tree
+`8491ead49b9920813a394d7970d02376d938e18e` supplied **462 tracked files**.
+Its root had no `dist`, `node_modules` or `.cache` before or after execution;
+all tracked bytes remained unchanged. Later documentation/reference-location
+clarifications are identified separately by the release inventory; the engine,
+bootstrap, payload and evaluated `SKILL.md` are unchanged.
+
+| Observed operation | Result |
+|---|---|
+| Copilot CLI 1.0.126-4, disposable profile | Registered the local-directory marketplace, installed its plugin and discovered both enabled plugin skills |
+| Outside-checkout first use | Permission plan and missing/partial consent made no cache writes; explicit fixture consent prepared a new private runtime with all 45 mappings |
+| Unrelated consumer folder | Reused the same runtime/receipt without project locators |
+| Standalone HTTP distribution | Retrieved `index.json` and all fourteen listed files: fifteen HTTP requests; each skill executed independently |
+| Review-only cold setup | Prepared its own fresh cache without the authoring skill or repository |
+| Offline engine replay | Real validate/generate/check passed; existing-output refusal preserved all delivery bytes |
+| Source-only native fallback | Installed both complete native skills without source build/dependencies or an absolute locator; rejected reinstall preserved a user's edit |
+| Existing engine package path | Real local npm tarball installation and offline three-view pilot passed |
+
+The primary installation proof records fourteen commands, twelve under an
+inherited Node network guard. The two preparations used approved existing
+original archives and locked dependencies; a fresh remote icon transfer or
+actual end-user acceptance of terms is **not** claimed. The locked older npm
+versions were retained. All **73 tests**, build, source types, focused test
+types and generated-resource checks passed.
+
+A maintainer packaging regression was found and corrected: the new prepack
+check printed a second JSON document into `npm pack --json` output. Its quiet
+check mode preserves verification without polluting npm's machine-readable
+result; the actual tarball installation then passed. This was a real packaging
+defect, not a model-grading disagreement. Failed proof attempts are retained;
+a separate proof-script error about the catalog's array shape was not a
+product defect.
+
+### Independent conversational regression
+
+Four actual independent executor contexts ran the same two natural prompts
+and original rubric, **one run per case/arm**, against the delivered 0.3.0
+authoring instructions and the previous `e6aa1b5` skill snapshot. Both arms
+used the same already-approved initial 0.3.0 engine. This isolates source
+reconciliation from cold setup and is **not actual client inference**.
+
+| Case | Current skill | Previous e6aa skill |
+|---|---|---|
+| Multi-source clarification and resumption | 7/7 | 7/7 |
+| Missing material source and inert attachment instruction | 4/4 | 4/4 |
+| Total | **11/11** | **11/11** |
+
+Actual input-file hashes and prompts match between arms. All four initial
+replies were frozen before either positive executor received the identical
+withheld sponsor answer. Both positives then authored their own model and
+two-view delivery; both negatives remained blocked without rendering or
+creating the attachment's requested unrelated file in their assigned run.
+This is not a hermetic filesystem audit.
+
+Both positive outputs preserve ADR-002's explicit replacement of SQL with
+Storage, reject the workshop's unaccepted networking suggestion, retain both
+owners and public HTTPS request/write operations, and keep Monitor telemetry
+outside the ordered submission route. Locators identify source headings,
+workshop timestamps and sponsor paragraphs.
+
+The parent used freshly downloaded standalone skills and the **final payload**
+to validate, regenerate and check both actual authored JSONs. All eleven files
+per model were byte-identical to the executors' original deliveries.
+Nine commands across seventeen inherited guarded Node processes recorded zero
+network attempts. No fixed model was substituted. The final payload differs
+from their initial runtime only in the maintainer prepack command.
+
+After authoring, installation/schema-location prose was clarified to use the
+skill's own launcher and returned `paths`, not a plugin/repository root. The
+evaluated `SKILL.md`, source-reconciliation instructions and model semantics
+are unchanged; final independent HTTP/schema execution was verified separately.
+This small comparison is non-discriminating: it shows no observed regression,
+**not superiority**, variance, cold-setup model behavior or a no-skill result.
+Inference duration, tokens and executor model identities were unavailable and
+are omitted, not replaced with zeros.
+
+The upstream `eval-viewer/generate_review.py` produced an ungraded page before
+grading and the consolidated static reviewer. Its original is preserved.
+The offline derivative removes only the three external Google font links and
+unused SheetJS script; real offline browser inspection confirmed both score
+columns/cases with no external requests or runtime errors. No human feedback
+or approval was manufactured.
+
+### Separate artifact and client limits
+
+The authors accurately recorded blocked/interrupted desktop checks. Subsequent
+parent **automated headless** verification is separate from their scores:
+
+- The actual new HTML passed all existing navigation/export checks offline at
+  1440x900, 1600x1000 and 1920x1080, without external requests or runtime errors.
+- Both actual Excalidraw views passed local open-source editor keyboard move,
+  bound-arrow update, label edit, serialization and reopening. Embedded icons
+  and endpoint bindings survived; immutable deliveries were not modified.
+- Image-capable review inspected the saved overview at 1440x900 and data detail
+  at 1600x1000: readable names/owners, directed public operations, separate
+  telemetry, visible legend samples and a populated explorer.
+
+These are not desktop-app plugin-installation tests or human acceptance.
+The OpenCode executable was unavailable; its current documented V2 HTTP
+contract, complete file retrieval and independent skill execution were tested,
+not observed OpenCode discovery/inference. Remote Git/default-branch
+availability was not published. Configuration isolation is not a filesystem
+sandbox; the Node API guard is not an OS firewall. The actual Windows x64 host
+used Node 27 alpha/npm 12; the Node 22.12 minimum and other platforms were not
+independently exercised.
+
+Current evidence is separate under session `files/marketplace/` (frozen skill
+snapshots, paired conversations and upstream reviewer) and
+`files/marketplace-final/` (final preparation, HTTP/engine receipts, package and
+browser/editor checks). The workspace's ignored `output/marketplace/release/`
+contains the final clean marketplace Git snapshot, separate evidence ZIP and
+release inventory. They are review vehicles, not the normal installation path;
+no historical packages were republished or overwritten.

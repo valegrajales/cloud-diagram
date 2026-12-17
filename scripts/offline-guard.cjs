@@ -20,5 +20,5 @@ dns.resolve = blocked;
 globalThis.fetch = blocked;
 require('node:module').syncBuiltinESMExports();
 process.on('exit', () => {
-  if (process.env.CLOUD_DIAGRAM_NETWORK_LOG) fs.writeFileSync(process.env.CLOUD_DIAGRAM_NETWORK_LOG, JSON.stringify({ attempts }, null, 2));
+  if (process.env.CLOUD_DIAGRAM_NETWORK_LOG) fs.writeFileSync(process.env.CLOUD_DIAGRAM_NETWORK_LOG.replaceAll('{pid}', String(process.pid)), JSON.stringify({ attempts }, null, 2));
 });

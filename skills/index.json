@@ -1,0 +1,30 @@
+{
+  "skills": [
+    {
+      "name": "azure-diagram",
+      "version": "0.3.0",
+      "files": [
+        "SKILL.md",
+        "references/installation.md",
+        "references/model-contract.md",
+        "references/source-reconciliation.md",
+        "resources/runtime-lock.json",
+        "resources/runtime.json",
+        "scripts/cloud-diagram.mjs"
+      ]
+    },
+    {
+      "name": "azure-diagram-review",
+      "version": "0.3.0",
+      "files": [
+        "SKILL.md",
+        "references/installation.md",
+        "references/model-contract.md",
+        "references/source-reconciliation.md",
+        "resources/runtime-lock.json",
+        "resources/runtime.json",
+        "scripts/cloud-diagram.mjs"
+      ]
+    }
+  ]
+}

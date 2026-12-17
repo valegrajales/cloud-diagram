@@ -1,0 +1,46 @@
+{
+  "kind": "cloud-diagram-skill-runtime",
+  "version": "0.3.0",
+  "sha256": "b6d0d3b1f9355b301df8745fab75d3ed11e0d4e8155062383293e47991a33ff3",
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "ajv": "8.17.1",
+    "elkjs": "0.12.2",
+    "fflate": "0.8.2",
+    "fontkit": "2.0.4"
+  },
+  "packs": [
+    {
+      "id": "azure",
+      "version": "V25 (2026-11)",
+      "url": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+      "source": "https://learn.microsoft.com/en-us/azure/architecture/icons/",
+      "sha256": "f293d99252b3638557dd08ccbff9f2529083473d39b373fb2af29a7200351339",
+      "archive": "azure-v25.zip"
+    },
+    {
+      "id": "fabric",
+      "version": "6.1.0 (official archive retrieved 2026-12-16)",
+      "url": "https://raw.githubusercontent.com/microsoft/fabric-samples/main/docs-samples/Icons.zip",
+      "source": "https://learn.microsoft.com/en-us/fabric/fundamentals/icons",
+      "sha256": "fc22e71b0545ed15e22c53f16bf4fb06ffe72daabd3c90a947a6e481c9675e6b",
+      "archive": "fabric.zip"
+    },
+    {
+      "id": "entra",
+      "version": "2023-10",
+      "url": "https://download.microsoft.com/download/3/1/a/31a56038-856a-4489-88e4-ee5a1c4352be/Microsoft%20Entra%20architecture%20icons%20-%20Oct%202023.zip",
+      "source": "https://learn.microsoft.com/en-us/entra/architecture/architecture-icons",
+      "sha256": "4e07536706a2d092e6524e5417e2c861333fdbdb41c36f78d44dfa07ccc5eedc",
+      "archive": "entra-2023.zip"
+    },
+    {
+      "id": "power-platform",
+      "version": "2025-12 (retrieved 2026-12-16)",
+      "url": "https://download.microsoft.com/download/498606aa-6d27-4f13-aa5c-1401078c153b/Power-Platform-icons-scalable.zip",
+      "source": "https://learn.microsoft.com/en-us/power-platform/guidance/icons",
+      "sha256": "d5abafebbce553690caf7b42dd14b8335bf2c0dfc09f46bd9ac8041187da2c3a",
+      "archive": "power-platform.zip"
+    }
+  ]
+}

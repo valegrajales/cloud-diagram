@@ -14,9 +14,14 @@ try {
   if (!values.project || !['copilot', 'opencode', 'all', 'marketplace'].includes(values.client)) {
     throw new Error('ARGUMENT_REQUIRED: --project <existing-project> --client copilot|opencode|all|marketplace.');
   }
-  const receipt = JSON.parse(await readFile(join(root, 'client-runtime.json'), 'utf8'));
-  if (receipt.kind !== 'cloud-diagram-runtime' || !receipt.ready) throw new Error('RUNTIME_NOT_PREPARED: prepare-client.mjs must succeed first.');
-  if (receipt.platform !== process.platform || receipt.arch !== process.arch) throw new Error('RUNTIME_PLATFORM: prepare the runtime on this operating system and architecture.');
+  const receiptPath = join(root, 'client-runtime.json');
+  const receipt = await info(receiptPath) ? JSON.parse(await readFile(receiptPath, 'utf8')) : undefined;
+  if (receipt) {
+    if (receipt.kind !== 'cloud-diagram-runtime' || !receipt.ready) throw new Error('RUNTIME_NOT_PREPARED: prepare-client.mjs must succeed first.');
+    if (receipt.platform !== process.platform || receipt.arch !== process.arch) throw new Error('RUNTIME_PLATFORM: prepare the runtime on this operating system and architecture.');
+  } else if (values.client === 'marketplace' || !(await info(join(root, 'skills', 'azure-diagram', 'resources', 'runtime-lock.json')))?.isFile()) {
+    throw new Error('RUNTIME_NOT_PREPARED: marketplace installs need no project link; native source installs require the complete versioned skills.');
+  }
   const project = await realpath(resolve(values.project));
   if (!(await info(project))?.isDirectory()) throw new Error('PROJECT_NOT_DIRECTORY: choose the consumer project, not a file.');
   const clients = values.client === 'all' ? ['copilot', 'opencode'] : values.client === 'marketplace' ? [] : [values.client];
@@ -41,14 +46,16 @@ try {
     for (const name of await readdir(join(root, 'skills', target.name))) {
       await cp(join(root, 'skills', target.name, name), join(target.path, name), { recursive: true, force: false, errorOnExist: true });
     }
-    if (target.name === 'azure-diagram') {
+    if (receipt) {
       await writeFile(join(target.path, 'scripts', 'runtime.json'), json({ root }), { flag: 'wx' });
     }
   }
-  await mkdir(configuration, { recursive: true });
-  if (!existing) await writeFile(locator, json({ root }), { flag: 'wx' });
+  if (receipt) {
+    await mkdir(configuration, { recursive: true });
+    if (!existing) await writeFile(locator, json({ root }), { flag: 'wx' });
+  }
   console.log(json({
-    installed: true, client: values.client, project, runtime: root, skills: targets.map(target => target.path),
+    installed: true, client: values.client, project, runtime: receipt ? root : 'consented first-use cache', skills: targets.map(target => target.path),
     note: 'Only this project was changed. Restart the client/new session to discover skills. No global profile, permissions or policies changed.'
   }));
 } catch (error) {

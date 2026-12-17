@@ -1,6 +1,6 @@
 {
   "name": "@valegrajales/cloud-diagram",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Offline, evidence-led Microsoft architecture diagrams with verified official icons.",
   "type": "module",
   "license": "MIT",
@@ -26,6 +26,8 @@
   ],
   "scripts": {
     "build": "tsc",
+    "marketplace:build": "npm run build && node scripts/build-marketplace.mjs",
+    "marketplace:check": "npm run build && node scripts/build-marketplace.mjs --check",
     "check": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:browser": "tsx scripts/browser-check.ts",
@@ -38,11 +40,11 @@
     "catalog:lock": "tsx scripts/lock-catalog.ts",
     "client:prepare": "node scripts/prepare-client.mjs",
     "client:install": "node scripts/install-client.mjs",
-    "package:local": "npm run build && node scripts/package-local.mjs",
+    "package:local": "npm run marketplace:check && node scripts/package-local.mjs",
     "eval:grade": "tsx scripts/grade-evals.ts",
     "eval:prepare": "tsx scripts/prepare-evals.ts",
     "eval:archive": "tsx scripts/archive-evals.ts",
-    "prepack": "npm run build"
+    "prepack": "npm run build && node scripts/build-marketplace.mjs --check --quiet"
   },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",

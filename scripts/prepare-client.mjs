@@ -40,8 +40,10 @@ try {
   if (major < 22 || major === 22 && minor < 12) throw new Error('NODE_VERSION: Node >=22.12 is required.');
   const output = resolve(values.out), archives = resolve(values.archives);
   if (await exists(output)) throw new Error('OUTPUT_EXISTS: choose a new tool directory; existing installations are never overwritten.');
-  const files = await collectFiles(source), manifestPath = join(source, 'local-bundle.json');
-  if (await exists(manifestPath)) await verifyBundle(source, JSON.parse(await readFile(manifestPath, 'utf8')));
+  const manifestPath = join(source, 'local-bundle.json');
+  const bundle = await exists(manifestPath) ? JSON.parse(await readFile(manifestPath, 'utf8')) : undefined;
+  const files = await collectFiles(source, bundle?.kind);
+  if (bundle) await verifyBundle(source, bundle);
   const metadata = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'));
   const packs = JSON.parse(await readFile(join(source, 'catalog', 'packs.json'), 'utf8'));
   for (const pack of packs) {

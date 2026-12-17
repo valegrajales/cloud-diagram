@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "azure-diagram",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "AI-first Microsoft architecture diagrams from requirements, attached diagrams, conversations and decisions, rendered by a verified local engine.",
   "repository": "https://github.com/valegrajales/cloud-diagram",
   "license": "MIT",

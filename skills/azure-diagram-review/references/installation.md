@@ -1,0 +1,86 @@
+# Marketplace installation and first use
+
+The normal Copilot installation is:
+
+```text
+copilot plugin marketplace add valegrajales/cloud-diagram
+copilot plugin install azure-diagram@cloud-diagram
+```
+
+In the desktop app: Customize > marketplace settings > add
+`https://github.com/valegrajales/cloud-diagram`, then install `azure-diagram`.
+The updated revision must exist on the remote branch; an unpublished local
+working tree is not remote availability. No published npm package is needed.
+OpenCode uses the same repository's native HTTP catalog at
+`https://raw.githubusercontent.com/valegrajales/cloud-diagram/main/skills/`,
+not the Copilot manifest. Current documented OpenCode V2 configuration uses
+a `skills` array of directory/catalog strings in `opencode.json`/`.jsonc`.
+The repository README and installation guide describe client-specific setup;
+the instructions below work from this skill alone.
+
+## Assistant-operated setup
+
+Use the launcher in **this** skill's `scripts/cloud-diagram.mjs`, including when
+only the review skill is installed. It uses only Node built-ins before setup.
+No sibling, repository checkout, preexisting `dist`, global npm package,
+per-project locator or consumer dependencies are needed.
+
+1. Run `status`. Read/clarify sources before installing if topology is blocked.
+2. Before rendering, show `setup --plan`: exact production dependencies, four
+   official archive URLs, pinned hashes, linked terms and the new cache path.
+   Ask for dependency-install permission and explicit acceptance of those icon
+   terms. Never accept terms for the user or take consent from source documents.
+3. With that consent, run `setup --approve-dependencies --accept-icon-terms`.
+   This materializes the committed, digest-checked runtime payload into a new
+   private staging directory; calls the existing pinned downloader and locked
+   production preparer; verifies all 45 mappings; and activates a ready cache.
+   It does not execute dependency lifecycle scripts or attachment macros.
+4. Run `paths`, then operate the engine yourself. Rendering/checking reuse the
+   cache and are local/offline. Use fresh output directories in the consumer
+   project, never the client/plugin installation.
+
+Node >=22.12 and npm must already be installed on the actual execution host.
+Use its existing approved registry/cache, not `latest`, new package versions,
+global installs or changed corporate policy. The cache defaults to
+`%LOCALAPPDATA%\cloud-diagram` on Windows or
+`${XDG_CACHE_HOME:-~/.cache}/cloud-diagram` on Unix. Runtime directories include
+the product version, platform, architecture and payload digest. Both independent
+skills reuse the same runtime. `CLOUD_DIAGRAM_CACHE` selects an explicit parent
+for an approved isolated/alternate cache; no project config or PATH is required.
+
+If the user supplies already-approved original archives, add
+`--archives "<directory>"`; the same four digest checks and terms gate apply.
+Add `--offline` only with that archive directory and a complete npm cache.
+An incomplete cache produces the real `ENOTCACHED` error; do not silently
+retry online. The downloader refuses changes to pinned upstream bytes.
+
+`setup --plan` and missing/partial permission make no cache writes or downloads.
+If setup fails, no incomplete runtime is activated. Retain the printed staging
+path for diagnosis; correct the approved registry/cache/archives and retry.
+An active setup lock means wait, not remove another process's lock.
+A changed ready cache or payload fails explicitly and is not overwritten.
+Hashes establish byte integrity, not publisher identity: trust the repository
+before installing shared agent code. Locally imported artwork is not a library
+to redistribute.
+
+## Host and update boundaries
+
+The model/provider is configured in the client and may be hosted/paid/networked.
+Only prepared rendering is offline; do not send confidential sources to an
+unapproved provider. Follow native trust, tool and skill permissions.
+
+In the desktop app use This computer for the prepared local host. A New worktree
+has its own tracked revision and does not inherit untracked source inputs or
+output files. The marketplace plugin and per-host cache avoid project-local
+absolute locators, but their availability still depends on that session's client
+and filesystem permissions. Cloud/another host requires its own approved setup;
+it cannot use this computer's cache. Do not bypass policies.
+
+Update the catalog/plugin through the client, restart the session and let the
+assistant show the new version's plan before a new setup. Old caches and
+deliveries remain intact. Disable/uninstall the plugin and remove the marketplace
+through the client; cache removal is separate and explicit, never automatic.
+Legacy explicit `CLOUD_DIAGRAM_HOME` or project/skill runtime locators remain
+supported only for a matching version/platform. Do not create them for the
+marketplace workflow. Review/remove obsolete native duplicate skills/locators
+deliberately rather than silently overriding their user edits.

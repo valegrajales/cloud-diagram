@@ -19,12 +19,15 @@ async function fixture() {
   for (const name of ['azure-diagram', 'azure-diagram-review']) {
     await cp(join(ROOT, 'skills', name), join(root, 'skills', name), { recursive: true });
   }
+  const metadata = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8')) as { version: string };
   await writeFile(join(root, 'client-runtime.json'), json({
-    kind: 'cloud-diagram-runtime', ready: true, version: 'test', platform: process.platform, arch: process.arch
+    kind: 'cloud-diagram-runtime', ready: true, version: metadata.version, platform: process.platform, arch: process.arch
   }));
   await writeFile(join(root, 'dist', 'cli.js'),
     `console.log(JSON.stringify({args: process.argv.slice(2), cwd:process.cwd()})); if(process.argv.includes('reject')) process.exitCode=7;`);
-  const run = (path: string, args: string[], cwd = project) => spawnSync(process.execPath, [path, ...args], { cwd, encoding: 'utf8' });
+  const run = (path: string, args: string[], cwd = project) => spawnSync(process.execPath, [path, ...args], {
+    cwd, encoding: 'utf8', env: { ...process.env, CLOUD_DIAGRAM_HOME: undefined, CLOUD_DIAGRAM_CACHE: join(directory, 'isolated cache') }
+  });
   const install = (client: string) => run(join(root, 'scripts', 'install-client.mjs'), ['--project', project, '--client', client]);
   return { directory, root, project, run, install };
 }
@@ -45,7 +48,9 @@ test('native installs carry all references and resolve the shared runtime from a
       for (const relative of ['references/model-contract.md', 'references/source-reconciliation.md', 'references/installation.md']) {
         assert.ok((await stat(join(author, relative))).isFile());
       }
-      assert.match(await readFile(join(skills, 'azure-diagram-review', 'SKILL.md'), 'utf8'), /\.\.\/azure-diagram\/references\/source-reconciliation\.md/);
+      const reviewer = join(skills, 'azure-diagram-review');
+      assert.match(await readFile(join(reviewer, 'SKILL.md'), 'utf8'), /\]\(references\/source-reconciliation\.md\)/);
+      assert.ok((await stat(join(reviewer, 'references', 'source-reconciliation.md'))).isFile());
       const generate = f.run(launcher, ['generate', 'source.json', '--out', 'new-output'], nested);
       assert.equal(generate.status, 0, generate.stderr);
       assert.deepEqual(JSON.parse(generate.stdout).args, ['generate', 'source.json', '--out', 'new-output', '--icons', join(f.root, '.cache', 'icons')]);
@@ -77,9 +82,9 @@ test('marketplace linkage supports a remote plugin without native skill copies o
     const bytes = await readFile(join(f.project, '.cloud-diagram', 'runtime.json'));
     assert.equal(f.install('marketplace').status, 0, 'Relinking the identical runtime can be idempotent.');
     assert.ok((await readFile(join(f.project, '.cloud-diagram', 'runtime.json'))).equals(bytes));
-    const remote = join(f.directory, 'remote-plugin', 'skills', 'azure-diagram', 'scripts', 'cloud-diagram.mjs');
-    await mkdir(dirname(remote), { recursive: true });
-    await cp(join(ROOT, 'skills', 'azure-diagram', 'scripts', 'cloud-diagram.mjs'), remote);
+    const remoteSkill = join(f.directory, 'remote-plugin', 'skills', 'azure-diagram');
+    await cp(join(ROOT, 'skills', 'azure-diagram'), remoteSkill, { recursive: true });
+    const remote = join(remoteSkill, 'scripts', 'cloud-diagram.mjs');
     const result = f.run(remote, ['paths']);
     assert.equal(result.status, 0, result.stderr);
     assert.equal(JSON.parse(result.stdout).root, f.root);
@@ -88,6 +93,21 @@ test('marketplace linkage supports a remote plugin without native skill copies o
     assert.notEqual(conflict.status, 0);
     assert.match(conflict.stderr, /RUNTIME_EXISTS/);
     assert.deepEqual(await readdir(f.project), ['.cloud-diagram']);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('repository-native fallback copies self-contained skills without a build, runtime or project locator', async () => {
+  const f = await fixture();
+  try {
+    await rm(join(f.root, 'client-runtime.json'));
+    const installed = f.install('opencode');
+    assert.equal(installed.status, 0, installed.stderr);
+    assert.deepEqual(await readdir(f.project), ['.opencode']);
+    const reviewer = join(f.project, '.opencode', 'skills', 'azure-diagram-review');
+    const status = f.run(join(reviewer, 'scripts', 'cloud-diagram.mjs'), ['status']);
+    assert.equal(status.status, 0, status.stderr);
+    assert.equal(JSON.parse(status.stdout).ready, false);
+    await assert.rejects(stat(join(f.directory, 'isolated cache')), { code: 'ENOENT' });
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 

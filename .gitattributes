@@ -1,5 +1,9 @@
 * text=auto eol=lf
 *.ttf binary
+skills/*/resources/runtime.json linguist-generated=true
+skills/*/resources/runtime-lock.json linguist-generated=true
+skills/index.json linguist-generated=true
+skills/*/scripts/cloud-diagram.mjs linguist-generated=true
 # Keep archived bytes and their original Markdown hard breaks intact.
 evals/results/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
 evals/results/**/*.md whitespace=-blank-at-eol,cr-at-eol
