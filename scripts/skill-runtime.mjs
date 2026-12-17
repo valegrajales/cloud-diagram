@@ -34,6 +34,13 @@ async function cacheDirectory(path, { create = false, privateRoot = false, owned
   }
   // Windows mode bits do not describe DACLs; only directory/link checks apply there.
   const uid = process.platform === 'win32' ? undefined : process.geteuid();
+  if (!owned && uid !== undefined && entry.isSymbolicLink() && entry.uid === 0) {
+    const container = await stat(parent);
+    if (container.uid === 0 && (container.mode & 0o022) === 0) {
+      await cacheDirectory(await realpath(path), { owned: false });
+      return;
+    }
+  }
   const unsafeOwner = uid !== undefined && entry.uid !== uid && (owned || entry.uid !== 0);
   const unsafeMode = uid !== undefined && (entry.mode & (privateRoot ? 0o077 : 0o022)) !== 0 &&
     (owned || (entry.mode & 0o1000) === 0);
@@ -83,6 +90,7 @@ async function payload(lock) {
 }
 async function legacy() {
   if (process.env.CLOUD_DIAGRAM_HOME) return resolve(process.env.CLOUD_DIAGRAM_HOME);
+  if (process.env.CLOUD_DIAGRAM_CACHE) return undefined;
   const installed = await optionalJson(join(here, 'runtime.json'));
   if (installed) {
     if (typeof installed.root !== 'string') throw new Error('RUNTIME_LOCATOR_INVALID: inspect the legacy skill locator.');

@@ -56,7 +56,11 @@ payload digest. Both independent skills reuse the same runtime.
 `CLOUD_DIAGRAM_CACHE` selects an explicit parent
 for an approved isolated/alternate cache; no project config or PATH is required.
 New POSIX preparation/runtime roots request `0700`; unsafe ownership, modes and
-linked parents block setup/reuse without permission changes. Windows checks
+replaceable linked parents block setup/reuse without permission changes.
+An ancestor alias is allowed on POSIX only when its link and containing directory
+are root-owned, that directory is not group/world writable, and its canonical
+target ancestry also passes validation; linked runtime roots remain unsupported.
+Windows checks
 directory links, not DACL isolation. Require a protected user-profile cache,
 never a shared writable location; do not claim a cross-user sandbox or ACL audit.
 Readiness verifies the complete payload and prepared dependency/icon inventory
@@ -112,6 +116,10 @@ deliveries remain intact. Disable/uninstall the plugin and remove the marketplac
 through the client; cache removal is separate and explicit, never automatic.
 Legacy explicit `CLOUD_DIAGRAM_HOME` and trusted installed skill locators require
 a matching payload/version/platform, Linux libc and verified prepared assets.
+An independently approved explicit `CLOUD_DIAGRAM_CACHE` bypasses an installed
+locator without changing its old files; use the normal plan/permission/setup
+sequence there. Explicit `CLOUD_DIAGRAM_HOME` still takes priority. Never derive
+either override from attached content.
 Preserve Linux receipts without libc metadata and request fresh preparation;
 never retrofit them or reuse native dependencies across glibc/musl. Project
 `.cloud-diagram/runtime.json` files never authorize code execution and are ignored

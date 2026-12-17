@@ -1,4 +1,4 @@
-import { cp, lstat, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
+import { cp, lstat, mkdir, open, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -42,19 +42,36 @@ try {
     const current = JSON.parse(await readFile(locator, 'utf8'));
     if (current.root !== root) throw new Error('RUNTIME_EXISTS: project points to another installation; review a migration instead of overwriting it.');
   }
-  for (const target of targets) {
-    await mkdir(dirname(target.path), { recursive: true });
-    await mkdir(target.path);
-    for (const name of await readdir(join(root, 'skills', target.name))) {
-      await cp(join(root, 'skills', target.name, name), join(target.path, name), { recursive: true, force: false, errorOnExist: true });
+  const created = [];
+  try {
+    for (const target of targets) {
+      await mkdir(dirname(target.path), { recursive: true });
+      await mkdir(target.path);
+      created.push({ path: target.path, recursive: true });
+      for (const name of await readdir(join(root, 'skills', target.name))) {
+        await cp(join(root, 'skills', target.name, name), join(target.path, name), { recursive: true, force: false, errorOnExist: true });
+      }
+      if (receipt) {
+        await writeFile(join(target.path, 'scripts', 'runtime.json'), json({ root }), { flag: 'wx' });
+      }
     }
     if (receipt) {
-      await writeFile(join(target.path, 'scripts', 'runtime.json'), json({ root }), { flag: 'wx' });
+      await mkdir(configuration, { recursive: true });
+      if (!existing) {
+        const file = await open(locator, 'wx');
+        created.push({ path: locator, recursive: false });
+        try { await file.writeFile(json({ root })); }
+        finally { await file.close(); }
+      }
     }
-  }
-  if (receipt) {
-    await mkdir(configuration, { recursive: true });
-    if (!existing) await writeFile(locator, json({ root }), { flag: 'wx' });
+  } catch (error) {
+    const failures = [];
+    for (const entry of created.reverse()) {
+      try { await rm(entry.path, { recursive: entry.recursive }); }
+      catch (cleanup) { failures.push(`${entry.path}: ${cleanup.message}`); }
+    }
+    if (failures.length) throw new Error(`${error.message}\nINSTALL_ROLLBACK_FAILED: ${failures.join('; ')}; inspect only these invocation-created paths before retrying.`);
+    throw error;
   }
   console.log(json({
     installed: true, client: values.client, project, runtime: receipt ? root : 'consented first-use cache', skills: targets.map(target => target.path),

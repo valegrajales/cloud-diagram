@@ -49,7 +49,10 @@ async function fixture() {
     lockSha256: sha256(await readFile(join(root, 'package-lock.json'))), assets
   }));
   const run = (path: string, args: string[], cwd = project, env: NodeJS.ProcessEnv = {}) => spawnSync(process.execPath, [path, ...args], {
-    cwd, encoding: 'utf8', env: { ...process.env, CLOUD_DIAGRAM_HOME: undefined, CLOUD_DIAGRAM_CACHE: join(directory, 'isolated cache'), ...env }
+    cwd, encoding: 'utf8', env: {
+      ...process.env, CLOUD_DIAGRAM_HOME: undefined, CLOUD_DIAGRAM_CACHE: undefined,
+      LOCALAPPDATA: join(directory, 'profile-local'), XDG_CACHE_HOME: join(directory, 'profile-cache'), ...env
+    }
   });
   const install = (client: string) => run(join(root, 'scripts', 'install-client.mjs'), ['--project', project, '--client', client]);
   return { directory, root, project, run, install };
@@ -97,6 +100,39 @@ test('native install refuses existing skills before touching any other project f
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 
+test('a later copy failure removes only this native installation and permits a corrected retry', async () => {
+  const f = await fixture();
+  try {
+    const sentinel = join(f.project, '.github', 'skills', 'existing-skill', 'SKILL.md');
+    await mkdir(dirname(sentinel), { recursive: true });
+    await writeFile(sentinel, 'existing user skill');
+    const preload = join(f.directory, 'fail-later-copy.cjs');
+    await writeFile(preload, `
+const fs=require('node:fs/promises'),{syncBuiltinESMExports}=require('node:module'),cp=fs.cp;
+fs.cp=async(source,target,...args)=>{
+  if(String(target).includes(${JSON.stringify(join('.opencode', 'skills', 'azure-diagram-review'))}))
+    throw Object.assign(new Error('Controlled later copy failure'),{code:'EACCES'});
+  return cp(source,target,...args);
+};
+syncBuiltinESMExports();
+`);
+    const result = spawnSync(process.execPath, ['--require', preload, join(f.root, 'scripts', 'install-client.mjs'),
+      '--project', f.project, '--client', 'all'], { cwd: f.project, encoding: 'utf8', timeout: 15_000 });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Controlled later copy failure/);
+    for (const client of ['.github', '.opencode']) {
+      for (const skill of ['azure-diagram', 'azure-diagram-review']) {
+        await assert.rejects(stat(join(f.project, client, 'skills', skill)), { code: 'ENOENT' });
+      }
+    }
+    assert.equal(await readFile(sentinel, 'utf8'), 'existing user skill');
+    await assert.rejects(stat(join(f.project, '.cloud-diagram', 'runtime.json')), { code: 'ENOENT' });
+    const retried = f.install('all');
+    assert.equal(retried.status, 0, retried.stderr);
+    assert.equal(await readFile(sentinel, 'utf8'), 'existing user skill');
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
 test('legacy project links never authorize a remote plugin runtime without explicit operator selection', async () => {
   const f = await fixture();
   try {
@@ -133,7 +169,8 @@ test('repository-native fallback copies self-contained skills without a build, r
     const status = f.run(join(reviewer, 'scripts', 'cloud-diagram.mjs'), ['status']);
     assert.equal(status.status, 0, status.stderr);
     assert.equal(JSON.parse(status.stdout).ready, false);
-    await assert.rejects(stat(join(f.directory, 'isolated cache')), { code: 'ENOENT' });
+    await assert.rejects(stat(join(f.directory, 'profile-local')), { code: 'ENOENT' });
+    await assert.rejects(stat(join(f.directory, 'profile-cache')), { code: 'ENOENT' });
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 

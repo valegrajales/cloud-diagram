@@ -140,7 +140,7 @@ test('Linux legacy runtimes reject missing or incompatible libc before engine ex
       assert.notEqual(explicit.status, 0);
       assert.match(explicit.stderr, /RUNTIME_PLATFORM/);
       await writeFile(join(f.skill, 'scripts', 'runtime.json'), json({ root }));
-      const installed = f.run(['catalog', 'list']);
+      const installed = f.run(['catalog', 'list'], { env: { CLOUD_DIAGRAM_CACHE: undefined } });
       assert.notEqual(installed.status, 0);
       assert.match(installed.stderr, /RUNTIME_PLATFORM/);
       assert.deepEqual(await readFile(path), before);
@@ -271,6 +271,85 @@ test('independently distributed skills prepare once and reuse the same versioned
       args: ['generate', 'source.json', '--out', 'new-output', '--icons', join(prepared.root, '.cache', 'icons')], cwd: other
     });
     assert.deepEqual(await readdir(other), []);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+for (const state of ['deleted', 'damaged']) {
+  test(`an approved alternate cache bypasses a ${state} installed locator without modifying legacy files`, async () => {
+    const f = await fixture();
+    try {
+      const prepared = f.run(f.approved);
+      assert.equal(prepared.status, 0, prepared.stderr);
+      const root = JSON.parse(prepared.stdout).root as string;
+      const retained = state === 'deleted' ? join(f.directory, 'retained legacy runtime') : root;
+      if (state === 'deleted') await rename(root, retained);
+      else await writeFile(join(root, 'dist', 'cli.js'), 'retained damaged legacy bytes');
+      await writeFile(join(f.skill, 'scripts', 'runtime.json'), json({ root }));
+      const before = await Promise.all(['client-runtime.json', join('dist', 'cli.js')].map(path => readFile(join(retained, path))));
+      const located = f.run(['setup', '--plan'], { env: { CLOUD_DIAGRAM_CACHE: undefined } });
+      assert.notEqual(located.status, 0);
+      const alternate = join(f.directory, 'approved alternate cache'), env = { CLOUD_DIAGRAM_CACHE: alternate };
+      const planned = f.run(['setup', '--plan'], { env });
+      assert.equal(planned.status, 0, planned.stderr);
+      assert.equal(JSON.parse(planned.stdout).ready, false);
+      await assert.rejects(stat(alternate), { code: 'ENOENT' });
+      const corrected = f.run(f.approved, { env });
+      assert.equal(corrected.status, 0, corrected.stderr);
+      assert.equal(await readFile(f.counter, 'utf8'), '2');
+      assert.equal(JSON.parse(f.run(['status'], { env }).stdout).ready, true);
+      assert.notEqual(f.run(['status'], { env: { ...env, CLOUD_DIAGRAM_HOME: root } }).status, 0,
+        'An independently selected explicit HOME must retain its priority.');
+      assert.deepEqual(await Promise.all(['client-runtime.json', join('dist', 'cli.js')].map(path => readFile(join(retained, path)))), before);
+      assert.deepEqual(JSON.parse(await readFile(join(f.skill, 'scripts', 'runtime.json'), 'utf8')), { root });
+    } finally { await rm(f.directory, { recursive: true, force: true }); }
+  });
+}
+
+test('simulated POSIX system-ancestor metadata permits only protected root-owned aliases during readiness', async () => {
+  const f = await fixture();
+  try {
+    const prepared = f.run(f.approved);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const root = JSON.parse(prepared.stdout).root as string;
+    const target = join(f.directory, 'system target'), alias = join(f.directory, 'system home');
+    await mkdir(target);
+    await symlink(target, alias, process.platform === 'win32' ? 'junction' : 'dir');
+    const retained = join(target, 'runtime');
+    await rename(root, retained);
+    const receipt = JSON.parse(await readFile(join(retained, 'client-runtime.json'), 'utf8'));
+    await writeFile(join(retained, 'client-runtime.json'), json({ ...receipt, platform: 'linux', libc: 'glibc' }));
+    for (const state of ['user-link', 'writable-target', 'protected-system']) {
+      const preload = join(f.directory, `${state}.cjs`);
+      await writeFile(preload, `
+const fs=require('node:fs/promises'),{syncBuiltinESMExports}=require('node:module');
+Object.defineProperty(process,'platform',{value:'linux'});process.geteuid=()=>1000;
+process.report.getReport=()=>({header:{glibcVersionRuntime:'2.36'}});
+for(const name of ['lstat','stat']) {
+  const original=fs[name];
+  fs[name]=async(path,...args)=>{
+    const entry=await original(path,...args);entry.uid=1000;
+    if(entry.isDirectory()) entry.mode=(entry.mode&~0o777)|0o700;
+    if(path===${JSON.stringify(f.directory)}||path===${JSON.stringify(target)}) entry.uid=0;
+    if(path===${JSON.stringify(alias)}&&entry.isSymbolicLink()) entry.uid=${JSON.stringify(state)}==='user-link'?1000:0;
+    if(path===${JSON.stringify(target)}&&${JSON.stringify(state)}==='writable-target') entry.mode|=0o020;
+    return entry;
+  };
+}
+syncBuiltinESMExports();
+`);
+      const result = f.run(['status'], {
+        execArgv: ['--require', preload],
+        env: { CLOUD_DIAGRAM_HOME: join(alias, 'runtime'), CLOUD_DIAGRAM_CACHE: undefined }
+      });
+      if (state === 'protected-system') {
+        assert.equal(result.status, 0, result.stderr);
+        assert.equal(JSON.parse(result.stdout).ready, true);
+      } else {
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr, /RUNTIME_CACHE_UNSAFE/);
+      }
+    }
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 

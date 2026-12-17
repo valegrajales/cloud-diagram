@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { chmod, copyFile, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { delimiter, join, resolve } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { scenarios } from '../examples/scenarios.js';
 import { ROOT, json } from '../src/paths.js';
@@ -144,11 +144,37 @@ process.stdout.write(JSON.stringify({status:result.status,stdout:result.stdout,s
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
+test('npm discovery ignores other package managers in npm_execpath before the approved PATH npm', async () => {
+  const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-package-managers-')));
+  try {
+    const bin = join(directory, 'approved bin');
+    await mkdir(bin);
+    const wrapper = join(bin, process.platform === 'win32' ? 'npm.cmd' : 'npm');
+    await writeFile(wrapper, 'approved npm candidate');
+    await chmod(wrapper, 0o755);
+    const { npmCommand } = await import(pathToFileURL(join(ROOT, 'scripts', 'prepare-client.mjs')).href);
+    for (const name of ['pnpm.cjs', 'yarn.js', 'bun.exe']) {
+      const other = join(directory, name);
+      await writeFile(other, "throw new Error('Other package manager must not execute');");
+      const command = await npmCommand(['ci', '--ignore-scripts'], {
+        node: join(directory, 'separate node', process.platform === 'win32' ? 'node.exe' : 'node'),
+        platform: process.platform,
+        env: { npm_execpath: other, PATH: bin, ComSpec: process.env.ComSpec, SystemRoot: process.env.SystemRoot }
+      });
+      if (process.platform === 'win32') {
+        assert.ok(command.args.some((arg: string) => arg.includes(wrapper)), JSON.stringify(command));
+      } else assert.equal(command.file, wrapper);
+      assert.ok(!JSON.stringify(command).includes(other));
+    }
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
 test('npm discovery skips unavailable candidates at each inspection step but propagates unexpected failures', async () => {
   const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-npm-candidates-')));
   try {
-    const bin = join(directory, 'approved bin'), unavailable = join(directory, 'unavailable npm');
+    const bin = join(directory, 'approved bin'), unavailable = join(directory, 'unavailable', 'npm');
     await mkdir(bin);
+    await mkdir(dirname(unavailable));
     await writeFile(unavailable, 'unavailable candidate');
     await writeFile(join(bin, 'npm'), '#!/bin/sh\nexit 0\n');
     await chmod(join(bin, 'npm'), 0o755);
@@ -219,7 +245,7 @@ async function clientPreparerFixture(temporaryRoot = tmpdir()) {
     await writeFile(join(source, 'local-bundle.json'), json({ kind: 'cloud-diagram-runtime-bundle', files }));
   }
   await seal();
-  const npm = join(directory, 'approved-npm.cjs'), invoked = join(directory, 'npm-invoked.txt');
+  const npm = join(directory, 'npm.cjs'), invoked = join(directory, 'npm-invoked.txt');
   await writeFile(npm, `require('node:fs').writeFileSync(${JSON.stringify(invoked)},'Fixture only: no dependencies installed.');process.exitCode=23;`);
   const output = join(directory, 'new runtime');
   const run = (options: { output?: string; execArgv?: string[] } = {}) => spawnSync(process.execPath, [
@@ -277,7 +303,7 @@ fs.writeFileSync(${JSON.stringify(f.invoked)},'Fixture only: no dependencies ins
         cwd: consumer, encoding: 'utf8', timeout: 15_000,
         env: {
           ...process.env, CLOUD_DIAGRAM_HOME: installedLocator ? undefined : f.output,
-          CLOUD_DIAGRAM_CACHE: join(f.directory, 'unused cache')
+          CLOUD_DIAGRAM_CACHE: installedLocator ? undefined : join(f.directory, 'unused cache')
         }
       });
       assert.equal(located.status, 0, located.stderr);
@@ -326,11 +352,12 @@ syncBuiltinESMExports();
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 
-test('direct preparation refuses a linked output parent before invoking npm or creating a runtime', async () => {
+test('direct preparation refuses a replaceable linked output parent before invoking npm or creating a runtime', async () => {
   const f = await clientPreparerFixture();
   try {
     const target = join(f.directory, 'linked target'), alias = join(f.directory, 'output parent');
     await mkdir(target, { mode: 0o700 });
+    await chmod(f.directory, 0o777);
     await symlink(target, alias, process.platform === 'win32' ? 'junction' : 'dir');
     const result = f.run({ output: join(alias, 'new runtime') });
     assert.notEqual(result.status, 0);
@@ -338,6 +365,37 @@ test('direct preparation refuses a linked output parent before invoking npm or c
     await assert.rejects(stat(f.invoked), { code: 'ENOENT' });
     assert.ok((await lstat(alias)).isSymbolicLink());
     assert.deepEqual(await readdir(target), []);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('simulated POSIX system-parent metadata permits protected aliases but not replaceable links', async () => {
+  const f = await clientPreparerFixture();
+  try {
+    const target = join(f.directory, 'system target'), alias = join(f.directory, 'system home');
+    await mkdir(target);
+    await symlink(target, alias, process.platform === 'win32' ? 'junction' : 'dir');
+    for (const state of ['user-link', 'writable-target', 'protected-system']) {
+      const preload = join(f.directory, `${state}.cjs`);
+      await writeFile(preload, `
+const fs=require('node:fs/promises'),{syncBuiltinESMExports}=require('node:module');
+Object.defineProperty(process,'platform',{value:'linux'});process.geteuid=()=>1000;
+for(const name of ['lstat','stat']) {
+  const original=fs[name];
+  fs[name]=async(path,...args)=>{
+    const entry=await original(path,...args);entry.uid=0;
+    if(entry.isDirectory()) entry.mode&=~0o022;
+    if(path===${JSON.stringify(alias)}&&entry.isSymbolicLink()&&${JSON.stringify(state)}==='user-link') entry.uid=1000;
+    if(path===${JSON.stringify(target)}&&${JSON.stringify(state)}==='writable-target') entry.mode|=0o020;
+    return entry;
+  };
+}
+syncBuiltinESMExports();
+`);
+      const result = f.run({ output: join(alias, state), execArgv: ['--require', preload] });
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, state === 'protected-system' ? /PREPARATION_COMMAND_FAILED \(23\)/ : /PREPARATION_PARENT_UNSAFE/);
+      if (state !== 'protected-system') await assert.rejects(stat(f.invoked), { code: 'ENOENT' });
+    }
   } finally { await rm(f.directory, { recursive: true, force: true }); }
 });
 

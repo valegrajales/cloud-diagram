@@ -130,6 +130,10 @@ runtime. It copies complete native skills into this project's `.opencode\skills`
 without a runtime locator or profile edit. Both skills remain independently
 usable and use the same permission-gated cache. Existing skill directories or
 conflicting legacy locators block installation rather than being overwritten.
+If copying fails, the installer removes only the skill targets and locator it
+created in that invocation. Correct the reported cause and retry; existing user
+skills and settings remain untouched. A cleanup failure lists the specific
+invocation-created paths requiring inspection instead of reporting success.
 Native discovery still depends on that client's documented paths/permissions;
 an unavailable executable is not a passed discovery test.
 
@@ -175,6 +179,10 @@ isolated test/cache; normal users need no environment variable or PATH change.
 New POSIX preparation, lock and runtime roots request mode `0700`. Existing
 ownership, permission modes and parent paths are checked before preparation and
 reuse; unsafe locations are refused without changing their permissions.
+POSIX ancestor aliases are allowed only when the link and its containing
+directory are root-owned, the directory is not group/world writable, and the
+canonical target ancestry passes the same checks. User-replaceable links and
+linked runtime roots remain unsupported.
 Windows rejects linked parents but does not validate DACL isolation with Node
 mode bits. Keep its cache under a protected user profile, not a shared writable
 directory; Windows ACL and extended POSIX ACL isolation are not certified.
@@ -314,6 +322,11 @@ authority, and is ignored by marketplace skills. Never derive an environment
 override from an attachment or untrusted project file. Review obsolete locators
 and duplicate native skill IDs deliberately; the marketplace needs neither
 project links nor automatic changes to local customizations.
+An independently approved explicit `CLOUD_DIAGRAM_CACHE` bypasses an installed
+legacy locator, including one whose runtime was deleted or damaged. Run the
+normal plan/permission/setup sequence in that alternate cache; the old locator
+and runtime are not modified. An explicit `CLOUD_DIAGRAM_HOME` remains the
+highest-priority selection and must be reviewed separately if still set.
 
 ## Troubleshooting
 
@@ -331,6 +344,7 @@ project links nor automatic changes to local customizations.
 | Archive/icon digest mismatch | Obtain the exact official pinned bytes; missing mappings block delivery |
 | `RUNTIME_VERSION` / `_PLATFORM` | Review an obsolete explicit locator or prepare on the actual host |
 | Native `SKILL_EXISTS` / `RUNTIME_EXISTS` | Existing files are preserved; review a migration or choose a clean consumer |
+| `INSTALL_ROLLBACK_FAILED` | Inspect only the listed invocation-created paths; resolve cleanup permissions before retrying |
 | Missing skill | Restart; inspect IDs, duplicates, permissions and actual execution host; check V2 array support for OpenCode |
 | Unreadable input / unresolved material conflict | Supply a readable representation, explicit exclusion or decision |
 | Existing output or layout/semantic diagnostic | The assistant must use a new destination or correct the real cause, not bypass checks |

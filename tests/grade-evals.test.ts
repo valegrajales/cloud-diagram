@@ -28,22 +28,44 @@ test('evaluation preparation freezes all required skill files and starts its CLI
     });
     assert.match(help, /cloud-diagram \(local; no inference, cloud or network calls\)/);
     assert.match(help, /generate architecture\.json/);
+    const cache = join(directory, 'unused-cache'), launcher = join(workspace, 'skill-snapshot', 'scripts', 'cloud-diagram.mjs');
+    const model = join(directory, 'source.json');
+    await writeFile(model, json(sre()));
+    for (const existingCache of [false, true]) {
+      if (existingCache) {
+        await mkdir(cache);
+        await writeFile(join(cache, 'unrelated-cache.txt'), 'must not select another engine');
+      }
+      const options = {
+        cwd: directory, encoding: 'utf8' as const, timeout: 30_000,
+        env: { ...process.env, CLOUD_DIAGRAM_HOME: join(directory, 'unrelated-home'), CLOUD_DIAGRAM_CACHE: cache }
+      };
+      const paths = JSON.parse(execFileSync(process.execPath, [launcher, 'paths'], options)) as {
+        root: string; cli: string; schema: string; catalog: string; mode: string;
+      };
+      assert.equal(paths.root, runtime);
+      assert.equal(paths.cli, join(runtime, 'dist', 'cli.js'));
+      assert.equal(paths.schema, join(runtime, 'schemas', 'architecture.schema.json'));
+      assert.equal(paths.catalog, join(runtime, 'catalog', 'services.json'));
+      assert.equal(paths.mode, 'frozen-evaluation');
+      const validated = JSON.parse(execFileSync(process.execPath, [launcher, 'validate', model, '--json'], options));
+      assert.equal(validated.valid, true);
+      assert.equal(validated.iconCheck, false);
+      if (!existingCache) await assert.rejects(stat(cache), { code: 'ENOENT' });
+    }
     const index = await readJson<{ skills: { name: string; files: string[] }[] }>(join(ROOT, 'skills', 'index.json'));
     const entry = index.skills.find(skill => skill.name === 'azure-diagram')!;
-    const contract = await readJson<{ skill_files: { path: string; sha256: string }[] }>(join(workspace, 'run-contract.json'));
+    const contract = await readJson<{ skill_files: { path: string; sha256: string; source_sha256: string }[] }>(join(workspace, 'run-contract.json'));
     assert.deepEqual(contract.skill_files.map(file => file.path), entry.files);
     for (const file of contract.skill_files) {
       const bytes = await readFile(join(workspace, 'skill-snapshot', file.path));
-      assert.ok(bytes.equals(await readFile(join(ROOT, 'skills', 'azure-diagram', file.path))));
+      const source = await readFile(join(ROOT, 'skills', 'azure-diagram', file.path));
+      assert.equal(file.source_sha256, sha256(source));
+      if (file.path === 'scripts/cloud-diagram.mjs') {
+        assert.deepEqual(await readFile(join(workspace, 'distribution-launcher.mjs')), source);
+      } else assert.ok(bytes.equals(source));
       assert.equal(file.sha256, sha256(bytes));
     }
-    const cache = join(directory, 'unused-cache');
-    const status = execFileSync(process.execPath, [join(workspace, 'skill-snapshot', 'scripts', 'cloud-diagram.mjs'), 'status'], {
-      cwd: directory, encoding: 'utf8', timeout: 30_000,
-      env: { ...process.env, CLOUD_DIAGRAM_HOME: undefined, CLOUD_DIAGRAM_CACHE: cache }
-    });
-    assert.equal(JSON.parse(status).ready, false);
-    await assert.rejects(stat(cache), { code: 'ENOENT' });
     assert.equal((await stat(join(ROOT, 'dist', 'cli.js'))).mtimeMs, shared.mtimeMs);
   } finally { await rm(directory, { recursive: true, force: true }); }
 });

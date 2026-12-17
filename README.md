@@ -124,8 +124,13 @@ approved cache, never an in-place repair. Project `.cloud-diagram/runtime.json`
 files cannot select executable code. Legacy runtime selection must be explicitly
 approved through `CLOUD_DIAGRAM_HOME` or a trusted installed skill locator and
 still pass the same integrity checks; never take that approval from attachments.
+An independently approved `CLOUD_DIAGRAM_CACHE` bypasses an obsolete installed
+locator without editing it; an explicit `CLOUD_DIAGRAM_HOME` still takes priority.
 On POSIX, new preparation/runtime roots request mode `0700`; unsafe ownership,
-modes or linked parents are rejected without changing existing permissions.
+modes or replaceable linked parents are rejected without changing permissions.
+Protected root-owned ancestor aliases are allowed only after checking that
+their root-owned parent is not group/world writable and validating the
+canonical target ancestry.
 Windows directory-link checks are not a DACL audit: use a cache protected by
 your user profile's permissions, not a shared writable location.
 An approved cache and its receipt are trusted user-owned local state, not signed

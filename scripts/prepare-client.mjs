@@ -1,6 +1,6 @@
 import { access, lstat, mkdir, readFile, realpath, stat, unlink, writeFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { dirname, join, resolve, delimiter } from 'node:path';
+import { basename, dirname, join, resolve, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
@@ -16,19 +16,28 @@ async function preparationParent(path) {
     const entry = await lstat(path);
     // POSIX mode/owner checks are not a Windows ACL isolation guarantee.
     const uid = process.platform === 'win32' ? undefined : process.geteuid();
+    const parent = dirname(path);
+    if (uid !== undefined && entry.isSymbolicLink() && entry.uid === 0 && parent !== path) {
+      const container = await stat(parent);
+      if (container.uid === 0 && (container.mode & 0o022) === 0) {
+        await preparationParent(await realpath(path));
+        path = parent;
+        continue;
+      }
+    }
     if (!entry.isDirectory() || entry.isSymbolicLink() ||
         uid !== undefined && (entry.uid !== uid && entry.uid !== 0 ||
           (entry.mode & 0o022) !== 0 && (entry.mode & 0o1000) === 0)) {
       throw new Error(`PREPARATION_PARENT_UNSAFE: ${path}; choose an approved user-owned output with protected parents. Existing permissions and contents were not changed.`);
     }
-    const parent = dirname(path);
     if (parent === path) return;
     path = parent;
   }
 }
 export async function npmCommand(args, { env = process.env, node = process.execPath, platform = process.platform } = {}) {
+  const isNpm = path => /^(?:npm|npm-cli)(?:\.(?:[cm]?js|exe|com|cmd|bat|ps1))?$/i.test(basename(path));
   const candidates = [
-    env.npm_execpath,
+    env.npm_execpath && isNpm(env.npm_execpath) ? env.npm_execpath : undefined,
     join(dirname(node), 'node_modules', 'npm', 'bin', 'npm-cli.js'),
     resolve(dirname(node), '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')
   ];
@@ -43,6 +52,7 @@ export async function npmCommand(args, { env = process.env, node = process.execP
     try {
       if (!(await stat(candidate)).isFile()) continue;
       path = await realpath(candidate);
+      if (candidate === env.npm_execpath && !isNpm(path)) continue;
       if (platform !== 'win32' && !/\.[cm]?js$/i.test(path)) await access(path, constants.X_OK);
     } catch (error) {
       if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(error.code)) continue;

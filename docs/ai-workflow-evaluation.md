@@ -586,3 +586,71 @@ SHA-256 `891a6694c6c1cb2201fc25f7848dd6491db4beac5f16a54030ad6ef8d501d797`.
 No production dependency/icon installation, public-client registration,
 inference or benchmark was repeated. Historical evidence and its previously
 documented trust, native-platform and client limitations remain unchanged.
+
+## Installation recovery and frozen-authoring launcher follow-up
+
+The next five comments were accepted after seven targeted regressions failed
+before product changes. All seven passed after correction; the existing npm
+candidate-availability regression also passed in the same focused run.
+
+A controlled copy failure in the fourth native skill target previously left
+earlier and partial targets behind, poisoning a corrected retry. Installation
+now tracks only exclusively created targets and its new locator, rolls them
+back on failure, and reports any cleanup failure explicitly. The regression
+preserves an existing unrelated user skill and completes the retry.
+
+Non-npm `npm_execpath` entries previously took priority over an available
+approved PATH npm. Selection now requires an npm entrypoint name before and
+after resolving that override. pnpm, Yarn and Bun fixtures fall through to npm;
+the existing twelve availability-error cases and unrelated-error propagation
+remain covered. No package-manager version or dependency pin changed.
+
+An explicitly approved alternate `CLOUD_DIAGRAM_CACHE` now bypasses a stale
+installed locator, while explicit `CLOUD_DIAGRAM_HOME` keeps its priority.
+Both deleted-runtime and damaged-runtime regressions verify a read-only plan,
+fresh controlled preparation and reuse, and unchanged old locator/runtime
+bytes. Fixtures that intentionally test installed locators now omit the
+alternate-cache override; the native-install fixture isolates default cache
+locations in its disposable profile.
+
+POSIX readiness and direct preparation now accept protected root-owned
+ancestor aliases only when the containing directory is root-owned and not
+group/world writable; the canonical target ancestry is checked too.
+User-replaceable links, unsafe target ancestry and linked managed roots still
+fail closed. Two regressions use actual Windows directory junctions with
+explicitly simulated POSIX ownership/mode metadata. They are not native Linux
+or macOS measurements, and no ACL or concurrent hostile-writer isolation
+guarantee is added.
+
+New evaluation snapshots use an explicitly recorded evaluation-only adapter
+for their launcher. `paths` and real `validate` use the same frozen `runtime/`
+files, ignoring unrelated production HOME/cache selection whether that cache
+is absent or present. The original distribution launcher is preserved as
+`distribution-launcher.mjs`; `run-contract.json` records both source and
+effective file hashes. The adapter is ready only for text/model checks and
+cannot install or render. Existing repository-installed dependencies are
+still required: this is not a hermetic native runtime or client-installation
+test. Historical snapshots, authoring runs and benchmark scores are unchanged.
+
+The final Windows run passed **63 focused tests with eight platform-only skips
+(71 total across four affected test files)** and **117 full-suite tests with
+the same eight skips (125 total)**. Commands:
+
+```powershell
+node --import tsx --test tests\marketplace-runtime.test.ts tests\preparation.test.ts tests\client-installation.test.ts tests\grade-evals.test.ts
+npm test
+npm run check
+node node_modules\typescript\bin\tsc --noEmit --module NodeNext --moduleResolution NodeNext --target ES2022 --strict --esModuleInterop --skipLibCheck tests\marketplace-runtime.test.ts tests\preparation.test.ts tests\client-installation.test.ts tests\grade-evals.test.ts scripts\prepare-evals.ts
+npm run marketplace:check
+git --no-pager diff --check
+```
+
+Clean compilation, source/test types and generated-resource checks passed.
+Both actual shipped plans matched all **31 production lock entries** and
+created no proposed cache. The identical regenerated payloads contain **65
+files / 1,356,288 bytes**, SHA-256
+`cee9f916b98e00cdf233e70093f4905c18a9b0b6a9479f320047a0a11249ab4b`.
+No production dependency/icon installation, public-client installation, new
+inference or benchmark was run. Native POSIX ownership/mode behavior, the
+minimum Node version and the previously recorded platform/client boundaries
+remain unverified.
