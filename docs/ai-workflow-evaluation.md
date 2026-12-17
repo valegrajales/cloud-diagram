@@ -468,3 +468,29 @@ Only the launchers, consent locks and related guidance were regenerated. This
 batch did not install dependencies/icons, repeat inference or benchmarks, or
 rerun public-client installation or cold preparation. The historical receipts
 and previously stated client/platform limits remain unchanged.
+
+## Dependency link identity review
+
+The dependency-link report was reproduced with unchanged module and receipt
+bytes: the prior helper accepted a symbolic link and an unlisted relative import
+ran. Both focused regressions failed before the correction and passed afterward.
+Dependency modules now reject symbolic links. Standard npm `.bin` shims and
+module-confined links remain supported; link-target metadata detects retargeting
+even when the target bytes are identical. Rejected caches and receipts are
+preserved without repair.
+
+The requested task agent supplied the regression edits but did not complete its
+run. The parent reviewed those edits, completed the helper correction and ran
+all validation; no completed subagent handoff is claimed.
+The integrated result passed **33/33 launcher/installation tests**, **101/101
+full-suite tests**, source and focused test type checks, clean compilation and
+generated-resource checks. Both actual file-link regressions ran on this Windows
+host with **zero skips**; other operating systems and the minimum Node version
+remain untested.
+
+Both skill payloads were regenerated with the corrected helper: **65 files /
+1,353,848 bytes**, SHA-256
+`a79333e7df54758e62f78bddff7fe79b9fa50108e0a48a3e4d2a2bcb387b0f91`.
+No dependency/icon installation, public-client installation, new inference or
+benchmark was run. Historical receipts, comparisons and release archives remain
+unchanged.

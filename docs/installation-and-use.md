@@ -174,7 +174,11 @@ isolated test/cache; normal users need no environment variable or PATH change.
 Both skills/projects reuse the same ready runtime with no reinstall/download.
 Every readiness check verifies the payload and the prepared dependency/icon
 inventory before delegating commands. Missing, added or changed assets block
-reuse. Older receipts without that inventory are not silently adopted: retain
+reuse. Dependency modules cannot be symbolic links, even to byte-identical
+files: resolving their imports from another directory would escape the verified
+inventory. Standard npm `.bin` links stay confined to the module tree and their
+link targets are recorded and verified alongside file bytes.
+Older receipts without that inventory are not silently adopted: retain
 them and prepare a fresh cache. `icons import` needs an explicit new destination
 outside the shared prepared runtime; it cannot repair that runtime in place.
 Generated deliveries must also stay outside that runtime, including paths

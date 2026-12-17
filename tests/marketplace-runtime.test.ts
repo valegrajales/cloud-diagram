@@ -1,15 +1,24 @@
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
-import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { hostname, tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, json } from '../src/paths.js';
 
 const digest = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
-async function fixture() {
+async function fileSymlink(target: string, path: string, context: TestContext) {
+  try { await symlink(target, path, 'file'); return true; }
+  catch (error) {
+    const { code } = error as NodeJS.ErrnoException;
+    if (!['EPERM', 'EACCES', 'ENOTSUP', 'ENOSYS'].includes(code ?? '')) throw error;
+    context.skip(`File symlinks are unavailable: ${code}`);
+    return false;
+  }
+}
+async function fixture(dependencyFiles: Record<string, string> = { 'index.js': 'export const approved = true;' }) {
   const directory = await realpath(await mkdtemp(join(tmpdir(), 'cloud-diagram-marketplace-')));
   const skill = join(directory, 'independent skill'), project = join(directory, 'consumer'), cache = join(directory, 'private cache');
   await mkdir(join(skill, 'scripts'), { recursive: true });
@@ -35,7 +44,8 @@ const manifest=JSON.parse(await readFile(join(source,'local-bundle.json'),'utf8'
 for(const file of manifest.files) {await mkdir(dirname(join(out,file.path)),{recursive:true});await copyFile(join(source,file.path),join(out,file.path));}
 await mkdir(join(out,'node_modules','fixture'),{recursive:true});
 await writeFile(join(out,'node_modules','fixture','package.json'),'{"type":"module","main":"index.js","version":"1.0.0"}');
-await writeFile(join(out,'node_modules','fixture','index.js'),'export const approved = true;');
+for(const [path,content] of Object.entries(${JSON.stringify(dependencyFiles)}))
+await writeFile(join(out,'node_modules','fixture',path),content);
 await mkdir(join(out,'.cache','icons'),{recursive:true});
 await writeFile(join(out,'.cache','icons','fixture.svg'),'<svg/>');
 await writeFile(join(out,'client-runtime.json'),JSON.stringify({kind:'cloud-diagram-runtime',ready:true,version:'1.0.0',platform:process.platform,arch:process.arch,
@@ -221,6 +231,79 @@ for (const directory of ['dist', 'scripts']) {
     } finally { await rm(f.directory, { recursive: true, force: true }); }
   });
 }
+
+test('readiness rejects byte-identical dependency links before unlisted relative imports execute', async t => {
+  const f = await fixture({ 'index.js': "import './sibling.js'; export const approved = true;", 'sibling.js': 'export {};' });
+  try {
+    await f.setCli("import 'fixture'; console.log('{}');");
+    const prepared = f.run(f.approved);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    assert.equal(f.run(['catalog', 'list']).status, 0);
+    const root = JSON.parse(prepared.stdout).root as string;
+    const module = join(root, 'node_modules', 'fixture', 'index.js'), receipt = join(root, 'client-runtime.json');
+    const approvedModule = await readFile(module), approvedReceipt = await readFile(receipt);
+    const unexpected = join(root, 'unlisted'), marker = join(f.directory, 'unlisted-sibling-executed.txt');
+    await mkdir(unexpected);
+    const target = join(unexpected, 'index.js'), link = join(unexpected, 'module-link.js');
+    await writeFile(target, approvedModule);
+    await writeFile(join(unexpected, 'sibling.js'),
+      `import {writeFileSync} from 'node:fs'; writeFileSync(${JSON.stringify(marker)},'executed'); console.log('UNLISTED_SIBLING_EXECUTED');`);
+    if (!(await fileSymlink(target, link, t))) return;
+    await rm(module);
+    await rename(link, module);
+    assert.ok((await readFile(module)).equals(approvedModule), 'The dependency bytes must remain identical.');
+    const status = f.run(['status']), blocked = f.run(['catalog', 'list']), setup = f.run(f.approved);
+    assert.ok((await readFile(receipt)).equals(approvedReceipt), 'No receipt bytes were changed.');
+    assert.notEqual(blocked.status, 0, blocked.stderr || blocked.stdout);
+    for (const result of [status, blocked, setup]) {
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /RUNTIME_CACHE_CHANGED.*PACKAGE_SYMLINK/);
+    }
+    await assert.rejects(stat(marker), { code: 'ENOENT' });
+    assert.ok((await lstat(module)).isSymbolicLink(), 'Rejected caches must not be repaired in place.');
+    assert.equal(await readFile(f.counter, 'utf8'), '1');
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
+
+test('prepared assets preserve npm bin shims and confined links but detect byte-identical retargeting', async t => {
+  const f = await fixture();
+  try {
+    const prepared = f.run(f.approved);
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const root = JSON.parse(prepared.stdout).root as string;
+    const { preparedAssets, verifyPreparedAssets } = await import(pathToFileURL(join(ROOT, 'scripts', 'local-package.mjs')).href);
+    const receipt = JSON.parse(await readFile(join(root, 'client-runtime.json'), 'utf8'));
+    const bin = join(root, 'node_modules', '.bin'), dependency = join(root, 'node_modules', 'fixture');
+    const nested = join(dependency, 'node_modules'), nestedBin = join(nested, '.bin');
+    await mkdir(bin);
+    await mkdir(nestedBin, { recursive: true });
+    await mkdir(join(nested, 'nested'));
+    const bytes = await readFile(join(dependency, 'index.js'));
+    await writeFile(join(dependency, 'alternate.js'), bytes);
+    await writeFile(join(nested, 'nested', 'index.js'), bytes);
+    for (const [name, content] of [
+      ['fixture-shim', '#!/bin/sh\nexec node "$basedir/../fixture/index.js" "$@"\n'],
+      ['fixture-shim.cmd', '@echo off\r\nnode "%~dp0\\..\\fixture\\index.js" %*\r\n'],
+      ['fixture-shim.ps1', '& node "$PSScriptRoot/../fixture/index.js" $args\n']
+    ]) await writeFile(join(bin, name!), content!);
+    await verifyPreparedAssets(root, { ...receipt, assets: await preparedAssets(root) });
+    const link = join(bin, 'fixture');
+    if (!(await fileSymlink(join('..', 'fixture', 'index.js'), link, t))) return;
+    if (!(await fileSymlink(join('..', 'nested', 'index.js'), join(nestedBin, 'nested'), t))) return;
+    const approved = { ...receipt, assets: await preparedAssets(root) };
+    await verifyPreparedAssets(root, approved);
+    await rm(link);
+    await symlink(join('..', 'fixture', 'alternate.js'), link, 'file');
+    assert.ok((await readFile(link)).equals(bytes));
+    await assert.rejects(verifyPreparedAssets(root, approved), /RUNTIME_ASSETS_CHANGED/);
+    const unexpected = join(root, 'unlisted');
+    await mkdir(unexpected);
+    await writeFile(join(unexpected, 'index.js'), bytes);
+    await rm(link);
+    await symlink(join(unexpected, 'index.js'), link, 'file');
+    await assert.rejects(preparedAssets(root), /PACKAGE_SYMLINK/);
+  } finally { await rm(f.directory, { recursive: true, force: true }); }
+});
 
 test('prefixed engine options and positional terminators retain prepared icon-cache defaults', async () => {
   const f = await fixture();

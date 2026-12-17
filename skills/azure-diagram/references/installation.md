@@ -52,7 +52,9 @@ the product version, platform, architecture and payload digest. Both independent
 skills reuse the same runtime. `CLOUD_DIAGRAM_CACHE` selects an explicit parent
 for an approved isolated/alternate cache; no project config or PATH is required.
 Readiness verifies the complete payload and prepared dependency/icon inventory
-before execution. Missing, changed or additional assets block reuse. Preserve
+before execution. Missing, changed or additional assets block reuse. Linked
+dependency modules are rejected even when their target bytes match. Standard npm
+`.bin` links retain verified, module-confined link targets. Preserve
 the damaged cache and prepare in a fresh approved cache; do not edit receipts or
 repair shared artwork in place. `icons import` requires an explicit destination
 outside the prepared runtime.

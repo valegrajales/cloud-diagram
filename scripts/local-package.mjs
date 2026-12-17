@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { lstat, readFile, readdir, realpath, stat } from 'node:fs/promises';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { lstat, readFile, readdir, readlink, realpath, stat } from 'node:fs/promises';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 export const packageEntries = [
   'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'package.json', 'package-lock.json', '.npmrc', 'plugin.json',
@@ -29,8 +29,13 @@ export async function collectFiles(root, kind = 'cloud-diagram-local-bundle') {
   async function visit(path) {
     const info = await lstat(path);
     if (info.isSymbolicLink()) {
-      const target = await realpath(path), outside = relative(await realpath(root), target);
-      if (kind !== 'cloud-diagram-prepared-assets' || outside.startsWith(`..${sep}`) ||
+      // npm bin links may target only files in the inventoried module tree.
+      if (kind !== 'cloud-diagram-prepared-assets' || basename(dirname(path)) !== '.bin' ||
+          basename(dirname(dirname(path))) !== 'node_modules') {
+        throw new Error(`PACKAGE_SYMLINK: refusing ${path}`);
+      }
+      const target = await realpath(path), outside = relative(await realpath(join(root, 'node_modules')), target);
+      if (outside.startsWith(`..${sep}`) ||
           isAbsolute(outside) || !(await stat(target)).isFile()) {
         throw new Error(`PACKAGE_SYMLINK: refusing ${path}`);
       }
@@ -47,8 +52,13 @@ export async function preparedAssets(root) {
   const files = await collectFiles(root, 'cloud-diagram-prepared-assets');
   const result = [];
   for (let offset = 0; offset < files.length; offset += 32) {
-    result.push(...await Promise.all(files.slice(offset, offset + 32).map(async path =>
-      ({ path, sha256: digest(await readFile(join(root, path))) }))));
+    result.push(...await Promise.all(files.slice(offset, offset + 32).map(async path => {
+      const file = join(root, path), info = await lstat(file);
+      return {
+        path, sha256: digest(await readFile(file)),
+        ...(info.isSymbolicLink() ? { linkTarget: await readlink(file) } : {})
+      };
+    })));
   }
   return result;
 }

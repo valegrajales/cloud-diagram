@@ -117,6 +117,7 @@ setup additionally needs a complete npm cache. An offline cache miss remains
 an actionable error, not permission to change registry policies.
 
 Every reuse verifies the payload, prepared dependencies and imported icon bytes.
+Linked dependency modules are rejected even when their target bytes match.
 Missing or edited files block readiness and are preserved; recovery uses a fresh
 approved cache, never an in-place repair. Project `.cloud-diagram/runtime.json`
 files cannot select executable code. Legacy runtime selection must be explicitly
