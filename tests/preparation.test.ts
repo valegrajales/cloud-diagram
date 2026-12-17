@@ -25,7 +25,10 @@ const fs = require('node:fs/promises');
 const { join } = require('node:path');
 const { syncBuiltinESMExports } = require('node:module');
 const rename = fs.rename, writeFile = fs.writeFile;
-globalThis.fetch = async () => new Response(await fs.readFile(join(__dirname, 'archive.zip')));
+globalThis.fetch = async () => {
+  if (process.env.PREPARER_TEST_MODE === 'reject-download') throw new Error('UNEXPECTED_DOWNLOAD');
+  return new Response(await fs.readFile(join(__dirname, 'archive.zip')));
+};
 if (process.env.PREPARER_TEST_MODE === 'hold-rename') {
   fs.rename = async (...args) => {
     process.send('staged');
@@ -47,8 +50,8 @@ syncBuiltinESMExports();
   return root;
 }
 
-function runPreparer(root: string, mode = '') {
-  const child = fork(join(root, 'scripts', 'fetch-assets.mjs'), [], {
+function runPreparer(root: string, mode = '', args = ['--accept-terms']) {
+  const child = fork(join(root, 'scripts', 'fetch-assets.mjs'), args, {
     cwd: root, execArgv: ['--require', join(root, 'preload.cjs')],
     env: { ...process.env, PREPARER_TEST_MODE: mode }, silent: true, timeout: 15_000
   });
@@ -61,6 +64,20 @@ function runPreparer(root: string, mode = '') {
   });
   return { child, result };
 }
+
+test('asset preparation lists terms without network or writes until explicitly accepted', async () => {
+  const root = await preparerFixture();
+  try {
+    for (const args of [[], ['--help']]) {
+      const result = await runPreparer(root, 'reject-download', args).result;
+      assert.equal(result.code, args.length ? 0 : 1, result.stderr);
+      assert.match(result.stdout, /https:\/\/invalid\.example\/terms/);
+      assert.match(result.stdout, /--accept-terms/);
+      if (!args.length) assert.match(result.stderr, /TERMS_ACKNOWLEDGEMENT_REQUIRED/);
+      await assert.rejects(readdir(join(root, '.cache')), { code: 'ENOENT' });
+    }
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
 
 test('overlapping asset preparers keep independent temporary archives', async () => {
   const root = await preparerFixture(), first = runPreparer(root, 'hold-rename');

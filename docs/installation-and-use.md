@@ -46,13 +46,22 @@ the renderer's platform binary is supplied by its locked optional npm package.
 
 Review `catalog\packs.json` and `THIRD_PARTY_NOTICES.md`. Obtain each named
 archive through your approved channel into `C:\official-icon-packs`. Alternatively,
-the checkout's pinned downloader can prepare `.cache\downloads`:
+the bundled pinned downloader first lists all four archive URLs and terms,
+without network access or creating a cache:
 
 ```powershell
-npm run assets:fetch
+npm run assets:fetch -- --help
 ```
 
-Only that explicit preparation step uses upstream downloads. It verifies
+Read each linked set of terms. Only if you accept them, run:
+
+```powershell
+npm run assets:fetch -- --accept-terms
+```
+
+Without explicit acceptance the downloader refuses to fetch. This opt-in step
+writes `.cache\downloads` and is never invoked by installation or authoring.
+It verifies
 archive digests and fails if a pinned upstream changes. Do not weaken the
 digests to make a run pass.
 
@@ -90,12 +99,26 @@ SHA-256 with that supplied by the trusted producer before extraction:
 Get-FileHash C:\packages\cloud-diagram-0.2.0-local.zip -Algorithm SHA256
 Expand-Archive C:\packages\cloud-diagram-0.2.0-local.zip -DestinationPath C:\packages\cloud-diagram-local
 Set-Location C:\packages\cloud-diagram-local
-node .\scripts\prepare-client.mjs --out C:\tools\cloud-diagram-0.2.0 --archives C:\official-icon-packs
+node .\scripts\fetch-assets.mjs --help
+```
+
+The ZIP includes this downloader and `catalog\packs.json`; it needs only Node.
+Read all four displayed official sources and their terms. Only if you accept
+them, explicitly fetch the pinned archives and prepare a new runtime:
+
+```powershell
+node .\scripts\fetch-assets.mjs --accept-terms
+npm run client:prepare -- --out C:\tools\cloud-diagram-0.2.0 --archives .\.cache\downloads
 ```
 
 The ZIP contains `dist`, a lockfile, installers, manifests, skills/references,
 schema, catalog and the OFL font. No icon ZIP/cache, dependencies or gallery is
 redistributed. It does not need a source build or an npm-published package.
+The output's parent directory must already exist. If an approved channel already
+supplied the four archives, skip downloading and use
+`node .\scripts\prepare-client.mjs --out C:\tools\cloud-diagram-0.2.0 --archives C:\official-icon-packs`.
+The `client:prepare` npm script is the supported equivalent when npm must supply
+its own CLI path; it is included in the ZIP's `package.json`.
 The preparer verifies the internal byte inventory before installation.
 Unsigned hashes detect corruption/change, not publisher identity; a malicious
 producer can replace both the files and hashes. Establish trust separately.
@@ -169,12 +192,27 @@ For a local, unpublished revision, use project-native skills:
 node C:\tools\cloud-diagram-0.2.0\scripts\install-client.mjs --project C:\work\inspection-design --client copilot
 ```
 
-Open/add that folder or repository in the app. Start a new session and check
-**Customize > Skills** and **Installed**. The official app documentation states
-repository and Copilot CLI skills are available to the app. A new worktree may
-need the installation in that session's actual project directory; verify the
-skill/runtime locator from the session rather than assuming sibling folders
-inherit it. Respect native trust and permission prompts.
+In the app, choose **Open local folder** and select that consumer directory
+(`C:\work\inspection-design`), not the prepared tool runtime. Set **Environment**
+to **This computer**. For a Git repository, set **Workspace** to
+**Current checkout**, so the session reads the checkout where installation ran.
+Start a new session and check **Customize > Skills** and **Installed**.
+The official app documentation states repository and Copilot CLI skills are
+available to the app. Respect native trust, filesystem and permission prompts.
+
+**New worktree** starts from its selected tracked revision and does not inherit
+this installation's untracked skill folders, input files or runtime locator.
+Install explicitly into that new local worktree's actual directory if you
+choose it. **Cloud** runs on another host, cannot reach this computer's
+`C:\tools\...` runtime and does not inherit its installed dependencies or files.
+This local setup is not a cloud-host bootstrap recipe.
+
+Both `.cloud-diagram\runtime.json` and the installed skill's
+`scripts\runtime.json` contain absolute, machine-local runtime paths. Do not
+commit them or assume copying a repository/skill makes the runtime portable.
+Keep the original runtime in place. On another host/OS, prepare a new runtime
+there and install into a fresh consumer checkout; do not bypass sandbox or
+enterprise policies. Verify the launcher's `paths` result in the actual session.
 
 For marketplace distribution, once this catalog is available on an accessible
 remote branch:
@@ -304,12 +342,18 @@ then migrate deliberately; no installer force/overwrite switch exists.
 The local ZIP has no official icon library. The prepared runtime does contain
 locally imported icons and platform-specific dependencies: do not republish it
 as a gallery or cross-platform bundle.
+Fresh `manifest.engine` and Excalidraw `source` derive from the installed
+package version. Preserve older deliveries with their original runtime/revision.
+The checker refuses an `ENGINE_VERSION` mismatch rather than relabeling or
+rewriting historical outputs; upgrading means generating into a new directory.
 
 ## Troubleshooting
 
 | Failure | Meaning and safe action |
 |---|---|
 | `ENOTCACHED` | Preparation needs uncached packages. Retry via the approved registry/new target; installed execution can still be offline |
+| `TERMS_ACKNOWLEDGEMENT_REQUIRED` | The downloader made no request. Read all four sources/terms, then explicitly use `--accept-terms`, or supply approved archives manually |
+| `ENGINE_VERSION` | Use the delivery's original runtime/revision to check it. Generate a fresh delivery for the current package; do not edit old receipts |
 | Registry/security block | Keep existing corporate controls. Request approved access/cache preparation, not a policy bypass |
 | `BUNDLE_HASH_MISMATCH` / changed inventory | Re-extract the original trusted bundle and check its external SHA-256 |
 | `ICON_ARCHIVE_MISMATCH` | The archive is not the pinned original. Obtain the right version; do not edit the digest |
@@ -342,7 +386,7 @@ installed and executed, but no OpenCode executable was available to test its
 actual discovery or inference. Desktop UI registration/installation was not
 performed, so there is no claim of an observed app Install interaction.
 No marketplace was published or real client profile/policy reconfigured.
-The six installer/bundle regressions and full 65-test suite passed, along with
+The six installer/bundle regressions and full 67-test suite passed, along with
 build/types. The preserved offline preparation failure is `ENOTCACHED`, not a
 claim that all installation can be done without an approved package source.
 The [AI-first workflow verification](ai-workflow-evaluation.md) records the
@@ -356,6 +400,7 @@ on 2026-12-17:
 - [Find/install CLI plugins](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing)
 - [CLI plugin and marketplace reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)
 - [Customize the desktop app](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app)
+- [App session environment and checkout choices](https://docs.github.com/en/copilot/how-tos/github-copilot-app/agent-sessions)
 - [OpenCode native skills](https://opencode.ai/docs/skills/)
 
 Documented client support and a physically installed skill are different

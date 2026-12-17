@@ -49,13 +49,26 @@ npm run build
 ```
 
 An extracted local ZIP already contains `dist` and the lockfile; skip those two
-commands. Obtain the exact official icon archives named in `catalog\packs.json`
-through an approved channel and place them in `C:\official-icon-packs`. Review
-their linked terms and [third-party notices](THIRD_PARTY_NOTICES.md). From a
-checkout, `npm run assets:fetch` is an optional pinned downloader; it writes
-`.cache\downloads`, which can be used as `--archives`.
+commands. Both the ZIP and checkout include the pinned official-icon downloader.
+It needs only Node, not an installed dependency tree. First list all four
+archive sources and their terms without downloading:
 
-Prepare a **new**, stable tool directory, not your architecture project:
+```powershell
+node .\scripts\fetch-assets.mjs --help
+```
+
+Read those linked terms and [third-party notices](THIRD_PARTY_NOTICES.md).
+Only if you accept the terms, explicitly download and prepare:
+
+```powershell
+node .\scripts\fetch-assets.mjs --accept-terms
+npm run client:prepare -- --out C:\tools\cloud-diagram-0.2.0 --archives .\.cache\downloads
+```
+
+In either route, use a **new**, stable tool directory, not your architecture
+project; its parent must already exist. Alternatively, obtain the exact archives named
+in `catalog\packs.json` through an approved channel into `C:\official-icon-packs`
+and prepare without using the downloader:
 
 ```powershell
 node .\scripts\prepare-client.mjs --out C:\tools\cloud-diagram-0.2.0 --archives C:\official-icon-packs
@@ -111,10 +124,19 @@ For a local installation available **now**, run the same project-native command:
 node C:\tools\cloud-diagram-0.2.0\scripts\install-client.mjs --project C:\work\inspection-design --client copilot
 ```
 
-Open that consumer folder/project in the app, start a new session and check
-**Customize > Skills** / **Installed** for the skills. Repository and Copilot CLI
-skills are supported by the app. Follow any native repository-trust or permission
-prompts; the installer does not grant them.
+In the app, use **Open local folder** for that prepared consumer folder
+(`C:\work\inspection-design`, not the tool directory), select **This computer**
+and, for a Git repository, **Current checkout**. Start a new session and check
+**Customize > Skills** / **Installed**. Repository and Copilot CLI skills are
+supported by the app; respect native trust and permission prompts.
+
+**New worktree** does not inherit these untracked local skill files, inputs or
+runtime locators; **Cloud** cannot use a runtime at this computer's absolute
+path. For another local worktree, install into its actual directory before
+starting the session. On another host/OS, prepare a runtime there and install
+again. Do not commit machine-specific `.cloud-diagram\runtime.json` or skill
+`scripts\runtime.json`, or change sandbox/enterprise policies to make a local
+path accessible. See the [official session choices](https://docs.github.com/en/copilot/how-tos/github-copilot-app/agent-sessions).
 
 The repository includes `.github/plugin/marketplace.json` for the documented
 marketplace route: after this updated revision is on an accessible public/approved
@@ -205,6 +227,9 @@ Never regenerate over an existing directory or reverse-import retouched exports.
 The checker verifies canonical labels, official icon bytes, physical containment,
 directed route endpoints and cross-format parity, not merely matching hashes.
 It cannot establish that the assistant interpreted your source correctly.
+Fresh manifests and Excalidraw exports record `cloud-diagram/<package-version>`.
+Keep historical deliveries with their original runtime; an `ENGINE_VERSION`
+diagnostic asks for that runtime, not edits to an old receipt.
 
 ## Official icons and bounded semantics
 
@@ -228,6 +253,8 @@ These rules are not a security/deployment certification.
 | Symptom | Action |
 |---|---|
 | `ENOTCACHED` / blocked package | Use the approved registry or ask for cache preparation; offline installation is not guaranteed |
+| `TERMS_ACKNOWLEDGEMENT_REQUIRED` | Read all four printed official sources/terms, then opt in with `--accept-terms` or supply approved archives manually |
+| `ENGINE_VERSION` | Check the preserved delivery with its original runtime; generate a new directory to upgrade |
 | `RUNTIME_NOT_PREPARED` / moved tool directory | Complete preparation and relink in a fresh project or explicitly review migration |
 | `SKILL_EXISTS` / `RUNTIME_EXISTS` | Existing files are preserved; use a fresh destination or review/remove only your old installation manually |
 | Missing skills | Start in the installed consumer project, restart, inspect client skill permissions and duplicate names |
@@ -265,7 +292,7 @@ npm test
 npm run build
 ```
 
-For this revision, all **65 tests**, build and type checks passed. An extracted
+For this revision, all **67 tests**, build and type checks passed. An extracted
 local ZIP was prepared outside the repository, imported all 45 official icon
 mappings, and installed complete native skills into a clean consumer without
 consumer dependencies. A separate disposable Copilot CLI 1.0.126-4 profile

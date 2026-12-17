@@ -7,7 +7,7 @@ export const packageEntries = [
   '.github/plugin/marketplace.json', 'dist', 'schemas', 'catalog', 'assets',
   'skills/azure-diagram', 'skills/azure-diagram-review', 'examples',
   'docs/installation-and-use.md', 'docs/ai-workflow-evaluation.md',
-  'scripts/local-package.mjs', 'scripts/package-local.mjs',
+  'scripts/local-package.mjs', 'scripts/package-local.mjs', 'scripts/fetch-assets.mjs',
   'scripts/prepare-client.mjs', 'scripts/install-client.mjs'
 ];
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');

@@ -131,6 +131,7 @@ test('local bundle excludes dependencies/icons and rejects modified bytes before
     const contents = unzipSync(await readFile(archive)), files = Object.keys(contents);
     assert.ok(files.includes('package-lock.json') && files.includes('dist/cli.js'));
     assert.ok(files.includes('.github/plugin/marketplace.json'));
+    assert.ok(files.includes('scripts/fetch-assets.mjs'));
     assert.ok(files.includes('skills/azure-diagram/references/source-reconciliation.md'));
     assert.ok(files.every(path => !/(^|\/)(?:node_modules|\.cache|output|azure-diagram-workspace)(?:\/|$)|\.zip$/i.test(path)));
     const extracted = join(directory, 'extracted');
@@ -139,6 +140,12 @@ test('local bundle excludes dependencies/icons and rejects modified bytes before
       await mkdir(dirname(target), { recursive: true });
       await writeFile(target, bytes);
     }
+    const terms = spawnSync(process.execPath, [join(extracted, 'scripts', 'fetch-assets.mjs'), '--help'], {
+      cwd: directory, encoding: 'utf8'
+    });
+    assert.equal(terms.status, 0, terms.stderr);
+    const packs = JSON.parse(Buffer.from(contents['catalog/packs.json']).toString('utf8')) as { source: string }[];
+    for (const pack of packs) assert.ok(terms.stdout.includes(pack.source));
     await writeFile(join(extracted, 'README.md'), 'tampered transport fixture');
     const output = join(directory, 'never-created');
     const result = spawnSync(process.execPath, [join(extracted, 'scripts', 'prepare-client.mjs'), '--out', output, '--archives', directory], {

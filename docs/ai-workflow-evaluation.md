@@ -96,10 +96,13 @@ Additional verification of the revised demo, outside the comparative score:
   there is no label clipping or invented network boundary. This is model-based
   review, not human sign-off or approval of every future layout.
 
-The unchanged renderer retains the inherited manifest identifier
-`cloud-diagram/0.1.0`, while the package, plugin and prepared-runtime receipt are
-`0.2.0`. Record both identifiers as emitted; the artifact engine string is not
-a signed package identity.
+The preserved comparison outputs above retain the initial candidate's inherited
+`cloud-diagram/0.1.0` engine identifier, although its package/runtime receipt was
+`0.2.0`. The subsequent installation review corrected fresh manifest and
+Excalidraw provenance to derive from the installed package version. Historical
+outputs and measurements are not rewritten; check them with their original
+runtime. A new engine reports `ENGINE_VERSION` for another recorded version.
+An engine string is not a signed package identity.
 
 ## Installation and client boundaries
 
@@ -119,6 +122,34 @@ OpenCode executable was unavailable; actual OpenCode discovery/inference was
 not tested. Desktop-app instructions follow its official Customize contract;
 its UI installation and inference were not exercised. These limits are also
 stated in the [installation guide](installation-and-use.md).
+
+## Installation review follow-up
+
+The corrected local release passes **67 tests**, production/test type checks
+and build. New regression coverage checks that archive preparation cannot
+download or write a cache before explicit terms acknowledgement, and that
+manifest/Excalidraw provenance follows the package version. The ZIP test also
+executes the bundled downloader's terms listing from outside the extraction.
+
+The ZIP now includes `scripts/fetch-assets.mjs` and all its local resources.
+`--help` lists the four pinned official sources/terms; the operator must read
+them and explicitly choose `--accept-terms`, or supply approved archives
+manually. Preparation itself never downloads icons. The `client:prepare` npm
+script already exists and is the supported npm-path fallback.
+
+The follow-up evidence is separate under session `files/ai-first/install-review/`:
+`reviewed-install-results.json`, per-command receipts and the fresh consumer
+delivery. It checks preparation through that npm script from the extracted ZIP,
+both native layouts/launchers, installed offline generation, new engine
+identifiers, preservation of old outputs and a deterministic replay of the
+actual previously authored JSON. It is not another authoring/model run,
+regrading of the comparison or a substitute for client inference.
+
+The app recipe now explicitly uses **This computer** with the installed local
+consumer folder, or **Current checkout** for its repository. **New worktree**
+does not copy these untracked local files; **Cloud** cannot use a runtime path
+on this computer. Absolute runtime locators are not portable configuration.
+These are official documented session choices, not a newly observed app UI run.
 
 ## Reviewable local evidence
 

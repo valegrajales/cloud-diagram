@@ -1,5 +1,5 @@
 import type { Architecture, Point, Rect, Scene } from '../types.js';
-import { sha256 } from '../paths.js';
+import { ENGINE_ID, sha256 } from '../paths.js';
 import { BOUNDARY_LABELS, boundaryStyle, cardStyle, edgeStyle, COLORS, neutralSymbol } from '../presentation.js';
 import { arrowHead } from '../layout/geometry.js';
 
@@ -132,6 +132,6 @@ export function excalidraw(scene: Scene, model: Architecture): ExcalidrawFile {
         backgroundColor: COLORS.surface, strokeColor: style.color, customData: { semanticId: edge.id, crossing: 'not-a-junction', edge: edge.id } });
     });
   }
-  return { type: 'excalidraw', version: 2, source: 'cloud-diagram/0.1.0', elements,
+  return { type: 'excalidraw', version: 2, source: ENGINE_ID, elements,
     appState: { viewBackgroundColor: COLORS.surface, gridSize: null }, files };
 }
