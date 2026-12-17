@@ -1,4 +1,4 @@
-import type { Point, Rect, Scene } from '../types.js';
+import type { Architecture, Point, Rect, Scene } from '../types.js';
 
 export interface Segment { a: Point; b: Point }
 export function collinearOverlap(a: Point, b: Point, c: Point, d: Point): boolean {
@@ -29,6 +29,10 @@ export function arrowHead(points: Point[]): Point[] {
 export function overlaps(a: Rect, b: Rect, gap = 0): boolean {
   return a.x < b.x + b.width + gap && a.x + a.width + gap > b.x &&
     a.y < b.y + b.height + gap && a.y + a.height + gap > b.y;
+}
+function contains(parent: Rect, child: Rect): boolean {
+  return child.x >= parent.x && child.y >= parent.y &&
+    child.x + child.width <= parent.x + parent.width && child.y + child.height <= parent.y + parent.height;
 }
 export const inflate = (rect: Rect, padding: number): Rect => ({
   x: rect.x - padding, y: rect.y - padding, width: rect.width + padding * 2, height: rect.height + padding * 2
@@ -65,8 +69,39 @@ function onOutline(point: Point, rect: Rect | undefined): boolean {
     point.x >= rect.x - 2 && point.x <= right + 2);
   return nearOutline && !inside;
 }
-export function geometryErrors(scene: Scene): string[] {
+function containmentErrors(scene: Scene, model: Architecture): string[] {
   const errors: string[] = [];
+  const boundaries = new Map(model.boundaries.map(boundary => [boundary.id, boundary]));
+  const components = new Map(model.components.map(component => [component.id, component]));
+  const within = (membership: string, ancestor: string): boolean => {
+    let id: string | undefined = membership;
+    const seen = new Set<string>();
+    while (id && !seen.has(id)) {
+      if (id === ancestor) return true;
+      seen.add(id);
+      id = boundaries.get(id)?.parent;
+    }
+    return false;
+  };
+  for (let i = 0; i < scene.groups.length; i++) {
+    const group = scene.groups[i];
+    for (const node of scene.nodes) {
+      const member = components.get(node.id)?.memberships.some(membership => within(membership, group.id)) ?? false;
+      if (member && !contains(group, node)) errors.push(`NODE_CONTAINMENT ${node.id}/${group.id}`);
+      if (!member && overlaps(group, node)) errors.push(`NODE_SCOPE ${node.id}/${group.id}`);
+    }
+    for (const other of scene.groups.slice(i + 1)) {
+      if (within(other.id, group.id)) {
+        if (!contains(group, other)) errors.push(`GROUP_CONTAINMENT ${other.id}/${group.id}`);
+      } else if (within(group.id, other.id)) {
+        if (!contains(other, group)) errors.push(`GROUP_CONTAINMENT ${group.id}/${other.id}`);
+      } else if (overlaps(group, other)) errors.push(`GROUP_OVERLAP ${group.id}/${other.id}`);
+    }
+  }
+  return errors;
+}
+export function geometryErrors(scene: Scene, model?: Architecture): string[] {
+  const errors: string[] = model ? containmentErrors(scene, model) : [];
   const borders = scene.groups.flatMap(perimeter);
   const endpoints = new Map([...scene.nodes, ...scene.groups].map(rect => [rect.id, rect]));
   for (let i = 0; i < scene.nodes.length; i++) {

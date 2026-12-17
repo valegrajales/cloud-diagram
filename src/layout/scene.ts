@@ -11,18 +11,24 @@ const elk = new ELK.default();
 const size = (value: number): number => Math.ceil(value / 32) * 32;
 interface Tile extends Rect { id: string; children?: Tile[]; boundary?: Boundary }
 
-export async function compose(model: Architecture, view: View, icons: Map<string, Icon>): Promise<Scene> {
+function within(model: Architecture, membership: string, ancestor: string): boolean {
+  let id: string | undefined = membership;
+  while (id) {
+    if (id === ancestor) return true;
+    id = model.boundaries.find(group => group.id === id)?.parent;
+  }
+  return false;
+}
+
+export async function projectDisplay(model: Architecture, view: View): Promise<{
+  nodes: Pick<SceneNode, 'id' | 'lines' | 'serviceLines' | 'ownerLabel' | 'width' | 'height'>[];
+  edges: ({ id: string } & Pick<SceneEdge['label'], 'text' | 'lines' | 'width' | 'height'>)[];
+  legend: Omit<LegendEntry, 'x' | 'y'>[];
+}> {
   const { font } = await fontAsset(), entries = await catalog();
   const selectedGroups = model.boundaries.filter(group => view.groups.includes(group.id));
-  const within = (membership: string, ancestor: string): boolean => {
-    let id: string | undefined = membership;
-    while (id) {
-      if (id === ancestor) return true;
-      id = model.boundaries.find(group => group.id === id)?.parent;
-    }
-    return false;
-  };
-  const nodes: SceneNode[] = view.nodes.map(id => {
+  const selectedEdges = model.relationships.filter(edge => view.edges.includes(edge.id));
+  const nodes = view.nodes.map(id => {
     const component = model.components.find(node => node.id === id)!;
     const product = entries.find(entry => entry.id === component.service)?.name ?? '';
     const lines = wrap(font, component.name, 18, 160);
@@ -31,12 +37,31 @@ export async function compose(model: Architecture, view: View, icons: Map<string
     if (lines.length > 4 || serviceLines.length > 3) throw new Error(`LABEL_LONG ${id}: shorten the display name or split its explanation; text is never clipped.`);
     const owner = model.owners.find(owner => owner.id === component.owner)!;
     const ownerLabel = selectedGroups.some(group => group.owner === component.owner &&
-      component.memberships.some(membership => within(membership, group.id))) ? '' : owner.name;
+      component.memberships.some(membership => within(model, membership, group.id))) ? '' : owner.name;
     if (measure(font, ownerLabel, 11) > 224) throw new Error(`LABEL_LONG ${id}/owner: shorten the owner's display name; text is never clipped.`);
-    const degree = model.relationships.filter(edge => view.edges.includes(edge.id) && (edge.from === id || edge.to === id)).length;
+    const degree = selectedEdges.filter(edge => edge.from === id || edge.to === id).length;
     const height = size(Math.max(Math.ceil((degree - 1) / 2) * 32 + 64,
       80, 16 + lines.length * 25 + serviceLines.length * 19 + (ownerLabel ? 24 : 12)));
-    return { id, component, lines, serviceLines, ownerLabel, icon: component.service ? icons.get(component.service) : undefined, x: 0, y: 0, width: 256, height };
+    return { id, lines, serviceLines, ownerLabel, width: 256, height };
+  });
+  const edges = selectedEdges.map(relationship => {
+    const text = edgeCaption(relationship), lines = wrap(font, text, 13, 176);
+    if (lines.length > 4) throw new Error(`LABEL_LONG ${relationship.id}: split this operation's explanation without removing its meaning.`);
+    return { id: relationship.id, text, lines,
+      width: Math.ceil(Math.max(...lines.map(line => measure(font, line, 13)))) + 18, height: lines.length * 18 + 6 };
+  });
+  const legend = [...new Set(selectedEdges.map(edge => edge.kind))].map(kind => ({
+    kind, label: EDGE_LABELS[kind], width: Math.ceil(measure(font, EDGE_LABELS[kind], 12)) + 76, height: 24
+  }));
+  return { nodes, edges, legend };
+}
+
+export async function compose(model: Architecture, view: View, icons: Map<string, Icon>): Promise<Scene> {
+  const { font } = await fontAsset(), display = await projectDisplay(model, view);
+  const selectedGroups = model.boundaries.filter(group => view.groups.includes(group.id));
+  const nodes: SceneNode[] = display.nodes.map(({ id, lines, serviceLines, ownerLabel, width, height }) => {
+    const component = model.components.find(node => node.id === id)!;
+    return { id, component, lines, serviceLines, ownerLabel, icon: component.service ? icons.get(component.service) : undefined, x: 0, y: 0, width, height };
   });
   const groupMap = new Map(selectedGroups.map(group => [group.id, group]));
   const selectedEdges = model.relationships.filter(edge => view.edges.includes(edge.id));
@@ -58,7 +83,7 @@ export async function compose(model: Architecture, view: View, icons: Map<string
       }
     }
     const candidates = [...scopes].sort((a, b) => depth(b) - depth(a) || a.localeCompare(b));
-    if (candidates.some(candidate => !within(candidates[0], candidate))) {
+    if (candidates.some(candidate => !within(model, candidates[0], candidate))) {
       throw new Error(`GROUP_AXIS ${node.id}: multiple unrelated selected boundaries compete for visual containment. Choose one axis per view.`);
     }
     parentById.set(node.id, candidates[0]);
@@ -146,10 +171,9 @@ export async function compose(model: Architecture, view: View, icons: Map<string
   place(root, 32, 32, -1);
   const width = snap(root.width + 64), legend: LegendEntry[] = [];
   let legendX = 32, legendY = 0;
-  for (const kind of new Set(selectedEdges.map(edge => edge.kind))) {
-    const label = EDGE_LABELS[kind], entryWidth = Math.ceil(measure(font, label, 12)) + 76;
+  for (const { kind, label, width: entryWidth, height: entryHeight } of display.legend) {
     if (legendX + entryWidth > width - 32) { legendX = 32; legendY += 24; }
-    legend.push({ kind, label, x: legendX, y: legendY, width: entryWidth, height: 24 });
+    legend.push({ kind, label, x: legendX, y: legendY, width: entryWidth, height: entryHeight });
     legendX += entryWidth;
   }
   const footerHeight = size(legendY + 56), height = snap(root.height + footerHeight);
@@ -184,10 +208,7 @@ export async function compose(model: Architecture, view: View, icons: Map<string
       points,
       label: { x: 0, y: 0, width: 0, height: 0, text: '', lines: [] }, crossings: []
     };
-    const text = edgeCaption(edge.relationship);
-    const lines = wrap(font, text, 13, 176);
-    if (lines.length > 4) throw new Error(`LABEL_LONG ${edge.id}: split this operation's explanation without removing its meaning.`);
-    const labelWidth = Math.ceil(Math.max(...lines.map(line => measure(font, line, 13)))) + 18, labelHeight = lines.length * 18 + 6;
+    const { text, lines, width: labelWidth, height: labelHeight } = display.edges.find(label => label.id === edge.id)!;
     const segments = edge.points.slice(1).map((b, i) => ({ a: edge.points[i], b }))
       .sort((a, b) => (Math.abs(b.b.x - b.a.x) + Math.abs(b.b.y - b.a.y)) - (Math.abs(a.b.x - a.a.x) + Math.abs(a.b.y - a.a.y)));
     let chosen: Rect | undefined;
@@ -227,7 +248,7 @@ export async function compose(model: Architecture, view: View, icons: Map<string
   });
   const scene: Scene = { version: 1, id: view.id, title: view.title, question: view.question, width, height, nodes, groups, edges, legend,
     memberships: Object.fromEntries(nodes.map(node => [node.id, node.component.memberships])) };
-  const errors = geometryErrors(scene);
+  const errors = geometryErrors(scene, model);
   if (errors.length) throw new Error(`GEOMETRY ${view.id}: ${errors.join('; ')}. No output published.`);
   return scene;
 }

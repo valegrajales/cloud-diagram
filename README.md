@@ -119,6 +119,10 @@ node .\dist\cli.js diff .\before.json .\after.json
 
 Una edicion manual posterior invalida las huellas de esa copia, deliberadamente.
 Conserva por separado la entrega aceptada y tu copia de trabajo.
+La igualdad entre formatos y sus hashes no basta: `check` contrasta los textos,
+productos y propietarios de la escena con el modelo canonico, ademas de la
+contencion real de componentes y limites seleccionados segun su ascendencia.
+Los limites intermedios omitidos de una vista no eliminan esa ascendencia.
 
 ## Del requisito al modelo: plugin portable
 

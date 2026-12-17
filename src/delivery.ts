@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { ROOT, json, readJson, sha256 } from './paths.js';
 import { assertArchitecture } from './validate.js';
 import { loadIcons } from './catalog.js';
-import { compose } from './layout/scene.js';
+import { compose, projectDisplay } from './layout/scene.js';
 import { geometryErrors } from './layout/geometry.js';
 import { svg } from './render/svg.js';
 import { png } from './render/png.js';
@@ -157,13 +157,22 @@ export async function check(directory: string): Promise<{ views: number; files: 
     const expectedEdges = model.relationships.filter(edge => view.edges.includes(edge.id));
     assertEqual(receipt.edges, expectedEdges.map(edge => ({ id: edge.id, from: edge.from, to: edge.to, kind: edge.kind })), `CANONICAL_EDGES ${view.id}`);
     const scene = await readJson<Scene>(join(directory, `${view.id}.scene.json`));
-    const errors = geometryErrors(scene);
+    const errors = geometryErrors(scene, model);
     if (errors.length) throw new Error(`GEOMETRY ${view.id}: ${errors.join('; ')}`);
     assertEqual(scene.nodes.map(node => node.id), receipt.nodes, `SCENE_NODES ${view.id}`);
     assertEqual(scene.nodes.map(node => node.component), view.nodes.map(id => model.components.find(node => node.id === id)), `CANONICAL_NODES ${view.id}`);
     assertEqual(scene.groups.map(group => group.id).sort(), [...view.groups].sort(), `CANONICAL_GROUPS ${view.id}`);
     for (const group of scene.groups) assertEqual(group.boundary, model.boundaries.find(boundary => boundary.id === group.id), `CANONICAL_BOUNDARY ${group.id}`);
     assertEqual(scene.edges.map(edge => edge.relationship), expectedEdges, `CANONICAL_RELATIONSHIPS ${view.id}`);
+    const display = await projectDisplay(model, view);
+    assertEqual({ id: scene.id, title: scene.title, question: scene.question },
+      { id: view.id, title: view.title, question: view.question }, `CANONICAL_VIEW_DISPLAY ${view.id}`);
+    assertEqual(scene.nodes.map(({ id, lines, serviceLines, ownerLabel, width, height }) => ({ id, lines, serviceLines, ownerLabel, width, height })),
+      display.nodes, `CANONICAL_NODE_DISPLAY ${view.id}`);
+    assertEqual(scene.edges.map(({ id, label }) => ({ id, text: label.text, lines: label.lines, width: label.width, height: label.height })),
+      display.edges, `CANONICAL_EDGE_DISPLAY ${view.id}`);
+    assertEqual(scene.legend.map(({ kind, label, width, height }) => ({ kind, label, width, height })),
+      display.legend, `CANONICAL_LEGEND_DISPLAY ${view.id}`);
     for (const node of scene.nodes) {
       if (!node.component.service && node.icon) throw new Error(`ICON_UNEXPECTED ${node.id}`);
       if (node.component.service) {
