@@ -1,16 +1,35 @@
 {
   "name": "@valegrajales/cloud-diagram",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Offline, evidence-led Microsoft architecture diagrams with verified official icons.",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22.12" },
-  "bin": { "cloud-diagram": "dist/cli.js" },
-  "files": ["dist", "schemas", "catalog", "assets", "docs", "plugin.json", "skills/azure-diagram", "skills/azure-diagram-review", "examples", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "bin": {
+    "cloud-diagram": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "catalog",
+    "assets",
+    "docs",
+    "plugin.json",
+    "skills/azure-diagram",
+    "skills/azure-diagram-review",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
   "scripts": {
-    "build": "tsc",
+    "build": "node --input-type=module -e \"import { rm } from 'node:fs/promises'; await rm('dist', { recursive: true, force: true });\" && tsc",
+    "marketplace:build": "npm run build && node scripts/build-marketplace.mjs",
+    "marketplace:check": "npm run build && node scripts/build-marketplace.mjs --check",
     "check": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "npm run build && tsx --test tests/*.test.ts",
     "test:browser": "tsx scripts/browser-check.ts",
     "test:browser-matrix": "tsx scripts/browser-matrix.ts",
     "test:native": "tsx scripts/native-editor-check.ts",
@@ -19,10 +38,13 @@
     "examples:render": "tsx scripts/render-examples.ts",
     "assets:fetch": "node scripts/fetch-assets.mjs",
     "catalog:lock": "tsx scripts/lock-catalog.ts",
+    "client:prepare": "node scripts/prepare-client.mjs",
+    "client:install": "node scripts/install-client.mjs",
+    "package:local": "npm run marketplace:check && node scripts/package-local.mjs",
     "eval:grade": "tsx scripts/grade-evals.ts",
     "eval:prepare": "tsx scripts/prepare-evals.ts",
     "eval:archive": "tsx scripts/archive-evals.ts",
-    "prepack": "npm run build"
+    "prepack": "npm run build && node scripts/build-marketplace.mjs --check --quiet"
   },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",

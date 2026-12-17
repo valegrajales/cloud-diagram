@@ -7,7 +7,7 @@ import { base, mainframe, netapp, pilot } from '../examples/scenarios.js';
 import { compose } from '../src/layout/scene.js';
 import { geometryErrors } from '../src/layout/geometry.js';
 import { generate, check, type Manifest } from '../src/delivery.js';
-import { json, readJson, sha256 } from '../src/paths.js';
+import { ROOT, json, readJson, sha256 } from '../src/paths.js';
 import { svg } from '../src/render/svg.js';
 import { png } from '../src/render/png.js';
 import { excalidraw, type ExcalidrawFile } from '../src/render/excalidraw.js';
@@ -147,6 +147,24 @@ test('fresh deliveries preserve prior retouches and block incomplete generation'
     await assert.rejects(generate(source, join(directory, 'failed'), join(directory, 'empty-icons')), /CLARIFICATION_REQUIRED/);
     assert.ok(!(await readdir(directory)).includes('failed'));
     assert.equal(await readFile(editedPath, 'utf8'), edited);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('delivery provenance follows the package version and rejects another engine without editing artifacts', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-engine-version-'));
+  try {
+    const source = join(directory, 'architecture.json'), output = join(directory, 'delivery');
+    await writeFile(source, json(smallModel()));
+    const manifest = await generate(source, output, join(directory, 'empty-icons'));
+    const metadata = await readJson<{ version: string }>(join(ROOT, 'package.json'));
+    const editablePath = join(output, 'overview.excalidraw'), editableBytes = await readFile(editablePath);
+    assert.equal(manifest.engine, `cloud-diagram/${metadata.version}`);
+    assert.equal((JSON.parse(editableBytes.toString('utf8')) as ExcalidrawFile).source, manifest.engine);
+    assert.equal((await check(output)).views, 1);
+    manifest.engine = 'cloud-diagram/0.0.0';
+    await writeFile(join(output, 'manifest.json'), json(manifest));
+    await assert.rejects(check(output), /ENGINE_VERSION:.*original engine/);
+    assert.ok((await readFile(editablePath)).equals(editableBytes));
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 

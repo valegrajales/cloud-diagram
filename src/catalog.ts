@@ -1,4 +1,5 @@
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, mkdir, writeFile, rename, rm } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { basename, join } from 'node:path';
 import { unzipSync } from 'fflate';
 import { ROOT, readJson, sha256, json } from './paths.js';
@@ -36,6 +37,12 @@ export function svgAspectRatio(bytes: Uint8Array): number {
   if (!(width > 0) || !(height > 0)) throw new Error('ICON_DIMENSIONS: positive intrinsic dimensions are required.');
   return width / height;
 }
+export async function writeIconOutput(path: string, bytes: string | Uint8Array): Promise<void> {
+  const temp = `${path}.${randomUUID()}.tmp`;
+  await writeFile(temp, bytes, { flag: 'wx' });
+  try { await rename(temp, path); }
+  finally { await rm(temp, { force: true }); }
+}
 export async function importIcons(packId: string, archive: string, cache: string): Promise<number> {
   const pack = (await packs()).find(item => item.id === packId);
   if (!pack) throw new Error(`PACK_UNKNOWN ${packId}: choose ${(await packs()).map(p => p.id).join(', ')}.`);
@@ -55,9 +62,9 @@ export async function importIcons(packId: string, archive: string, cache: string
   }
   await mkdir(cache, { recursive: true });
   for (const asset of verified) {
-    await writeFile(join(cache, `${asset.digest}.svg`), asset.bytes, { flag: 'w' });
+    await writeIconOutput(join(cache, `${asset.digest}.svg`), asset.bytes);
   }
-  await writeFile(join(cache, `${pack.id}.receipt.json`), json({
+  await writeIconOutput(join(cache, `${pack.id}.receipt.json`), json({
     pack: pack.id, version: pack.version, archiveSha256: pack.sha256,
     source: pack.source, catalogSha256: sha256(await readFile(join(ROOT, 'catalog', 'icons.lock.json'))),
     assets: Object.fromEntries(Object.entries(lock.assets).filter(([, a]) => a.pack === packId))

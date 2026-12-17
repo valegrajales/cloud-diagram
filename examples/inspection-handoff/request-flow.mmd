@@ -1,0 +1,5 @@
+%% Workshop sketch: the accepted ADR and clarification determine the store and access.
+flowchart LR
+    pad["Field Pad"] -->|Submit inspection HTTPS| portal["Inspection Portal"]
+    portal -->|Write accepted inspection record| store["Record store - see accepted ADR"]
+    portal -.->|Telemetry HTTPS - separate side path| monitor["Azure Monitor"]

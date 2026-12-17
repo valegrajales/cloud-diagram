@@ -1,8 +1,10 @@
 # Canonical architecture contract
 
-Read the root `schemas/architecture.schema.json` for exact types and required
-fields; it rejects additional properties. The notes below explain semantics,
-not an alternate schema. Use the plugin root's CLI and catalog.
+Use this skill's own `scripts/cloud-diagram.mjs` launcher. After approved setup,
+run `paths` and read the returned `schema` and `catalog` files in the prepared
+runtime, not in the plugin, downloaded skill or consumer project. The schema
+rejects additional properties. The notes below explain semantics, not an
+alternate schema; no repository checkout or sibling skill is required.
 
 ## Top-level fields
 

@@ -24,7 +24,9 @@ try {
   const pack = Array.isArray(packed) ? packed[0] : Object.values(packed)[0];
   assert.ok(pack && typeof pack === 'object' && 'filename' in pack && 'files' in pack);
   const inventory = pack as { filename: string; files: { path: string }[] };
-  assert.ok(inventory.files.every(file => !/(^|\/)(?:node_modules|\.cache|output|azure-diagram-workspace)(?:\/|$)|\.zip$|\.svg$/i.test(file.path)));
+  assert.ok(inventory.files.every(file =>
+    !/(^|\/)(?:node_modules|\.cache|output|azure-diagram-workspace)(?:\/|$)|\.zip$/i.test(file.path) &&
+    (!file.path.endsWith('.svg') || file.path === 'examples/inspection-handoff/context.svg')));
   assert.ok(['dist/cli.js', 'plugin.json', 'schemas/architecture.schema.json', 'assets/OFL.txt', 'skills/azure-diagram/SKILL.md',
     'skills/azure-diagram-review/SKILL.md'].every(path => inventory.files.some(file => file.path === path)));
   await writeFile(join(output, 'package-contents.json'), json(pack));

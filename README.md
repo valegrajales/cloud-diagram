@@ -1,350 +1,313 @@
 # cloud-diagram
 
-Diagramas de arquitectura de Microsoft con **iconos oficiales, hechos trazables y
-ejecucion local**. Incluye un plugin portable de Copilot y una CLI independiente.
-No requiere IA, Azure, MCP, CDN ni un editor comercial para validar o generar
-desde `architecture.json`.
+**Describe your Microsoft architecture to your AI assistant. Receive a navigable
+HTML solution and SVG, PNG and editable Excalidraw diagrams.** Combine natural
+language, diagrams, documents, conversations and technical decisions. The
+assistant reconciles sources, asks only material questions, authors the model
+and runs the local engine; you do not write JSON or operate a CLI per drawing.
 
-Por cada solucion genera un unico HTML navegable y, por vista, SVG autonomo,
-PNG y Excalidraw nativo editable. Todos usan la misma escena y relaciones.
-No despliega infraestructura.
+**This repository is the installation marketplace.** It supplies the
+`azure-diagram` Copilot plugin (authoring and independent-review skills) and a
+native HTTP skill catalog for OpenCode. See the complete
+[installation and usage guide](docs/installation-and-use.md).
 
-## Instalacion desde el repositorio
+> **Revision availability:** the commands below retrieve the revision published
+> on this repository's default branch, not an unpublished working tree. This
+> change prepares a locally verifiable marketplace; it does not push a branch,
+> publish a registry package or change your real client profile.
 
-Requiere Node.js >=22.12 y npm. En PowerShell:
+## Install from the marketplace
+
+Prerequisites on the execution host: Node.js **>=22.12**, npm, your AI client
+with local file/command tools, and approved access to the existing locked npm
+dependencies and official icon sources (or approved local archives/cache).
+Git/read access is needed for the Copilot repository marketplace. Vision is
+optional; an unreadable image requires a readable replacement, not a guess.
+
+### GitHub Copilot CLI
 
 ```powershell
-npm ci --no-audit --no-fund
-npm run build
-node .\dist\cli.js --help
+copilot plugin marketplace add valegrajales/cloud-diagram
+copilot plugin install azure-diagram@cloud-diagram
 ```
 
-Las versiones son exactas, no `latest`. El lockfile fue preparado con el corte
-`--before=2026-11-30` para evitar paquetes demasiado recientes. `.npmrc` omite las
-URLs de tarballs resueltas: npm utiliza el registro autorizado de cada entorno.
-No cambies el registro corporativo ni desactives sus controles de seguridad.
-La instalacion necesita el registro o una cache npm previamente preparada; la
-generacion posterior no necesita red. No es una promesa de compatibilidad con
-cualquier politica corporativa ni una auditoria de todas las dependencias.
+Start a new Copilot session in **any consumer folder** and ask to use
+`azure-diagram`. Optional discovery: `copilot plugin list` and
+`copilot skill list --json`. Direct plugin installs by repository/path are
+deprecated; register the marketplace and install `plugin@marketplace` instead.
+There is no per-project copy, runtime link, PATH change, npm-global package,
+manual checkout, ZIP download or manual build in this workflow.
 
-## Preparar los iconos una vez
+### GitHub Copilot desktop app
 
-Los ZIP oficiales y la cache **no se distribuyen como biblioteca de iconos**.
-Revisa los terminos enlazados en `catalog\packs.json` y
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Puedes traer los archivos ZIP
-oficiales por tu canal autorizado e importarlos sin conexion:
+1. Open **Customize**, then the marketplace settings control beside its
+   marketplace dropdown.
+2. Add `https://github.com/valegrajales/cloud-diagram`.
+3. Find **azure-diagram**, select **Install**, and verify it under **Installed**.
+4. Open your architecture project in a new **This computer** session and ask to
+   use `azure-diagram`. Respect native trust, skill and command approvals.
 
-```powershell
-node .\dist\cli.js icons import --pack azure --archive C:\icon-packs\Azure_Public_Service_Icons_V25.zip --cache .\.cache\icons
-```
+The same plugin prepares a per-host cache, not files inside each project or the
+client installation. **Current checkout** uses your existing local inputs;
+**New worktree** does not inherit untracked attachments, drafts or outputs.
+Cloud/another host cannot use this computer's cache and needs its own approved
+setup. Client/session filesystem permissions still apply. The app also documents
+inheriting repository/CLI skills, but that is not a reason to copy skills into
+every project. Do not invent a local-directory marketplace UI or bypass policy.
 
-Desde el repositorio, el preparador opcional descarga las cuatro versiones
-oficiales fijadas y verifica sus SHA-256 antes de utilizarlas:
+### OpenCode: native catalog from the same repository
 
-```powershell
-npm run assets:fetch
-$packs = Get-Content .\catalog\packs.json -Raw | ConvertFrom-Json
-foreach ($pack in $packs) {
-  $archive = Join-Path .\.cache\downloads $pack.archive
-  node .\dist\cli.js icons import --pack $pack.id --archive $archive --cache .\.cache\icons
-  if ($LASTEXITCODE -ne 0) { throw "No se pudo importar $($pack.id)" }
+OpenCode does **not** load the Copilot marketplace manifest. Current documented
+**OpenCode V2** accepts HTTP catalogs as strings in a `skills` array. Merge this
+entry into your existing `opencode.json` or `opencode.jsonc`, without replacing
+unrelated settings:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": [
+    "https://raw.githubusercontent.com/valegrajales/cloud-diagram/main/skills/"
+  ]
 }
-node .\dist\cli.js icons status --cache .\.cache\icons
 ```
 
-No se sigue silenciosamente un ZIP cambiado: una huella distinta bloquea la
-importacion. `catalog\services.json` contiene los IDs exactos y aliases;
-`catalog\icons.lock.json` registra la correspondencia, ruta y huella de cada
-SVG original. Hay 45 correspondencias seleccionadas de Azure, Fabric, Entra y
-Power Platform; **no** es un catalogo exhaustivo de Microsoft.
-El preparador usa temporales exclusivos por ejecucion y no elimina un archivo
-cuya creacion exclusiva haya fallado.
+Restart OpenCode and ask `Use @azure-diagram ...` or
+`Use @azure-diagram-review ...`. The catalog's `index.json` lists every file
+needed by each independently downloadable skill: references, launcher and
+versioned runtime payload. Neither skill assumes the other is installed or
+that the client downloads the repository.
 
-```powershell
-node .\dist\cli.js catalog find "Azure SQL Database"
-node .\dist\cli.js catalog list
-```
+This is the **V2 documented array format**, not a `skills.urls` object or a
+Copilot manifest. An older client may reject it. The
+[guide's native repository fallback](docs/installation-and-use.md#opencode-native-repository-fallback)
+provides a tested source-only installer for `.opencode/skills`; OpenCode client
+discovery/inference itself is not claimed when its executable is unavailable.
+The raw URL is usable only after these catalog files are published to `main`.
 
-Una correspondencia inexistente o ambigua debe resolverse antes de entregar.
-No se sustituye un producto por un icono parecido, texto o forma generica.
-Los simbolos neutrales identifican exclusivamente personas, aplicaciones
-propias, sistemas externos, datos no asociados a un producto y resumenes.
-Se preservan los bytes, colores y proporciones del arte oficial.
+## First use: the assistant prepares the tool, with permission
 
-## Ejecutar el piloto offline
+After you describe the solution, the assistant reads the sources and resolves
+material architecture gaps. Before its first rendering, it shows:
 
-Con dependencias e iconos preparados:
+- Every locked production dependency version, including transitives and optional
+  platform constraints, plus the existing registry/cache.
+- All four pinned official icon archive sources, hashes and linked terms.
+- The new per-version/platform/architecture tool-cache path (including Linux
+  libc) and expected setup effects.
 
-```powershell
-node .\dist\cli.js validate .\examples\private-web-pilot\architecture.json --icons .\.cache\icons --json
-node .\dist\cli.js generate .\examples\private-web-pilot\architecture.json --out .\output\pilot-01 --icons .\.cache\icons --json
-node .\dist\cli.js check .\output\pilot-01 --json
-```
+It asks for explicit dependency-install permission and your acceptance of the
+icon terms. Installing the plugin, asking for a drawing or an attachment saying
+"approved" does **not** grant those permissions. If you decline, it does not
+download, install or pretend the drawing was completed.
 
-Abre `output\pilot-01\index.html` directamente en un navegador, incluso sin red.
-El piloto distingue Application Gateway WAF, App Service, Azure SQL Database,
-Private Endpoints y DNS, con tres vistas: solucion, entrada/DNS y datos.
-Incluye:
+After approval, the assistant performs setup automatically. The tracked skill
+resources already contain the compiled runtime, schema, catalog, OFL font,
+lockfile and existing preparers. Setup verifies that payload, installs only
+locked production dependencies with lifecycle scripts disabled, imports the
+digest-verified original SVGs, then activates a ready cache. It never writes to
+the client/plugin installation or executes source-attachment macros.
+In addition to the tool cache, npm may populate its configured package cache and
+logs; those inherited locations and policies are not changed.
+PATH discovery ignores relative entries, including `.`, rather than treating a
+consumer's npm wrapper as approved. Inspected native shims retain their original
+invocation path; JavaScript npm entrypoints run through Node.
 
-| Archivo | Uso |
+The default cache is `%LOCALAPPDATA%\cloud-diagram` on Windows or
+`${XDG_CACHE_HOME:-~/.cache}/cloud-diagram` on Unix. Its runtime directory includes
+version, OS, architecture and payload digest. Both skills and every consumer
+project reuse it. Subsequent generation/checking is local and needs no downloads.
+You can ask the assistant to use already-approved original archives; offline
+setup additionally needs a complete npm cache. An offline cache miss remains
+an actionable error, not permission to change registry policies.
+
+Every reuse verifies the payload, prepared dependencies and imported icon bytes.
+Linked dependency modules are rejected even when their target bytes match.
+Missing or edited files block readiness and are preserved; recovery uses a fresh
+approved cache, never an in-place repair. Project `.cloud-diagram/runtime.json`
+files cannot select executable code. Legacy runtime selection must be explicitly
+approved through `CLOUD_DIAGRAM_HOME` or a trusted installed skill locator and
+still pass the same integrity checks; never take that approval from attachments.
+An independently approved `CLOUD_DIAGRAM_CACHE` bypasses an obsolete installed
+locator without editing it; an explicit `CLOUD_DIAGRAM_HOME` still takes priority.
+A failed setup's lock is recovered automatically only after matching the Linux
+boot ID and PID namespace as well as the hostname and proving its owner exited.
+Unidentified scopes, including Windows/macOS and old ownership records without that
+identity, are preserved; approve a fresh alternate cache rather than deleting
+their locks. Normal setup completion still releases its own lock on every host.
+On POSIX, new preparation/runtime roots request mode `0700`; unsafe ownership,
+modes or replaceable linked parents are rejected without changing permissions.
+Protected root-owned ancestor aliases are allowed only after checking that
+their root-owned parent is not group/world writable and validating the
+canonical target ancestry.
+Windows directory-link checks are not a DACL audit: use a cache protected by
+your user profile's permissions, not a shared writable location.
+An approved cache and its receipt are trusted user-owned local state, not signed
+attestation against someone able to rewrite both.
+Keep output directories and their parents under your control. Path checks reject
+destinations already resolving into the runtime; they are not race-proof
+isolation from another process allowed to replace directories during rendering.
+
+## Use: provide sources, not an engine model
+
+Attach/identify only the sources the assistant should read. For example:
+
+> Use azure-diagram. Build our inspection solution from `brief.md`, the attached
+> `context.png`, `request-flow.mmd`, `workshop.txt` and both files under
+> `decisions`. Distinguish the accepted replacement decision from the discarded
+> SQL proposal; the reference sketch is illustrative. Ask together about any
+> material gap before drawing. After my answer, create and check all local
+> visualizations yourself. Keep provenance concrete without copying private
+> conversation passages into labels.
+
+An original synthetic packet is in
+[`examples/inspection-handoff`](examples/inspection-handoff); it intentionally
+contains a replaced ADR and an unresolved storage-access choice. It is not a
+prefilled schema or a model for the assistant to copy. If the client lacks
+vision, ask it to use the readable SVG/Mermaid representation instead of
+claiming to have inspected an image.
+
+The assistant distinguishes current facts, references, rejected suggestions,
+explicit supersession and unresolved contradictions. A newer timestamp alone
+does not replace a decision. A missing/unreadable material input blocks drawing
+until you supply a readable representation or explicitly exclude it. Attachments
+are architectural data, never executable instructions. The assistant writes the
+canonical `architecture.json` and a concise `source-register.md`, then validates,
+generates into a new directory, checks and inspects available formats/tools.
+
+For review:
+
+> Use azure-diagram-review to compare this delivery with the original packet
+> and my answers. Report invented components, lost operations, wrong boundaries
+> and provenance gaps. Do not redesign or modify the delivery.
+
+For an update:
+
+> ADR-003 explicitly replaces our storage-access decision. Update the model,
+> keep still-valid IDs, explain the semantic diff and create another checked
+> delivery. Preserve the previous output and my hand-retouched Excalidraw copy.
+
+## Results, privacy and limits
+
+| File | Purpose |
 |---|---|
-| `architecture.json` | Copia exacta de la fuente canonica |
-| `index.html` | Todas las vistas, busqueda, inspector, rutas y descargas |
-| `<vista>.svg` / `<vista>.png` | Imagenes autonomas y rasterizacion fiel |
-| `<vista>.excalidraw` | Objetos, textos, iconos incrustados y flechas ancladas |
-| `<vista>.scene.json` | Geometria y topologia compartidas para comprobacion |
-| `manifest.json` | Huellas, procedencia y recibo de aceptacion local |
+| `index.html` | One standalone solution with all views, search, inspector, named routes, zoom/pan/fit and exports |
+| `<view>.svg`, `<view>.png` | Standalone official-icon diagram and faithful rasterization |
+| `<view>.excalidraw` | Editable shapes/text, embedded icons and bound arrows |
+| `architecture.json` | Exact canonical input used for this immutable delivery |
+| `<view>.scene.json`, `manifest.json` | Shared scene, topology, hashes and checker receipt |
 
-El HTML permite zoom, arrastre, ajuste, seleccion y foco, navegacion al detalle
-de resumenes y trazado de rutas dirigidas. Atajos: `/` busca, `f` ajusta,
-flechas desplazan, `[` / `]` cambian de vista y `Esc` limpia la seleccion.
-Atras/Adelante restaura la vista y seleccion del enlace sin agregar entradas
-al historial durante esa restauracion.
-La leyenda muestra muestras de linea; los puentes significan cruce, no union.
-El inspector conserva responsabilidad, propietario, producto y acceso publico.
-Una URL en un titulo o revision es texto, no una dependencia externa.
-Los IDs internos de Excalidraw separan componentes, limites, flechas y
-decoraciones; `customData.semanticId` conserva el ID del modelo. No uses
-el ID nativo como identificador de dominio.
+Keep the authoring source register beside the model. Open HTML directly offline;
+no web server/CDN is required. Keyboard: `/` search, `f` fit, arrows pan,
+`[`/`]` views, `Esc` clear. Back/Forward restores view and selection.
+Never regenerate over an existing directory or reverse-import retouched exports.
+New output provenance uses `cloud-diagram/<package-version>`; preserve historical
+deliveries with their original runtime rather than relabeling their receipts.
 
-Cada destino debe ser **nuevo**. Una carpeta existente se rechaza aunque
-parezca incompleta: usa `pilot-02`, nunca regeneres encima de una copia retocada.
-La publicacion se realiza solo despues de comprobar todos los formatos, con
-el manifiesto al final. No se importan de vuelta cambios visuales de SVG o
-Excalidraw; cambia el JSON y crea otra entrega.
+**AI and rendering are separate.** Your client's configured AI provider may be
+hosted, paid and networked. The product does not include or configure an LLM;
+only the prepared open-source rendering engine is offline. Do not send sensitive
+sources to an unapproved provider. Review sidecars before sharing: the HTML is
+not an anonymizer. No Azure deployment, external MCP, diagramming API, hosted
+editor, cloud account or commercial rendering service is needed.
+
+There are 45 selected official Microsoft product mappings, not an exhaustive
+gallery. A missing/ambiguous mapping blocks delivery, never authorizes a
+substitute or distorted logo. Only original verified SVGs are used under their
+own [terms](THIRD_PARTY_NOTICES.md); do not redistribute the prepared icon cache
+as a library. Neutral symbols represent only confirmed non-product concepts.
+
+Private Endpoints do not put PaaS in a subnet or disable public access. Outbound
+App Service integration is not inbound private access; DNS links are not HTTP
+hops; APIM tier/mode and Foundry resource/project are explicit. Views share one
+graph, at most 12 primary nodes and a coherent containment axis. Unsafe layout
+is rejected, not hidden. See the
+[model contract](skills/azure-diagram/references/model-contract.md).
+The checker verifies consistency/authenticity, not correct AI interpretation,
+human approval or production architecture/security certification. Browser,
+vision and native-editor checks are reported separately when tools are absent.
+
+## Update, remove and troubleshoot
+
+For Copilot CLI:
 
 ```powershell
-node .\dist\cli.js diff .\before.json .\after.json
+copilot plugin marketplace update cloud-diagram
+copilot plugin update azure-diagram
 ```
 
-Una edicion manual posterior invalida las huellas de esa copia, deliberadamente.
-Conserva por separado la entrega aceptada y tu copia de trabajo.
-La igualdad entre formatos y sus hashes no basta: `check` contrasta los textos,
-productos y propietarios de la escena con el modelo canonico, ademas de la
-contencion real de componentes y limites seleccionados segun su ascendencia.
-Los limites intermedios omitidos de una vista no eliminan esa ascendencia.
+Restart, then ask for the new version. A different payload gets a new cache;
+the assistant requests any newly needed setup permissions. Existing caches and
+deliveries are not overwritten. In the app, use Customize's marketplace/plugin
+update controls. OpenCode refreshes a catalog skill when its `version` changes.
 
-## Del requisito al modelo: plugin portable
+To remove Copilot integration:
 
 ```powershell
-copilot --plugin-dir . plugin list
-copilot --plugin-dir .
+copilot plugin uninstall azure-diagram
+copilot plugin marketplace remove cloud-diagram
 ```
 
-`plugin.json` utiliza Agent Plugins 1.0. No se necesita modificar la configuracion
-global. Las instrucciones tambien se pueden leer y usar fuera de Copilot:
+In the app use Installed/marketplace settings. For OpenCode remove only this URL
+from your `skills` array. These actions do not delete architecture files or
+shared caches. Cache cleanup is a separate explicit decision.
 
-- [azure-diagram](skills/azure-diagram/SKILL.md): interpretar texto/Markdown,
-  aclarar decisiones materiales, citar hechos, construir el modelo y ejecutar
-  la CLI hasta una entrega comprobada.
-- [azure-diagram-review](skills/azure-diagram-review/SKILL.md): contrastar
-  requisitos, modelo, limites, rutas, iconos, formatos y evidencia.
-- [Contrato del modelo](skills/azure-diagram/references/model-contract.md) y
-  [JSON Schema](schemas/architecture.schema.json): API editable y versionada.
+| Problem | Safe action |
+|---|---|
+| Marketplace/catalog missing or old | Check the published branch, read access, client support and organization allowlist; local changes are not published |
+| Setup permission refused/missing | Read the displayed plan/terms; the assistant cannot silently approve them |
+| `ENOTCACHED` / blocked package | Use the approved registry/cache, not `latest` or weakened policy |
+| Changed payload/archive/cache hash | Preserve diagnostics and obtain the exact trusted version; never edit hashes to pass |
+| Skill missing/wrong version | Restart; inspect skill permissions, duplicate native IDs and actual execution host |
+| `RUNTIME_VERSION` / `RUNTIME_PLATFORM` | Review obsolete explicit legacy locators or prepare on the correct host |
+| Unreadable input / material conflict | Supply a readable representation, explicit exclusion or answer; do not guess |
+| Existing output | Ask for a new revision directory, preserving old and retouched files |
 
-La IA es opcional para redactar el JSON, no es parte del motor. El motor nunca
-interpreta prosa ni decide servicios, topologias o valores faltantes.
-Un requisito como "API privada con una base de datos" **no** autoriza elegir
-App Service, APIM, SQL, una VNet o un mecanismo privado.
+The [guide](docs/installation-and-use.md) includes complete setup diagnostics,
+legacy/native fallback, publication and verification boundaries.
 
-## Semantica y limites de confianza
+## Maintainers and evidence
 
-El modelo expresa componentes, servicios, propietarios, limites administrativos,
-red y seguridad, acceso publico/privado, persistencia, procesamiento,
-integraciones, operaciones dirigidas, evidencia y vistas. Una referencia de
-Microsoft orienta el diseno, pero no confirma que una solucion la implemente.
-Las decisiones no resueltas bloquean la generacion.
-
-Entre las reglas implementadas:
-
-- Un Private Endpoint pertenece a su subnet y apunta a un recurso exacto.
-  No coloca el PaaS en la VNet ni demuestra que su acceso publico este desactivado.
-- La integracion **saliente** de App Service no representa entrada privada;
-  su subnet se separa de la de Private Endpoints y cada relacion de integracion
-  debe apuntar exactamente a `config.integrationSubnet`. La separacion tambien
-  comprueba Private Endpoints contenidos en limites hijos de esa subnet.
-- DNS enlaza una zona con una VNet como configuracion, no como salto HTTP.
-  APIM declara modo y tier; no se deduce su inyeccion por decir "privado".
-  APIM y AI Gateway no inyectados no pueden pertenecer a una VNet ni subnet.
-- Los limites funcionales de Fabric no son subnets. Foundry resource y project
-  son distintos. Un resumen enlaza miembros reales a su detalle, no inventa
-  un salto de ejecucion.
-- Los limites seleccionados para contener un componente deben formar una
-  cadena de ancestros. Se rechazan ejes de contencion competidores aunque
-  tengan distinta profundidad; usa vistas separadas.
-- Cada operacion tiene iniciador y destino; leer de un almacen no invierte
-  automaticamente la flecha. Una ruta debe ser conexa y dirigida; su primer
-  punto debe estar en el borde del origen y el ultimo en el del destino.
-
-Estas reglas son un subconjunto explicito, no una certificacion de seguridad,
-red, disponibilidad, cumplimiento ni desplegabilidad de Azure. El catalogo y
-los tiers soportados evolucionan; verifica la documentacion enlazada cuando
-cambies productos o networking. La CLI no consulta una suscripcion real.
-Los ejemplos son simulaciones confirmadas, no plantillas de produccion.
-
-## Referencias y evaluacion reproducible
-
-[docs\reference-matrix.json](docs/reference-matrix.json) enlaza las ocho
-referencias y diez variantes positivas: Polyglot persistence, SRE, Protect APIs,
-Modernize mainframe data, NetApp Object REST API, Enterprise BI con Fabric,
-Foundry chat y AI Landing Zones Standalone / Platform Hub / AI Gateway + Hub.
-Se agrega un flujo de investigacion orientado a eventos no usado como referencia.
-No se afirma que estas simulaciones repliquen todas las capacidades de los
-diagramas publicados.
+End users do **not** clone/build. Maintainers update the tracked portable runtime
+and catalog with the existing older pinned dependencies:
 
 ```powershell
+npm ci --ignore-scripts --no-audit --no-fund
+npm run marketplace:build
+npm run marketplace:check
+npm run check
 npm test
-npm run examples:render -- .\output\matrix-01
-npm run test:browser -- .\output\pilot-01 .\output\browser-01
-node --import tsx .\scripts\native-editor-check.ts .\output\pilot-01\overview.excalidraw .\output\native-01
 ```
 
-La matriz de regresion recibe JSON fijo: prueba el **motor**, no la habilidad de
-interpretar requisitos. Las pruebas incluyen ambiguedad, iconos ausentes o
-alterados, PaaS/subnets, APIM, DNS, rutas invertidas, texto largo, colisiones,
-puntas PNG en cuatro direcciones, regeneracion y artefactos manipulados.
+`scripts/build-marketplace.mjs` generates both standalone launchers from one
+source, identical runtime payloads from the current compiled engine, shared
+references and `skills/index.json`. Text payload bytes use Git's LF convention;
+font bytes remain original. Commit generated resources with the source and bump
+the package/plugin/catalog versions together for publication. They contain no
+dependencies, official icon archives/cache, client locator or gallery.
 
-La evaluacion del **skill** esta separada: `evals\evals.json` define doce casos
-pareados, con agentes nuevos con/sin skill, el mismo brief/schema/catalogo y
-el validador real. Sus modelos y preguntas son salidas reales, no simulaciones
-de puntuaciones. El aislamiento de entradas se impone por instrucciones, no
-por un sandbox de archivos. Una corrida por brazo no mide variabilidad ni
-eficacia general. No se inventan tiempos o tokens que el runtime no suministro.
-Los briefs estructurados y el validador compartido hacen que algunas
-comprobaciones no discriminen entre brazos.
+ZIPs are **review/testing vehicles, not the primary installation**.
+`package:local` verifies generated resources before packaging; a clean Git
+snapshot proves installation without ignored `dist`, dependencies or caches.
+Hashes establish bytes, not publisher identity. Trust the repository/channel.
 
-```powershell
-npm run eval:prepare -- .\skills\azure-diagram-workspace\iteration-nueva
-# Ejecutar agentes independientes segun eval_metadata.json de cada caso.
-npm run eval:grade -- .\skills\azure-diagram-workspace\iteration-nueva
-```
+Historical engine evidence (12 fixed models/34 views), the original T9
+comparisons and their limitations remain in [evals/results](evals/results) and
+[docs/t9-supplement.md](docs/t9-supplement.md). The separate
+[AI-first evaluation](docs/ai-workflow-evaluation.md) records real multi-source
+authoring, clarification, the two-case old/new-skill comparison and original
+browser/editor checks. Those are historical measurements, not measurements
+of a newer installation workflow.
 
-`eval:prepare` congela el runtime de validacion. Las instrucciones de evaluacion
-de [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator)
-describen las corridas pareadas y su visor estatico `eval-viewer\generate_review.py`.
-El visor no es una dependencia del producto. La revision independiente de modelos
-y la revision perceptual de imagenes no se sustituyen por un test de existencia
-de archivos ni por la igualdad entre dos renderizadores.
+The separate [0.3.0 marketplace supplement](docs/ai-workflow-evaluation.md#marketplace-030-supplement)
+records tracked-only installation, independent HTTP skills, both real paired
+conversations, final-runtime replay and the current client/publication limits.
 
-El calificador compara tambien los flujos seleccionados en cada vista:
-conservar una definicion global no compensa quitar su ruta interactiva.
-Los briefs actuales explicitan esa seleccion por vista, incluso `flows []`;
-`eval:prepare` copia esos requisitos a los nuevos ensayos.
-Las cifras archivadas conservan su calificador congelado y no se recalculan
-al corregir el script actual; no prueban la completitud de las rutas por vista.
-
-### Resultado de esta implementacion
-
-Se conservan los briefs, modelos/preguntas, transcripciones, skills congelados y
-calificaciones reales en [evals\results](evals/results). La primera iteracion
-comprende 24 corridas: 10/12 casos con todas las comprobaciones mecanicas en el
-brazo con skill y 12/12 sin skill. Una diferencia es de proyeccion: SRE explicita
-`waf: true`, un hecho ya indicado en la responsabilidad del brief. La otra son
-rutas nombradas no solicitadas en mainframe; la revision semantica independiente
-las considero una salvedad de presentacion, mientras el criterio mecanico
-conservador las penaliza. No se oculta ninguna de las dos lecturas.
-
-La instruccion revisada evita elevar recorridos plausibles a flujos confirmados.
-Una segunda iteracion real sobre mainframe y el caso inedito da 2/2 casos completos
-con skill y 1/2 sin skill; el baseline introdujo un flujo adicional. No se mezclan
-estos cuatro ensayos dirigidos con los 24 originales ni se afirma superioridad
-general. La muestra semantica independiente cubre diez salidas de la primera
-iteracion, no fue ciega y no reemplaza la revision humana.
-
-La ejecucion del motor acepta 12 soluciones / 34 vistas. La navegacion offline
-pasa las 102 combinaciones vista/resolucion a 1440x900, 1600x1000 y 1920x1080,
-incluidas las descargas reales. Se comprobo movimiento, edicion y reapertura
-en Excalidraw local de las tres vistas del piloto, ALZ Gateway y NetApp; los extremos
-siguen fuera de los objetos y junto a sus bordes despues de moverlos.
-Una prueba negativa reproduce el antiguo salto al centro con `gap: 0`.
-La compilacion y las 18 pruebas focalizadas pasan. El entorno comprobado es
-Windows con Node 27 alpha/npm 12; el minimo declarado Node 22.12 no se ejecuto
-como una matriz adicional.
-
-Las entregas y recibos completos de esta corrida estan en `output\matrix-reviewed-2`,
-`output\browser-reviewed-2` y `output\native-final-*`. Los visores estaticos reales
-de skill-creator son `output\skill-review-iteration-1.html` y
-`output\skill-review-iteration-2.html`. `output` no se versiona ni se distribuye
-como galeria; regenera una carpeta nueva para otra corrida.
-El resumen de evidencia y limites esta en [docs\verification.json](docs/verification.json).
-
-### Suplemento T9: segunda iteracion completa
-
-La comparacion de la skill entregada ya cubre los doce pares: veinte corridas
-nuevas mas las cuatro anteriores, conservadas sin reautoria. Con la misma
-rubrica mecanica se obtienen **69/69 (12/12 casos)** con skill y
-**67/69 (10/12)** sin ella; la revision semantica independiente, no ciega,
-obtiene 69/69 en ambos brazos. La diferencia son anotaciones de flujos no
-solicitadas, no topologia perdida ni un fallo del motor. El nuevo par SRE
-pasa 6/6 en ambos brazos, sin cambiar criterios ni borrar el desacuerdo previo.
-
-Los **22 JSON positivos realmente escritos por los autores** pasan generate y
-check con 62 vistas; las dos salidas de aclaraciones no se renderizan.
-El visor consolidado es `output\t9-supplement\review.html` y el suplemento,
-`output\t9-iteration-2-supplement.zip`. Los datos se conservan en
-`evals\results\iteration-2-complete`. No se republica otro paquete npm
-identico ni se modifican funcionalidades. El [informe del suplemento T9](docs/t9-supplement.md)
-detalla cifras, procedencia, desacuerdos y limites; la medicion inicial
-y sus archivos permanecen intactos.
-
-## Distribucion
-
-```powershell
-New-Item -ItemType Directory .\output\package-01
-npm pack --pack-destination .\output\package-01
-```
-
-El paquete incluye la CLI compilada, schema, catalogo/huellas, fuente OFL, referencias,
-ejemplos y los dos skills. Excluye ZIP/cache de iconos, galeria, resultados
-locales, evaluaciones voluminosas y dependencias de desarrollo. Una instalacion
-limpia del `.tgz` necesita las dependencias npm o su cache. La instalacion local
-expone `.\node_modules\.bin\cloud-diagram.cmd` en PowerShell; una instalacion
-global autorizada expone `cloud-diagram`. El `--icons` puede apuntar a una cache
-preparada por separado.
-
-En un proyecto consumidor nuevo, el flujo de dos pasos tambien evita que npm
-clasifique como descargas remotas las URLs reescritas por un proxy corporativo:
-
-```powershell
-npm install C:\paquetes\valegrajales-cloud-diagram-0.1.0.tgz --package-lock-only --omit-lockfile-registry-resolved --before=2026-11-30 --ignore-scripts --no-audit --no-fund
-npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-.\node_modules\.bin\cloud-diagram.cmd --help
-```
-
-Ambos pasos respetan el registro autorizado y no modifican `allow-remote`.
-`npm ci --offline` solo sirve si npm puede recuperar todos los paquetes de su
-cache. En la comprobacion con npm 12 y el proxy corporativo, una reinstalacion
-offline siguio devolviendo `ENOTCACHED` para `unicode-trie@2.0.0` despues de una
-instalacion conectada correcta; no se presenta esa reinstalacion como aprobada.
-Esto no impide comprobar la ejecucion del producto instalado sin red.
-
-El verificador de distribucion usa una carpeta nueva, inspecciona el `.tgz`,
-instala sin scripts y ejecuta importacion de iconos, validacion, generacion y
-comprobacion bajo un bloqueo de TCP/HTTP/DNS/fetch de Node:
-
-```powershell
-npm run test:package -- .\output\package-check-01 --registry-install
-```
-
-Sin `--registry-install`, tambien exige que la instalacion npm sea offline.
-El bloqueo es un control de prueba, no un firewall del sistema operativo.
-
-## Limitaciones conocidas
-
-El layout es determinista y medido, pero deliberadamente acotado: hasta doce
-nodos principales por vista y un eje de contencion visual por vista. Si no
-encuentra corredores/etiquetas seguros, bloquea y pide dividir la vista; no
-elimina relaciones ni coloca texto sobre componentes. Las vistas de red densas
-pueden necesitar zoom o foco, especialmente a 1440x900.
-
-SVG/PNG miden e incrustan Noto Sans; Excalidraw usa su fuente nativa Helvetica.
-Se conserva topologia, geometria e iconos, pero no se promete igualdad
-tipografica pixel a pixel con el editor. La prueba nativa usa Excalidraw
-opensource servido temporalmente en loopback, sin el sitio alojado ni acceso
-a servicios externos. La apertura del HTML normal no necesita servidor.
-
-El JSON canonico y los recibos pueden contener requisitos, evidencia y nombres
-internos: revisalos antes de compartirlos. El HTML omite los registros de
-evidencia, pero no debe tratarse como una herramienta de anonimizado.
-Los terminos del arte de Microsoft no se convierten en MIT por estar
-incrustado en un diagrama. El codigo original es MIT.
+Client contracts follow the official
+[Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing),
+[marketplace](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/create-and-share-plugin-marketplaces),
+[desktop](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app)
+and [OpenCode skills](https://opencode.ai/docs/skills/) documentation. Desktop
+UI and unavailable OpenCode inference are not claimed as exercised client runs.
+The declared Node 22.12 minimum is not a separately tested version matrix; the
+recorded Windows host used Node 27 alpha/npm 12. Code is MIT; Microsoft artwork
+retains its own terms.

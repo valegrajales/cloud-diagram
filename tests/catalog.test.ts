@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { assertSafeSvg, importIcons, loadIcons } from '../src/catalog.js';
+import { assertSafeSvg, importIcons, loadIcons, writeIconOutput } from '../src/catalog.js';
 import { ROOT, readJson } from '../src/paths.js';
 import type { IconLock } from '../src/types.js';
 
@@ -26,4 +26,22 @@ test('missing official icons fail closed; altered cached artwork is never accept
     await writeFile(archive, 'not an official archive');
     await assert.rejects(importIcons('azure', archive, cache), /PACK_HASH/);
   } finally { await rm(cache, { recursive: true, force: true }); }
+});
+
+test('icon output replacement does not write through an existing file alias to a shared receipt', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-icon-output-'));
+  try {
+    const shared = join(directory, 'client-runtime.json'), cache = join(directory, 'external icons');
+    await mkdir(cache);
+    await writeFile(shared, 'original shared runtime receipt');
+    const output = join(cache, 'azure.receipt.json');
+    await link(shared, output);
+    await writeIconOutput(output, 'new icon cache receipt');
+    assert.equal(await readFile(shared, 'utf8'), 'original shared runtime receipt');
+    assert.equal(await readFile(output, 'utf8'), 'new icon cache receipt');
+    await writeIconOutput(output, 'next icon cache receipt');
+    assert.equal(await readFile(shared, 'utf8'), 'original shared runtime receipt');
+    assert.equal(await readFile(output, 'utf8'), 'next icon cache receipt');
+    assert.deepEqual(await readdir(cache), ['azure.receipt.json']);
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });

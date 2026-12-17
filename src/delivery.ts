@@ -2,7 +2,7 @@ import { constants } from 'node:fs';
 import { access, copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { ROOT, json, readJson, sha256 } from './paths.js';
+import { ENGINE_ID, ROOT, json, readJson, sha256 } from './paths.js';
 import { assertArchitecture } from './validate.js';
 import { loadIcons } from './catalog.js';
 import { compose, projectDisplay } from './layout/scene.js';
@@ -51,7 +51,7 @@ export async function generate(source: string, destination: string, cache: strin
   }
   add('index.html', html(model, artifacts));
   const manifest: Manifest = {
-    version: 1, engine: 'cloud-diagram/0.1.0', modelSha256: sha256(sourceBytes),
+    version: 1, engine: ENGINE_ID, modelSha256: sha256(sourceBytes),
     catalogSha256: sha256(await readFile(join(ROOT, 'catalog', 'icons.lock.json'))),
     fontSha256: sha256(await readFile(join(ROOT, 'assets', 'NotoSans-Regular.ttf'))),
     views: artifacts.map(({ scene }) => ({ id: scene.id, nodes: scene.nodes.map(node => node.id),
@@ -125,7 +125,8 @@ function assertExcalidraw(file: ExcalidrawFile, scene: Scene): void {
 }
 export async function check(directory: string): Promise<{ views: number; files: number; checks: string[] }> {
   const manifest = await readJson<Manifest>(join(directory, 'manifest.json'));
-  if (manifest.version !== 1 || !Array.isArray(manifest.files) || !Array.isArray(manifest.views)) throw new Error('MANIFEST_FORMAT: unsupported or malformed manifest.');
+  if (manifest.version !== 1 || typeof manifest.engine !== 'string' || !Array.isArray(manifest.files) || !Array.isArray(manifest.views)) throw new Error('MANIFEST_FORMAT: unsupported or malformed manifest.');
+  if (manifest.engine !== ENGINE_ID) throw new Error(`ENGINE_VERSION: this delivery records ${manifest.engine}; check it with its original engine, not ${ENGINE_ID}. Preserve the history and generate a new directory for the current version.`);
   const paths = new Set<string>();
   for (const file of manifest.files) {
     if (file.path !== basename(file.path) || !/^[a-z][a-z0-9.-]+$/.test(file.path) || paths.has(file.path)) throw new Error(`MANIFEST_PATH ${file.path}: unsafe or duplicate path.`);
