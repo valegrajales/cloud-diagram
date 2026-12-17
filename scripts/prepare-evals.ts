@@ -8,7 +8,7 @@ await mkdir(dirname(workspace), { recursive: true });
 await mkdir(workspace, { recursive: false });
 const runtime = join(workspace, 'runtime');
 await mkdir(runtime);
-for (const name of ['dist', 'schemas', 'catalog', 'assets']) await cp(join(ROOT, name), join(runtime, name), { recursive: true, errorOnExist: true, force: false });
+for (const name of ['package.json', 'dist', 'schemas', 'catalog', 'assets']) await cp(join(ROOT, name), join(runtime, name), { recursive: true, errorOnExist: true, force: false });
 const oracle = await readJson<{ positiveScenarios: string[]; holdout: string }>(join(ROOT, 'docs', 'reference-matrix.json'));
 const ids = [...oracle.positiveScenarios, oracle.holdout];
 const selected = process.argv[3]?.split(',');

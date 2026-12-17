@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { protectApis, sre } from '../examples/scenarios.js';
@@ -12,6 +12,26 @@ interface Grading {
   expectations: { passed: boolean; evidence: string }[];
   summary: { passed: number; failed: number; total: number; pass_rate: number };
 }
+
+test('evaluation preparation preserves package metadata and starts the frozen CLI', async () => {
+  const parent = join(ROOT, '.cache', 'evaluation-tests');
+  await mkdir(parent, { recursive: true });
+  const directory = await mkdtemp(join(parent, 'frozen-')), workspace = join(directory, 'iteration');
+  try {
+    execFileSync(process.execPath, [join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc')], {
+      cwd: ROOT, encoding: 'utf8', timeout: 30_000
+    });
+    execFileSync(process.execPath, ['--import', 'tsx', join(ROOT, 'scripts', 'prepare-evals.ts'),
+      workspace, 'ambiguous-private-api'], { cwd: ROOT, encoding: 'utf8', timeout: 30_000 });
+    const runtime = join(workspace, 'runtime');
+    assert.deepEqual(await readFile(join(runtime, 'package.json')), await readFile(join(ROOT, 'package.json')));
+    const help = execFileSync(process.execPath, [join(runtime, 'dist', 'cli.js'), '--help'], {
+      cwd: directory, encoding: 'utf8', timeout: 30_000
+    });
+    assert.match(help, /cloud-diagram \(local; no inference, cloud or network calls\)/);
+    assert.match(help, /generate architecture\.json/);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
 
 async function grade(expected: Architecture, actual: Architecture): Promise<Grading[]> {
   const workspace = await mkdtemp(join(tmpdir(), 'cloud-diagram-grading-'));

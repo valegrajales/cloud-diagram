@@ -302,3 +302,56 @@ browser/editor checks). The workspace's ignored `output/marketplace/release/`
 contains the final clean marketplace Git snapshot, separate evidence ZIP and
 release inventory. They are review vehicles, not the normal installation path;
 no historical packages were republished or overwritten.
+
+## Public-source and frozen-runtime follow-up
+
+The owner made the repository public. The primary routes remain the Copilot
+marketplace and OpenCode's public HTTP catalog; GitHub CLI authentication is
+not a new requirement for either route. No visibility, remote branch, real
+client profile or policy was changed by this verification.
+
+On **2026-12-17 UTC**, an actual Copilot CLI **1.0.126-4** process attempted
+`copilot plugin marketplace add valegrajales/cloud-diagram` in an unrelated
+consumer directory with disposable home/configuration/cache paths. Its Git
+clone retrieved `main` at
+`8dd82528db27648be6ec58c91cb42e667b65fc56`, but registration exited **1**:
+none of the supported marketplace-index paths existed. The subsequent
+marketplace listing contained only the built-in marketplace.
+
+Independent anonymous HTTPS requests to the same published branch returned:
+
+| Published path | Observed result |
+|---|---|
+| `.github/plugin/marketplace.json` | HTTP 404 |
+| `skills/index.json` | HTTP 404 |
+| `plugin.json` | HTTP 200, version `0.1.0` |
+
+Public visibility therefore does not yet make the reviewed **0.3.0** distribution
+available from `main`. This is a real failed remote registration, not the
+previously successful local Git-snapshot installation. Publishing the reviewed
+revision remains a maintainer action; this verification did not publish it.
+No remote plugin installation, first-use setup or model inference is claimed.
+
+A separate regression reproduced the frozen evaluation CLI exiting **1** with
+`ENOENT runtime/package.json`: `src/paths.ts` reads package metadata during
+module import, but evaluation preparation previously copied only four
+directories. New snapshots now also copy the exact `package.json`, preserving
+the module type and engine-version provenance. The original failing snapshot
+was retained; a fresh snapshot's compiled CLI successfully ran both `--help`
+and `catalog list` (45 services), using byte-identical package metadata.
+Its dependencies resolved through the repository ancestor, as in the
+evaluation harness; this is not another standalone package-install proof.
+
+All **five** focused evaluation-preparation/grading unit regressions passed,
+including the new real compiled-CLI smoke test. Strict checks of both touched
+TypeScript files and the generated-resource check passed. Only a filtered,
+preparation-only case was created: no delivered inference, benchmark,
+historical output or evidence was rerun or rewritten. The runtime payload
+remains `b6d0d3b1f9355b301df8745fab75d3ed11e0d4e8155062383293e47991a33ff3`;
+both previously delivered 0.3.0 ZIP hashes remain unchanged.
+
+New command receipts, anonymous HTTP responses, preserved release hashes and
+the before/after CLI proof are under session
+`files/public-marketplace-followup/`. Its separate review supplement contains
+only these new results and the targeted source correction, not another copy of
+the engine package, icon assets or historical comparison.
