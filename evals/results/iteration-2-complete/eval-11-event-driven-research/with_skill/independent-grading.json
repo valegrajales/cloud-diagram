@@ -1,0 +1,70 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independently validated the retained eval-11-event-driven-research\\with_skill\\outputs\\architecture.json with the permitted iteration-2-complete frozen cli.js and --json: exit 0, valid=true, iconCheck=false. This checked the saved model only and did not rerun authoring."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All six IDs/names/roles match. intake, workflow, events, stream and store retain power-platform.apps, power-platform.automate, azure.event-hubs, fabric.eventstream and fabric.eventhouse. Capture, approval/publish, buffering, ingestion and event-history persistence remain distinct. Only store has the explicitly supplied persists=true. No extra product, summary or processing/store responsibility is invented."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All three owner identities and the Research workspace boundary name/kind/workload owner match. researcher is consumer-owned; all five products workload-owned. Only stream/store belong to workspace; Power Platform/Event Hubs are not incorrectly placed inside it. Public-access settings and access mechanisms remain absent, not inferred."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All five operations match exactly: researcher -> intake request 'Submit study'; intake -> workflow request 'Request approval'; workflow -> events event 'Publish approved study'; events -> stream event 'Deliver study event'; stream -> store write 'Write event history'. Every access is logical, optional=false and no unprovided protocol is added."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview retains all six nodes/five edges/no groups and DOWN; data retains events/stream/store, consume/persist, workspace group and RIGHT. study preserves the five-step connected route submit -> approve -> publish -> consume -> persist and is selected only in overview. data correctly does not select a complete route whose first three steps are outside that projection."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Each boundary/component/relationship cites a specific brief-* record of kind=requirement with a statement matching the supplied brief. Relative sources inputs\\requirements.md and section fragments refer to the case brief, not an external reference. Remaining view/flow provenance is also recorded. No reference-only evidence is used; owners/views/flows cannot carry evidence properties in the schema."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "All supplied responsibilities, five directed operations, workspace scope and the complete study route are preserved.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Read the entire retained JSON and transcript against the allowed brief. Approval/publish, buffer, ingestion and persistence duties remain separate; the data projection contains only its required subset."
+    },
+    {
+      "claim": "Only stream and store occupy the workspace and only store has confirmed persistence configuration.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The actual memberships and config.persists=true match the explicit requirements. No unprovided product or public-access state appears."
+    },
+    {
+      "claim": "The original retained authoring run consulted only permitted resources and performed one successful validation.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified original process: transcript.md reports iteration-2 reads and command/results, but old files and raw tool events were not inspected. Authoring was not re-executed. Separate current validation confirms saved-model validity only, not historical counts, isolation, metrics or approval."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All six unchanged assertions pass substantively and do not distinguish these retained arms. Historical/relative provenance was assessed for actual requirement support, not rewritten to match the new corpus location.",
+    "observations": [
+      "The business Approval workflow is an authored component responsibility, not evidence that a human accepted this architecture or evaluation.",
+      "No real product-validator defect was observed. Graphics, deployment behavior and human sign-off remain unmeasured; retained runs were neither rewritten nor reauthored."
+    ]
+  }
+}

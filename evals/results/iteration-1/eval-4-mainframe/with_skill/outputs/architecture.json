@@ -1,0 +1,363 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mainframe",
+  "title": "Modernize mainframe data",
+  "purpose": "Describe the confirmed simulation of object-definition conversion, record extraction, ingestion, transformation and persistence without adding deployment or access assumptions.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "The confirmed On-premises systems and Azure subscription boundaries.",
+      "The seven confirmed components and seven directed operations.",
+      "The required overview and data views."
+    ],
+    "excluded": [
+      "Unlisted products, protocols, regions, redundancy, public-access settings and connections.",
+      "Deployment."
+    ]
+  },
+  "owners": [
+    { "id": "workload", "name": "Workload team" },
+    { "id": "platform", "name": "Platform team" },
+    { "id": "consumer", "name": "Consumers" }
+  ],
+  "evidence": [
+    {
+      "id": "req-scope",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "Confirmed simulation. Use only these facts. Unlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments."
+    },
+    {
+      "id": "req-owners",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "Owners: workload = Workload team; platform = Platform team; consumer = Consumers."
+    },
+    {
+      "id": "req-onprem",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "onprem: On-premises systems; type on-premises; owner workload."
+    },
+    {
+      "id": "req-azure",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "azure: Azure subscription; type subscription; owner workload."
+    },
+    {
+      "id": "req-source",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "source: Mainframe files and Db2; kind external; owner workload; scopes onprem; responsibility: Source objects and records."
+    },
+    {
+      "id": "req-conversion",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "conversion: Object conversion; kind application; owner workload; scopes onprem; responsibility: Convert object definitions, not ingestion."
+    },
+    {
+      "id": "req-runtime",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "runtime: Self-hosted runtime; kind application; owner workload; scopes onprem; responsibility: Extract source records."
+    },
+    {
+      "id": "req-adf",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "adf: Data ingestion; exact product azure.data-factory; owner workload; scopes azure; responsibility: Orchestrate ingestion."
+    },
+    {
+      "id": "req-transform",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "transform: Data transformation; exact product fabric.notebook; owner workload; scopes none; responsibility: Convert and transform records."
+    },
+    {
+      "id": "req-sql",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "sql: Relational target; exact product azure.sql-database; owner workload; scopes azure; responsibility: Persist migrated relational records. Configuration: {\"persists\":true}."
+    },
+    {
+      "id": "req-storage",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "storage: File target; exact product azure.storage; owner workload; scopes azure; responsibility: Persist migrated files. Configuration: {\"persists\":true}."
+    },
+    {
+      "id": "req-extract-definitions",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "extract-definitions: source -> conversion; conversion; Extract definitions; access logical; optional false."
+    },
+    {
+      "id": "req-create-objects",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "create-objects: conversion -> sql; conversion; Create target objects; access logical; optional false."
+    },
+    {
+      "id": "req-extract-records",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "extract-records: runtime -> source; read; Read records; access logical; optional false."
+    },
+    {
+      "id": "req-orchestrate",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "orchestrate: adf -> runtime; request; Orchestrate extraction; access logical; optional false."
+    },
+    {
+      "id": "req-ingest",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "ingest: adf -> transform; event; Transform records; access logical; optional false."
+    },
+    {
+      "id": "req-write-sql",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "write-sql: transform -> sql; write; Write relational data; access logical; optional false."
+    },
+    {
+      "id": "req-write-files",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "write-files: transform -> storage; write; Write file data; access logical; optional false."
+    },
+    {
+      "id": "req-overview",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "overview: overview, RIGHT; components [source, conversion, adf, transform, sql, storage]; groups [onprem, azure]; relationships [extract-definitions, create-objects, ingest, write-sql, write-files]."
+    },
+    {
+      "id": "req-data",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "data: data, DOWN; components [source, conversion, runtime, adf, transform, sql, storage]; groups [onprem, azure]; relationships [extract-definitions, create-objects, extract-records, orchestrate, ingest, write-sql, write-files]."
+    },
+    {
+      "id": "listed-reference",
+      "kind": "reference",
+      "source": "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/mainframe/modernize-mainframe-data-to-azure",
+      "statement": "Reference listed in requirements.md; not retrieved or used to establish additional solution facts."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "onprem",
+      "name": "On-premises systems",
+      "kind": "on-premises",
+      "owner": "workload",
+      "evidence": ["req-onprem"]
+    },
+    {
+      "id": "azure",
+      "name": "Azure subscription",
+      "kind": "subscription",
+      "owner": "workload",
+      "evidence": ["req-azure"]
+    }
+  ],
+  "components": [
+    {
+      "id": "source",
+      "name": "Mainframe files and Db2",
+      "kind": "external",
+      "role": "Source objects and records.",
+      "owner": "workload",
+      "memberships": ["onprem"],
+      "evidence": ["req-source"]
+    },
+    {
+      "id": "conversion",
+      "name": "Object conversion",
+      "kind": "application",
+      "role": "Convert object definitions, not ingestion.",
+      "owner": "workload",
+      "memberships": ["onprem"],
+      "evidence": ["req-conversion"]
+    },
+    {
+      "id": "runtime",
+      "name": "Self-hosted runtime",
+      "kind": "application",
+      "role": "Extract source records.",
+      "owner": "workload",
+      "memberships": ["onprem"],
+      "evidence": ["req-runtime"]
+    },
+    {
+      "id": "adf",
+      "name": "Data ingestion",
+      "kind": "service",
+      "service": "azure.data-factory",
+      "role": "Orchestrate ingestion.",
+      "owner": "workload",
+      "memberships": ["azure"],
+      "evidence": ["req-adf"],
+      "publicAccess": "unknown"
+    },
+    {
+      "id": "transform",
+      "name": "Data transformation",
+      "kind": "service",
+      "service": "fabric.notebook",
+      "role": "Convert and transform records.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["req-transform"],
+      "publicAccess": "unknown"
+    },
+    {
+      "id": "sql",
+      "name": "Relational target",
+      "kind": "service",
+      "service": "azure.sql-database",
+      "role": "Persist migrated relational records.",
+      "owner": "workload",
+      "memberships": ["azure"],
+      "evidence": ["req-sql"],
+      "publicAccess": "unknown",
+      "config": { "persists": true }
+    },
+    {
+      "id": "storage",
+      "name": "File target",
+      "kind": "service",
+      "service": "azure.storage",
+      "role": "Persist migrated files.",
+      "owner": "workload",
+      "memberships": ["azure"],
+      "evidence": ["req-storage"],
+      "publicAccess": "unknown",
+      "config": { "persists": true }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "extract-definitions",
+      "from": "source",
+      "to": "conversion",
+      "kind": "conversion",
+      "label": "Extract definitions",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-extract-definitions"]
+    },
+    {
+      "id": "create-objects",
+      "from": "conversion",
+      "to": "sql",
+      "kind": "conversion",
+      "label": "Create target objects",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-create-objects"]
+    },
+    {
+      "id": "extract-records",
+      "from": "runtime",
+      "to": "source",
+      "kind": "read",
+      "label": "Read records",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-extract-records"]
+    },
+    {
+      "id": "orchestrate",
+      "from": "adf",
+      "to": "runtime",
+      "kind": "request",
+      "label": "Orchestrate extraction",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-orchestrate"]
+    },
+    {
+      "id": "ingest",
+      "from": "adf",
+      "to": "transform",
+      "kind": "event",
+      "label": "Transform records",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-ingest"]
+    },
+    {
+      "id": "write-sql",
+      "from": "transform",
+      "to": "sql",
+      "kind": "write",
+      "label": "Write relational data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-write-sql"]
+    },
+    {
+      "id": "write-files",
+      "from": "transform",
+      "to": "storage",
+      "kind": "write",
+      "label": "Write file data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-write-files"]
+    }
+  ],
+  "flows": [
+    {
+      "id": "object-conversion",
+      "name": "Object-definition conversion",
+      "steps": ["extract-definitions", "create-objects"]
+    },
+    {
+      "id": "source-extraction",
+      "name": "Extraction orchestration",
+      "steps": ["orchestrate", "extract-records"]
+    },
+    {
+      "id": "relational-ingestion",
+      "name": "Record transformation and relational persistence",
+      "steps": ["ingest", "write-sql"]
+    },
+    {
+      "id": "file-ingestion",
+      "name": "Record transformation and file persistence",
+      "steps": ["ingest", "write-files"]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "Modernize mainframe data",
+      "question": "How are object definitions converted and transformed records persisted?",
+      "kind": "overview",
+      "nodes": ["source", "conversion", "adf", "transform", "sql", "storage"],
+      "edges": ["extract-definitions", "create-objects", "ingest", "write-sql", "write-files"],
+      "groups": ["onprem", "azure"],
+      "flows": ["object-conversion", "relational-ingestion", "file-ingestion"],
+      "direction": "RIGHT"
+    },
+    {
+      "id": "data",
+      "title": "Mainframe data operations",
+      "question": "How do conversion, extraction, orchestration, transformation and persistence connect?",
+      "kind": "data",
+      "nodes": ["source", "conversion", "runtime", "adf", "transform", "sql", "storage"],
+      "edges": ["extract-definitions", "create-objects", "extract-records", "orchestrate", "ingest", "write-sql", "write-files"],
+      "groups": ["onprem", "azure"],
+      "flows": ["object-conversion", "source-extraction", "relational-ingestion", "file-ingestion"],
+      "direction": "DOWN"
+    }
+  ]
+}

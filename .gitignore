@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.cache/
+output/
+coverage/
+*.tgz
+test-results/
+azure-diagram-workspace/

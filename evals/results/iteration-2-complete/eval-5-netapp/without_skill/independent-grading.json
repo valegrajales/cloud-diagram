@@ -1,0 +1,70 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independently validated the actual eval-5-netapp\\without_skill\\outputs\\architecture.json using the frozen cli.js validate command with --json: exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "Seven component IDs/names/roles match, with precisely the six supplied product IDs. files remains the single underlying ANF dataset and has config.persists=true. The OneLake shortcut references rather than duplicates files; the gateway initiates outbound connectivity; Databricks' S3A path bypasses OneLake; notebook derives tables without an invented destination product. No summary is required or added."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "Three owner declarations and all seven boundary names/kinds/parents match. Every boundary/component stays workload-owned. gateway/databricks/endpoint+files/writers retain their exact four subnet assignments; OneLake/notebook remain unscoped. No public-access state is supplied, so none is chosen merely because operations are private."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All nine operations preserve exact endpoints, kinds, labels, access and optionality. The logical shortcut association is distinct from gateway-originated outbound HTTPS. Gateway and alternative Databricks reads target endpoint, which reads files; VMs write files over NFS/SMB. Both peering directions and notebook -> OneLake read match. databricks-read alone is optional; all four supplied protocol strings are exact and absent elsewhere."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "Both view node/edge/group selections exactly match the brief, including peerings between displayed VNet groups. overview is DOWN and network RIGHT. Their union covers the full required graph. fabric-read=[gateway-read,endpoint-files] and s3a-read=[databricks-read,endpoint-files] connect correctly and are selected in both views."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every boundary cites brief-boundaries, component brief-components and relationship brief-operations; each is a requirement sourced to the supplied Markdown with matching facts. brief-owners and brief-views-and-routes support the remaining provenance. No reference-only evidence is used; owners/views/flows cannot contain evidence fields under the supplied schema."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "All confirmed topology, operations, persistence and requested read flows are represented.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Verified from the complete actual JSON and full transcript against the brief, including responsibilities, one dataset, optional S3A alternative, outbound gateway connection and subnet parentage. Current frozen validation independently succeeds."
+    },
+    {
+      "claim": "Unspecified public-access settings, products and protocols were not added.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "No publicAccess field or extra product exists. Protocols occur only on gateway-outbound, gateway-read, databricks-read and nfs-smb-write with the exact supplied values."
+    },
+    {
+      "claim": "The original run consulted exactly four allowed inputs and performed exactly one validation.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified historical claim: the saved narrative reports these actions but raw authoring events are not available. The separate current validation does not establish access isolation, original invocation counts, tokens, timings or human approval."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All six unchanged assertions pass with the same substantive standard as the with-skill arm. These broad assertions do not distinguish the pair.",
+    "observations": [
+      "Private reads do not imply disabled public access. The notebook's derived-table duty does not authorize an extra persistent store.",
+      "No product-validator defect was observed. Graphics, actual deployed connectivity and human acceptance are outside this review."
+    ]
+  }
+}

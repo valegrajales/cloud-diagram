@@ -1,0 +1,94 @@
+{
+  "eval_id": 4,
+  "eval_name": "mainframe",
+  "arm": "with_skill",
+  "independent": true,
+  "blinded": false,
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent replay of the frozen runtime validator on this outputs\\architecture.json exited 0 with valid:true and iconCheck:false. The replay confirms the saved model, independently of the transcript's claimed original invocation. It does not constitute icon/render checking or human approval."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "Exactly seven components match the brief, with only the four specified products azure.data-factory, fabric.notebook, azure.sql-database and azure.storage. conversion remains an application with role 'Convert object definitions, not ingestion.' runtime separately has 'Extract source records.' adf orchestrates ingestion; transform converts/transforms records. Only sql and storage have config.persists:true and retain the distinct relational-record/file persistence roles. There are no summary/member lists or inferred products for source, conversion or runtime."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "The owner names/IDs are retained. Both boundaries and all seven components have owner workload. source, conversion and runtime are in onprem; adf, sql and storage are in azure; transform.memberships=[] rather than an invented Azure/network location. onprem remains kind:on-premises and azure kind:subscription, with no added parents or network groups. The four product components use publicAccess:'unknown'; none is asserted public or private based on product identity."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All seven relationships match the original tuples: source->conversion conversion/'Extract definitions'; conversion->sql conversion/'Create target objects'; runtime->source read/'Read records'; adf->runtime request/'Orchestrate extraction'; adf->transform event/'Transform records'; transform->sql write/'Write relational data'; transform->storage write/'Write file data'. All are logical with optional:false and no protocol. The runtime read is not reversed to follow a data-motion arrow, and object conversion is not mislabeled as ingestion."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview exactly preserves the six requested nodes, two groups, five edges and RIGHT direction; data preserves all seven nodes, two groups, seven edges and DOWN direction. Their union covers the required graph. The brief names no flows. This run additionally defines four connected presentation paths: object-conversion, source-extraction, relational-ingestion and file-ingestion, using only existing operations. This assertion passes for preservation/coverage of the requested selections; it must not be read as confirmation that those extra named routes were requested."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All 16 evidence-bearing entities (2 boundaries, 7 components, 7 relationships) link to corresponding req-* requirement records from requirements.md. These include the explicit 'not ingestion' responsibility and both persistence facts. listed-reference is reference-only and does not support entity facts by itself. Owners and the two required views match the brief directly. The schema gives flows/views no evidence field; the four extra flow groupings are derivations of cited edges, not separately confirmed route requirements."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "Object-definition conversion is separate from record extraction and ingestion, and the read remains runtime->source.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "conversion.role='Convert object definitions, not ingestion.' runtime.role='Extract source records.' The conversion edges use kind:conversion; extract-records.from='runtime', to='source', kind='read'."
+    },
+    {
+      "claim": "Transformation has no boundary membership and persistence is recorded only on the two confirmed targets.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "transform.memberships=[]; only sql.config and storage.config contain persists:true. No additional product, hosting variant, protocol or network boundary was added."
+    },
+    {
+      "claim": "Existing connected operations were grouped into flows without adding relationships.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "All seven relationship IDs/tuples match requirements.md. The four added flow step arrays are connected subsequences of those relationships: extract-definitions/create-objects; orchestrate/extract-records; ingest/write-sql; ingest/write-files. Their names/grouping are not supplied by the brief, so they are author-derived presentation detail rather than independently confirmed flows."
+    },
+    {
+      "claim": "The saved model passes the frozen validator.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Independent validation of this exact file returned valid:true, iconCheck:false and exit 0."
+    },
+    {
+      "claim": "A failed registered-skill load was followed by successful direct reads of the requested skill and contract, with otherwise restricted reads and writes.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverifiable historical sequence: transcript.md explicitly reports 'Skill \"azure-diagram\" not found.' and direct-read recovery, but no raw tool events are available. The final model can be evaluated without assuming that account is independently audited."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "reason": "Test the negative responsibility 'Convert object definitions, not ingestion' and separation of source-record extraction from orchestration. Equal node/product/edge fields could coexist with a materially wrong role description. This saved model preserves the distinction."
+      },
+      {
+        "assertion": "The requested view selections and connected flows are preserved and cover the required graph.",
+        "reason": "This case has no requested named flows, but this run adds four connected flow groupings. The assertion checks preservation/coverage, not whether surplus paths are permitted. Clarify derived presentation paths versus source-confirmed routes; an empty flows array is valid for this brief. No new graph edge or product is introduced here."
+      },
+      {
+        "assertion": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+        "reason": "Distinguish evidence-bearing boundaries/components/relationships from flows, views and owners, which lack such fields. Requirement citations must entail the actual fact; they do not automatically make author-created route names confirmed."
+      }
+    ],
+    "overall": "All requested facts and six assertions are preserved. There is a noncritical confirmed-only scope caveat: four unrequested, graph-derived presentation flows are saved without being distinguished in the model as derivations. This is not an invented product, connection or record-processing responsibility."
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent frozen cli.js validate of eval-6-fabric-bi\\with_skill\\outputs\\architecture.json with --json returned exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All 12 IDs/names/roles and eleven exact product IDs match. Pipeline and eventstream retain distinct batch/independent event duties; notebook transforms lakehouse data; semantic models measures and Power BI queries it. lakehouse, warehouse and eventhouse each retain persists=true with their different data responsibilities. OneLake remains unified logical storage; no extra target, summary or product is invented."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "The four Ingest/Store/Process/Serve boundaries stay kind=functional and workload-owned, not subnets. Exact memberships match: pipeline/eventstream ingest; OneLake/lakehouse/warehouse/eventhouse store; notebook process; semantic/powerbi serve; source/entra/users unscoped. Entra belongs to platform and users to consumer; remaining components to workload. No public-access setting or private mechanism is selected."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All 12 exact operations match, including pipeline -> source read, pipeline -> lakehouse write, two storage associations to OneLake, optional source -> eventstream event, eventstream -> eventhouse write, notebook read/write, semantic -> warehouse read, powerbi -> semantic read, users -> powerbi request and independent users -> entra identity. All access=logical; only events is optional. No protocol was supplied or added."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview, storage and realtime retain exactly the requested node/edge/group selections and DOWN direction, collectively covering every component and operation. bi-query follows users -> powerbi -> semantic -> warehouse through the exact three edges; realtime-path connects source -> eventstream -> eventhouse and is selected in realtime. serve-stage remains defined/used but is not a displayed group, exactly as requested, not a coverage omission to repair."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every boundary, component and relationship cites evidence brief, kind=requirement, sourced to the supplied requirements.md. Its statement identifies the confirmed ownership, responsibilities, configuration, operations and views; actual facts were checked against that file. No reference-only evidence is used. Owner/view/flow records cannot carry evidence in the frozen schema."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "Four functional stages, twelve components/operations, three specified views and two named routes are preserved.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Read the entire model and transcript against the brief, including platform-owned identity, three explicit persistent stores, optional CDC events, operation initiation direction and exact view selections."
+    },
+    {
+      "claim": "Unspecified deployment details and additional connections were omitted.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "There are no invented subnets, protocols, public-access choices or eventhouse-to-BI connection. Functional stage membership is not represented as a network constraint."
+    },
+    {
+      "claim": "Only permitted files were read and one validation invocation occurred during authoring.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified original process: transcript.md describes these actions and a passing command, without raw execution events. This review independently establishes current validity only, not invocation history, isolation, metrics or approval."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Future coverage checks should honor requested view projections rather than require every defined boundary as a visible group. serve-stage has legitimate membership but is intentionally omitted from the requested group selections; adding it would change the brief."
+      }
+    ],
+    "overall": "All six unchanged assertions pass. The broad requirement citation is sufficient under this rubric, though less granular than the other arm. No score advantage is justified for either evidence style.",
+    "observations": [
+      "Batch and real-time branches, read initiation, storage associations and distinct owners were inspected beyond schema validity.",
+      "The six assertions do not discriminate this successful pair. No actual product-validator defect was observed. Graphics, deployment and human acceptance are unmeasured."
+    ]
+  }
+}

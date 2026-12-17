@@ -1,0 +1,524 @@
+{
+  "schemaVersion": "1.0",
+  "id": "fabric-bi",
+  "title": "Enterprise BI with Microsoft Fabric",
+  "purpose": "Describe the confirmed components, functional stages, directed operations, BI query route and independent real-time ingestion route.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "Confirmed SQL source, batch ingestion and transformation, real-time ingestion, storage, BI serving and business-user identity",
+      "The specified overview, storage and realtime views and the bi-query and realtime-path flows"
+    ],
+    "excluded": [
+      "Unlisted products, owners and connections",
+      "Unspecified protocols, regions, redundancy and public-access settings",
+      "Deployments"
+    ]
+  },
+  "owners": [
+    { "id": "workload", "name": "Workload team" },
+    { "id": "platform", "name": "Platform team" },
+    { "id": "consumer", "name": "Consumers" }
+  ],
+  "evidence": [
+    {
+      "id": "owners-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "Owners: workload = Workload team; platform = Platform team; consumer = Consumers."
+    },
+    {
+      "id": "stages-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "ingest-stage: Ingest; store-stage: Store; process-stage: Process; serve-stage: Serve. Each is a functional boundary owned by workload."
+    },
+    {
+      "id": "source-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "source: SQL data source; exact product azure.sql-database; owner workload; scopes none; responsibility: Provide business data."
+    },
+    {
+      "id": "pipeline-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "pipeline: Batch ingestion; exact product fabric.pipeline; owner workload; scopes ingest-stage; responsibility: Load batch changes."
+    },
+    {
+      "id": "eventstream-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "eventstream: Real-time ingestion; exact product fabric.eventstream; owner workload; scopes ingest-stage; responsibility: Ingest events independently."
+    },
+    {
+      "id": "onelake-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "onelake: OneLake storage; exact product fabric.onelake; owner workload; scopes store-stage; responsibility: Unified logical storage."
+    },
+    {
+      "id": "lakehouse-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "lakehouse: Lakehouse tables; exact product fabric.lakehouse; owner workload; scopes store-stage; responsibility: Persist batch tables; config.persists is true."
+    },
+    {
+      "id": "warehouse-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "warehouse: Enterprise warehouse; exact product fabric.warehouse; owner workload; scopes store-stage; responsibility: Persist dimensional data; config.persists is true."
+    },
+    {
+      "id": "eventhouse-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "eventhouse: Eventhouse events; exact product fabric.eventhouse; owner workload; scopes store-stage; responsibility: Persist real-time events; config.persists is true."
+    },
+    {
+      "id": "notebook-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "notebook: Batch transformation; exact product fabric.notebook; owner workload; scopes process-stage; responsibility: Transform lakehouse data."
+    },
+    {
+      "id": "semantic-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "semantic: BI semantic model; exact product fabric.semantic-model; owner workload; scopes serve-stage; responsibility: Model enterprise measures."
+    },
+    {
+      "id": "powerbi-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "powerbi: Business reports; exact product power-bi; owner workload; scopes serve-stage; responsibility: Query the semantic model."
+    },
+    {
+      "id": "entra-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "entra: BI identity; exact product entra.id; owner platform; scopes none; responsibility: Authenticate business users."
+    },
+    {
+      "id": "users-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "users: Business users; kind actor; owner consumer; scopes none; responsibility: View reports."
+    },
+    {
+      "id": "extract-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "extract: pipeline -> source; read; Read changed rows; access logical; optional false."
+    },
+    {
+      "id": "load-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "load: pipeline -> lakehouse; write; Load batch tables; access logical; optional false."
+    },
+    {
+      "id": "lakehouse-storage-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "lakehouse-storage: lakehouse -> onelake; association; OneLake storage; access logical; optional false."
+    },
+    {
+      "id": "warehouse-storage-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "warehouse-storage: warehouse -> onelake; association; OneLake storage; access logical; optional false."
+    },
+    {
+      "id": "events-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "events: source -> eventstream; event; Emit CDC events; access logical; optional true."
+    },
+    {
+      "id": "store-events-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "store-events: eventstream -> eventhouse; write; Persist event stream; access logical; optional false."
+    },
+    {
+      "id": "transform-read-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "transform-read: notebook -> lakehouse; read; Read batch tables; access logical; optional false."
+    },
+    {
+      "id": "transform-write-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "transform-write: notebook -> warehouse; write; Write dimensions; access logical; optional false."
+    },
+    {
+      "id": "model-read-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "model-read: semantic -> warehouse; read; Read dimensions; access logical; optional false."
+    },
+    {
+      "id": "report-query-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "report-query: powerbi -> semantic; read; Query measures; access logical; optional false."
+    },
+    {
+      "id": "view-report-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "view-report: users -> powerbi; request; View reports; access logical; optional false."
+    },
+    {
+      "id": "identity-brief",
+      "kind": "requirement",
+      "source": "requirements.md",
+      "statement": "identity: users -> entra; identity; Authenticate; access logical; optional false."
+    },
+    {
+      "id": "reference-scenario",
+      "kind": "reference",
+      "source": "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/analytics/enterprise-bi-microsoft-fabric",
+      "statement": "The confirmed simulation cites the Enterprise BI with Microsoft Fabric scenario as a reference."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "ingest-stage",
+      "name": "Ingest",
+      "kind": "functional",
+      "owner": "workload",
+      "evidence": ["stages-brief"]
+    },
+    {
+      "id": "store-stage",
+      "name": "Store",
+      "kind": "functional",
+      "owner": "workload",
+      "evidence": ["stages-brief"]
+    },
+    {
+      "id": "process-stage",
+      "name": "Process",
+      "kind": "functional",
+      "owner": "workload",
+      "evidence": ["stages-brief"]
+    },
+    {
+      "id": "serve-stage",
+      "name": "Serve",
+      "kind": "functional",
+      "owner": "workload",
+      "evidence": ["stages-brief"]
+    }
+  ],
+  "components": [
+    {
+      "id": "source",
+      "name": "SQL data source",
+      "kind": "service",
+      "service": "azure.sql-database",
+      "role": "Provide business data",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["source-brief"],
+      "publicAccess": "unknown"
+    },
+    {
+      "id": "pipeline",
+      "name": "Batch ingestion",
+      "kind": "service",
+      "service": "fabric.pipeline",
+      "role": "Load batch changes",
+      "owner": "workload",
+      "memberships": ["ingest-stage"],
+      "evidence": ["pipeline-brief"],
+      "publicAccess": "unknown"
+    },
+    {
+      "id": "eventstream",
+      "name": "Real-time ingestion",
+      "kind": "service",
+      "service": "fabric.eventstream",
+      "role": "Ingest events independently",
+      "owner": "workload",
+      "memberships": ["ingest-stage"],
+      "evidence": ["eventstream-brief"],
+      "publicAccess": "unknown"
+    },
+    {
+      "id": "onelake",
+      "name": "OneLake storage",
+      "kind": "service",
+      "service": "fabric.onelake",
+      "role": "Unified logical storage",
+      "owner": "workload",
+      "memberships": ["store-stage"],
+      "evidence": ["onelake-brief"],
+      "publicAccess": "unknown"
+    },
+    {
+      "id": "lakehouse",
+      "name": "Lakehouse tables",
+      "kind": "service",
+      "service": "fabric.lakehouse",
+      "role": "Persist batch tables",
+      "owner": "workload",
+      "memberships": ["store-stage"],
+      "evidence": ["lakehouse-brief"],
+      "publicAccess": "unknown",
+      "config": { "persists": true }
+    },
+    {
+      "id": "warehouse",
+      "name": "Enterprise warehouse",
+      "kind": "service",
+      "service": "fabric.warehouse",
+      "role": "Persist dimensional data",
+      "owner": "workload",
+      "memberships": ["store-stage"],
+      "evidence": ["warehouse-brief"],
+      "publicAccess": "unknown",
+      "config": { "persists": true }
+    },
+    {
+      "id": "eventhouse",
+      "name": "Eventhouse events",
+      "kind": "service",
+      "service": "fabric.eventhouse",
+      "role": "Persist real-time events",
+      "owner": "workload",
+      "memberships": ["store-stage"],
+      "evidence": ["eventhouse-brief"],
+      "publicAccess": "unknown",
+      "config": { "persists": true }
+    },
+    {
+      "id": "notebook",
+      "name": "Batch transformation",
+      "kind": "service",
+      "service": "fabric.notebook",
+      "role": "Transform lakehouse data",
+      "owner": "workload",
+      "memberships": ["process-stage"],
+      "evidence": ["notebook-brief"],
+      "publicAccess": "unknown"
+    },
+    {
+      "id": "semantic",
+      "name": "BI semantic model",
+      "kind": "service",
+      "service": "fabric.semantic-model",
+      "role": "Model enterprise measures",
+      "owner": "workload",
+      "memberships": ["serve-stage"],
+      "evidence": ["semantic-brief"],
+      "publicAccess": "unknown"
+    },
+    {
+      "id": "powerbi",
+      "name": "Business reports",
+      "kind": "service",
+      "service": "power-bi",
+      "role": "Query the semantic model",
+      "owner": "workload",
+      "memberships": ["serve-stage"],
+      "evidence": ["powerbi-brief"],
+      "publicAccess": "unknown"
+    },
+    {
+      "id": "entra",
+      "name": "BI identity",
+      "kind": "service",
+      "service": "entra.id",
+      "role": "Authenticate business users",
+      "owner": "platform",
+      "memberships": [],
+      "evidence": ["entra-brief"],
+      "publicAccess": "unknown"
+    },
+    {
+      "id": "users",
+      "name": "Business users",
+      "kind": "actor",
+      "role": "View reports",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": ["users-brief"]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "extract",
+      "from": "pipeline",
+      "to": "source",
+      "kind": "read",
+      "label": "Read changed rows",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["extract-brief"]
+    },
+    {
+      "id": "load",
+      "from": "pipeline",
+      "to": "lakehouse",
+      "kind": "write",
+      "label": "Load batch tables",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["load-brief"]
+    },
+    {
+      "id": "lakehouse-storage",
+      "from": "lakehouse",
+      "to": "onelake",
+      "kind": "association",
+      "label": "OneLake storage",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["lakehouse-storage-brief"]
+    },
+    {
+      "id": "warehouse-storage",
+      "from": "warehouse",
+      "to": "onelake",
+      "kind": "association",
+      "label": "OneLake storage",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["warehouse-storage-brief"]
+    },
+    {
+      "id": "events",
+      "from": "source",
+      "to": "eventstream",
+      "kind": "event",
+      "label": "Emit CDC events",
+      "access": "logical",
+      "optional": true,
+      "evidence": ["events-brief"]
+    },
+    {
+      "id": "store-events",
+      "from": "eventstream",
+      "to": "eventhouse",
+      "kind": "write",
+      "label": "Persist event stream",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["store-events-brief"]
+    },
+    {
+      "id": "transform-read",
+      "from": "notebook",
+      "to": "lakehouse",
+      "kind": "read",
+      "label": "Read batch tables",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["transform-read-brief"]
+    },
+    {
+      "id": "transform-write",
+      "from": "notebook",
+      "to": "warehouse",
+      "kind": "write",
+      "label": "Write dimensions",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["transform-write-brief"]
+    },
+    {
+      "id": "model-read",
+      "from": "semantic",
+      "to": "warehouse",
+      "kind": "read",
+      "label": "Read dimensions",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["model-read-brief"]
+    },
+    {
+      "id": "report-query",
+      "from": "powerbi",
+      "to": "semantic",
+      "kind": "read",
+      "label": "Query measures",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["report-query-brief"]
+    },
+    {
+      "id": "view-report",
+      "from": "users",
+      "to": "powerbi",
+      "kind": "request",
+      "label": "View reports",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["view-report-brief"]
+    },
+    {
+      "id": "identity",
+      "from": "users",
+      "to": "entra",
+      "kind": "identity",
+      "label": "Authenticate",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["identity-brief"]
+    }
+  ],
+  "flows": [
+    {
+      "id": "bi-query",
+      "name": "BI query",
+      "steps": ["view-report", "report-query", "model-read"]
+    },
+    {
+      "id": "realtime-path",
+      "name": "Real-time path",
+      "steps": ["events", "store-events"]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "Enterprise BI overview",
+      "question": "How do batch ingestion, transformation and business-user queries relate?",
+      "kind": "overview",
+      "nodes": ["source", "pipeline", "lakehouse", "notebook", "warehouse", "semantic", "powerbi", "users"],
+      "edges": ["extract", "load", "transform-read", "transform-write", "model-read", "report-query", "view-report"],
+      "groups": [],
+      "flows": ["bi-query"],
+      "direction": "DOWN"
+    },
+    {
+      "id": "storage",
+      "title": "Storage and batch transformation",
+      "question": "Which components load, persist and transform batch data, and how do the storage associations relate to OneLake?",
+      "kind": "data",
+      "nodes": ["pipeline", "lakehouse", "warehouse", "onelake", "notebook"],
+      "edges": ["load", "lakehouse-storage", "warehouse-storage", "transform-read", "transform-write"],
+      "groups": ["ingest-stage", "store-stage", "process-stage"],
+      "flows": [],
+      "direction": "DOWN"
+    },
+    {
+      "id": "realtime",
+      "title": "Real-time ingestion and business-user identity",
+      "question": "What is the independent event-ingestion route, and how do business users view reports and authenticate?",
+      "kind": "data",
+      "nodes": ["source", "eventstream", "eventhouse", "users", "powerbi", "entra"],
+      "edges": ["events", "store-events", "view-report", "identity"],
+      "groups": [],
+      "flows": ["realtime-path"],
+      "direction": "DOWN"
+    }
+  ]
+}

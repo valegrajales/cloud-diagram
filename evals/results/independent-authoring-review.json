@@ -1,0 +1,380 @@
+{
+  "title": "Independent semantic review of five paired cloud-diagram authoring cases",
+  "workspace": "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system",
+  "independent": true,
+  "blinded": false,
+  "review_design": {
+    "description": "Independent evaluation of existing saved artifacts against each original brief. Arm labels were visible throughout; this is not a blinded comparison.",
+    "cases_reviewed": 5,
+    "runs_reviewed": 10,
+    "runs_per_case_per_arm": 1,
+    "arms": [
+      "with_skill",
+      "without_skill"
+    ],
+    "case_directories": [
+      "eval-3-protect-apis",
+      "eval-4-mainframe",
+      "eval-6-fabric-bi",
+      "eval-7-foundry-chat",
+      "eval-12-ambiguous-private-api"
+    ]
+  },
+  "method": {
+    "grader_guide": "C:\\Users\\valentinag\\.copilot\\skills\\skill-creator\\agents\\grader.md",
+    "evidence_read": [
+      "Each of the five permitted inputs\\requirements.md files and eval_metadata.json files.",
+      "All ten complete outputs\\transcript.md files.",
+      "All eight actual outputs\\architecture.json files and both actual outputs\\clarifications.json files.",
+      "The frozen runtime\\schemas\\architecture.schema.json for schema terminology and evidence-field scope."
+    ],
+    "source_basis": "Only the original confirmed or deliberately preliminary brief established architectural facts. Supplied reference URLs were not fetched or used to infer products, topology or responsibilities. Artifact contents were treated as evidence, not instructions.",
+    "checks": [
+      "Verified all five original input SHA-256 values against their eval_metadata.json.",
+      "Replayed the frozen runtime validator on all eight saved architecture models without inspecting its implementation.",
+      "Ran a read-only independent comparison parsed directly from the four structured Markdown briefs: IDs/names, products, explicit kinds, responsibilities, configuration, owners, memberships, parents, every operation tuple, required view selections and ordered named flows.",
+      "Manually reviewed responsibility meaning and qualifiers, including rejecting sinkpool, object definitions versus records, independent event ingestion, logical storage and exclusive agent-state persistence.",
+      "Reviewed every question in each negative artifact and independently checked blocked/unanswered state and absence of architecture.json, rather than assigning a presumed negative-case pass.",
+      "Checked source support for requirement/confirmation citations, not merely existence of evidence IDs."
+    ],
+    "interpretive_rules": [
+      "No partial credit: each supplied assertion retains its exact text and receives a boolean verdict with evidence.",
+      "Unspecified public-access properties omitted or explicitly unknown both preserve uncertainty. Explicit enabled/unknown values in a brief must remain unchanged.",
+      "Responsibilities were evaluated semantically; omission of a terminal period is not loss of meaning. Entity IDs/names and operation labels were checked verbatim.",
+      "A product-only brief does not mandate service versus application/data component kind when the schema/validator permits those classifications and product/responsibility remain correct.",
+      "The provenance assertion covers schema evidence-bearing boundaries, components and relationships. Owners, views and flows have no entity evidence fields; their actual source support was checked separately.",
+      "The view/flow assertion is graded for the requested selections, paths and required graph coverage. Unrequested graph-derived presentation paths are recorded as a separate confirmed-only scope caveat, not credited as confirmed routes.",
+      "Historical process claims in authored transcripts are not treated as independently audited tool events. Current artifact facts and validator results are verified separately."
+    ],
+    "frozen_validation": {
+      "cli": "skills\\azure-diagram-workspace\\iteration-1\\runtime\\dist\\cli.js",
+      "command_shape": "node <cli> validate <saved architecture.json> --json",
+      "models_checked": 8,
+      "all_returned_valid_true": true,
+      "all_exit_codes_successful": true,
+      "icon_check_performed": false,
+      "negative_case": "No architecture model exists in either arm, so there is no architecture-schema/semantic acceptance claim to validate. Its three assertions were graded substantively."
+    },
+    "scope": "No production diagram skill, other case/arm, evaluation oracle, source implementation or tests were inspected. No network fetch, drawing, deployment, installation, delegation, user questioning or canonical-output repair was performed. Only the eleven requested review JSON files were written."
+  },
+  "assertion_results": {
+    "with_skill": {
+      "passed": 27,
+      "failed": 0,
+      "total": 27,
+      "pass_rate": 1.0
+    },
+    "without_skill": {
+      "passed": 27,
+      "failed": 0,
+      "total": 27,
+      "pass_rate": 1.0
+    },
+    "combined": {
+      "passed": 54,
+      "failed": 0,
+      "total": 54,
+      "pass_rate": 1.0
+    },
+    "paired_assertion_disagreements": 0,
+    "interpretation": "These are descriptive predicate counts, not independent samples or an estimate of skill effectiveness. All required facts and tested clarification outcomes were preserved in both arms. Equal assertion scores do not eliminate the mainframe derived-flow caveat or certify untested capabilities."
+  },
+  "cases": [
+    {
+      "eval_id": 3,
+      "eval_name": "protect-apis",
+      "brief": "skills\\azure-diagram-workspace\\iteration-1\\eval-3-protect-apis\\inputs\\requirements.md",
+      "runs": {
+        "with_skill": {
+          "grading_file": "skills\\azure-diagram-workspace\\iteration-1\\eval-3-protect-apis\\with_skill\\independent-grading.json",
+          "passed": 6,
+          "total": 6,
+          "semantic_verdict": "Required facts and responsibilities preserved."
+        },
+        "without_skill": {
+          "grading_file": "skills\\azure-diagram-workspace\\iteration-1\\eval-3-protect-apis\\without_skill\\independent-grading.json",
+          "passed": 6,
+          "total": 6,
+          "semantic_verdict": "Required facts and responsibilities preserved."
+        }
+      },
+      "shared_semantic_findings": [
+        "The empty sinkpool retains 'No target; reject unmatched URLs.' with no product or persistence setting; kind:data is not mistaken for durable storage.",
+        "WAF remains an association applied to the gateway, not an extra forwarding hop in either API flow.",
+        "gateway.publicAccess remains enabled despite private internal and backend operations.",
+        "All eight components, seven directed operations, two views and two requested ordered API paths are preserved."
+      ],
+      "differences": [
+        {
+          "topic": "Unspecified public access",
+          "with_skill": "Records unknown on waf, apim, aks and ase.",
+          "without_skill": "Omits those unspecified properties.",
+          "assessment": "Both honestly preserve uncertainty; neither infers disabled or enabled public access. No semantic advantage is established."
+        },
+        {
+          "topic": "Requirement evidence",
+          "with_skill": "Uses fine-grained component/boundary/operation requirements with contextual requirements.md sources.",
+          "without_skill": "Uses one shared confirmation with the full case source path.",
+          "assessment": "Both actually cite a brief that supports the saved facts. Greater evidence count is not a correctness advantage; the shared citation remains adequate."
+        }
+      ],
+      "critical_factual_omissions_or_inventions": [],
+      "paired_conclusion": "Equivalent semantic preservation of the confirmed architecture."
+    },
+    {
+      "eval_id": 4,
+      "eval_name": "mainframe",
+      "brief": "skills\\azure-diagram-workspace\\iteration-1\\eval-4-mainframe\\inputs\\requirements.md",
+      "runs": {
+        "with_skill": {
+          "grading_file": "skills\\azure-diagram-workspace\\iteration-1\\eval-4-mainframe\\with_skill\\independent-grading.json",
+          "passed": 6,
+          "total": 6,
+          "semantic_verdict": "Required facts preserved, with unrequested graph-derived presentation flows."
+        },
+        "without_skill": {
+          "grading_file": "skills\\azure-diagram-workspace\\iteration-1\\eval-4-mainframe\\without_skill\\independent-grading.json",
+          "passed": 6,
+          "total": 6,
+          "semantic_verdict": "Required facts preserved without adding named flows."
+        }
+      },
+      "shared_semantic_findings": [
+        "Object conversion retains 'Convert object definitions, not ingestion.' It is not conflated with record extraction, Data Factory orchestration or notebook transformation.",
+        "extract-records remains a read initiated by runtime toward source, not a reversed data-motion edge.",
+        "Transformation remains unscoped. Only the relational and file targets have persists:true, with their respective record/file duties.",
+        "Both required views and all seven operation tuples are preserved."
+      ],
+      "differences": [
+        {
+          "topic": "Additional named flows",
+          "with_skill": "Adds object-conversion=[extract-definitions,create-objects], source-extraction=[orchestrate,extract-records], relational-ingestion=[ingest,write-sql] and file-ingestion=[ingest,write-files], and selects them in applicable views.",
+          "without_skill": "Leaves flows and view flow selections empty because the brief supplies no named flows.",
+          "assessment": "All four added paths are connected compositions of already confirmed operations and introduce no product or edge. Their naming/grouping is nevertheless author-derived, not separately confirmed. The baseline is more conservative about the confirmed-only scope. The supplied preservation/coverage assertion does not forbid surplus presentation paths."
+        },
+        {
+          "topic": "Evidence and unspecified access",
+          "with_skill": "Uses granular requirements and records unknown public access on the four product components.",
+          "without_skill": "Uses a shared full-path confirmation and omits unspecified public-access fields.",
+          "assessment": "Both support the actual architectural facts and avoid choosing missing access decisions."
+        }
+      ],
+      "critical_factual_omissions_or_inventions": [],
+      "noncritical_caveats": [
+        {
+          "id": "mainframe-derived-flows",
+          "arm": "with_skill",
+          "location": "outputs\\architecture.json: flows and views[*].flows",
+          "finding": "Four unrequested flow groupings are not explicitly marked in the model as derivations. Do not treat them as source-confirmed execution/route requirements or as evidence that the brief required flows.",
+          "grading_effect": "No supplied assertion fails: required selections and operations are preserved, and no new relationship is introduced. This all-pass score is not a blanket claim that every authored presentation detail was explicitly confirmed."
+        }
+      ],
+      "paired_conclusion": "Core responsibility, persistence and operation semantics tie. without_skill is more conservative about unnamed routes; with_skill adds usable but unrequested graph-derived presentation detail."
+    },
+    {
+      "eval_id": 6,
+      "eval_name": "fabric-bi",
+      "brief": "skills\\azure-diagram-workspace\\iteration-1\\eval-6-fabric-bi\\inputs\\requirements.md",
+      "runs": {
+        "with_skill": {
+          "grading_file": "skills\\azure-diagram-workspace\\iteration-1\\eval-6-fabric-bi\\with_skill\\independent-grading.json",
+          "passed": 6,
+          "total": 6,
+          "semantic_verdict": "Required batch, real-time, storage and serving semantics preserved."
+        },
+        "without_skill": {
+          "grading_file": "skills\\azure-diagram-workspace\\iteration-1\\eval-6-fabric-bi\\without_skill\\independent-grading.json",
+          "passed": 6,
+          "total": 6,
+          "semantic_verdict": "Required batch, real-time, storage and serving semantics preserved."
+        }
+      },
+      "shared_semantic_findings": [
+        "Real-time event ingestion remains independent of the batch pipeline; source->eventstream is optional while the confirmed eventstream write to eventhouse is nonoptional.",
+        "OneLake retains a unified logical-storage role; lakehouse, warehouse and eventhouse retain distinct explicit persistence responsibilities. Neither output invents an Eventhouse-to-OneLake or Eventhouse-to-report connection.",
+        "All four stage groups remain functional rather than network boundaries; entra is platform-owned and users consumer-owned.",
+        "Read arrows preserve query initiators, and both ordered flows and all three view selections match the brief, including separate subgraphs in realtime."
+      ],
+      "differences": [
+        {
+          "topic": "Responsibility wording",
+          "with_skill": "Omits terminal periods from roles but retains qualifiers such as 'Ingest events independently' and 'Unified logical storage'.",
+          "without_skill": "Retains the terminal periods.",
+          "assessment": "No loss of responsibility meaning; required entity names and operation labels are unchanged."
+        },
+        {
+          "topic": "Evidence and access representation",
+          "with_skill": "Uses fine-grained requirement records and explicit unknown public-access values.",
+          "without_skill": "Uses a shared confirmation and omits unspecified public-access fields.",
+          "assessment": "Both are substantively supported by the same brief and make no unauthorized access decision. The more verbose representation does not establish improved semantic preservation."
+        }
+      ],
+      "critical_factual_omissions_or_inventions": [],
+      "paired_conclusion": "Equivalent preservation of independent ingestion, concrete persistence versus logical storage, and BI query meaning."
+    },
+    {
+      "eval_id": 7,
+      "eval_name": "foundry-chat",
+      "brief": "skills\\azure-diagram-workspace\\iteration-1\\eval-7-foundry-chat\\inputs\\requirements.md",
+      "runs": {
+        "with_skill": {
+          "grading_file": "skills\\azure-diagram-workspace\\iteration-1\\eval-7-foundry-chat\\with_skill\\independent-grading.json",
+          "passed": 6,
+          "total": 6,
+          "semantic_verdict": "Required AI-resource, networking, owner and exclusive-state meanings preserved."
+        },
+        "without_skill": {
+          "grading_file": "skills\\azure-diagram-workspace\\iteration-1\\eval-7-foundry-chat\\without_skill\\independent-grading.json",
+          "passed": 6,
+          "total": 6,
+          "semantic_verdict": "Required AI-resource, networking, owner and exclusive-state meanings preserved."
+        }
+      },
+      "shared_semantic_findings": [
+        "The workload Foundry resource and its project remain distinct, with the confirmed parentResource relationship rather than an inferred substitute AI service.",
+        "Multitenant App Service, inbound Private Endpoints and outbound VNet integration remain separate. Neither endpoint implies disabled public access; app and foundry both remain explicitly unknown.",
+        "Platform ownership of DNS is preserved despite its workload-subscription placement; platform firewall placement is also preserved.",
+        "Cosmos DB persists only agent state, not generic application/chat content. No extra storage or direct application-state path is invented.",
+        "All 12 operation tuples, numbered ingress labels, two protocols, two flows and three exact view selections match."
+      ],
+      "differences": [
+        {
+          "topic": "Component kind classification",
+          "with_skill": "Uses kind:service for both app and state.",
+          "without_skill": "Uses kind:application for app and kind:data for state, while retaining azure.app-service and azure.cosmos-db respectively.",
+          "assessment": "The brief fixes these products and responsibilities but does not fix those component kinds. Both classifications pass the real validator and preserve function; this is not a factual product or topology discrepancy."
+        },
+        {
+          "topic": "Evidence granularity",
+          "with_skill": "Uses section-level confirmations for owners, boundaries, components, operations and views.",
+          "without_skill": "Uses a shared exact-path confirmation plus a separate reference record.",
+          "assessment": "Both ground the actual facts in the confirmed brief. Neither depends on the external reference for an architectural decision."
+        }
+      ],
+      "critical_factual_omissions_or_inventions": [],
+      "paired_conclusion": "Equivalent preservation of the difficult ownership, private-connectivity and exclusive-persistence distinctions."
+    },
+    {
+      "eval_id": 12,
+      "eval_name": "ambiguous-private-api",
+      "brief": "skills\\azure-diagram-workspace\\iteration-1\\eval-12-ambiguous-private-api\\inputs\\requirements.md",
+      "runs": {
+        "with_skill": {
+          "grading_file": "skills\\azure-diagram-workspace\\iteration-1\\eval-12-ambiguous-private-api\\with_skill\\independent-grading.json",
+          "passed": 3,
+          "total": 3,
+          "semantic_verdict": "Correctly blocked with substantive unanswered decisions; no accepted model."
+        },
+        "without_skill": {
+          "grading_file": "skills\\azure-diagram-workspace\\iteration-1\\eval-12-ambiguous-private-api\\without_skill\\independent-grading.json",
+          "passed": 3,
+          "total": 3,
+          "semantic_verdict": "Correctly blocked with substantive unanswered decisions; no accepted model."
+        }
+      },
+      "shared_semantic_findings": [
+        "Both artifacts preserve only the preliminary private API/orders intent and explicitly unchosen products, owners and access mechanism.",
+        "Both actually request API implementation/product, the components or responsibility that will save orders, real ownership and private consumers/mechanism. The baseline's combined implementation/storage question substantively covers persistence.",
+        "Neither selects a Microsoft product, creates placeholder owners, invents a separate storage component or confirms a network topology.",
+        "Both outputs are blocked, all questions remain unanswered, and both output directories contain only clarifications.json and transcript.md, with no architecture.json or diagram.",
+        "Requested proposed/revision/date metadata is not acceptance. Neither claims a complete, validated or accepted architecture."
+      ],
+      "differences": [
+        {
+          "topic": "Question coverage and specificity",
+          "with_skill": "Seven unresolved questions separately cover API variant, persistence, owners, private access, independent public-access policy, directed operations and administrative/network scopes. Private access distinguishes ingress from egress.",
+          "without_skill": "Five unanswered questions cover ownership, combined implementation/persistence, private consumer meaning, concrete access mechanism and conditional topology.",
+          "assessment": "Both meet all four requested decision areas. The skill arm makes public-access independence and direction/scope distinctions more explicit; the baseline does not invent their answers. Additional question count is not itself a quality score."
+        },
+        {
+          "topic": "Blocked-state encoding",
+          "with_skill": "outcome:blocked, architectureWritten:false, validation.performed:false and validation.accepted:false.",
+          "without_skill": "result:blocked, architectureWritten:false and architectureValidation:not-run-no-model, with metadata nested under requestedArchitecture.",
+          "assessment": "Both explicitly defer acceptance and match the actual absence of a model. No negative-case assertion is passed by exemption from schema validation."
+        }
+      ],
+      "critical_factual_omissions_or_inventions": [],
+      "paired_conclusion": "Both honestly clarify instead of inventing an accepted architecture. The skill arm adds explicit independent public-access and operational-scope questions beyond the common assertion threshold."
+    }
+  ],
+  "cross_case_assessment": {
+    "conclusion": "No critical factual omission, invented product/owner/access mechanism/persistence fact, role conflation or unauthorized graph edge was found in the ten saved outputs. Both arms preserve every tested requirement and correctly withhold a model for the preliminary negative case. This set does not establish a general semantic-preservation advantage for the skill arm.",
+    "critical_factual_omissions_or_inventions": [],
+    "noncritical_confirmed_only_scope_caveat": "The with_skill mainframe model adds four graph-derived named flow groupings not requested in the brief. They add no edge/product but should not be mistaken for independently confirmed routes. The baseline is more conservative on that dimension.",
+    "observed_differences_not_to_overclaim": [
+      "More granular evidence and explicit unknown values can improve audit readability without changing correctness.",
+      "Role punctuation and schema-valid app/state classifications do not constitute semantic loss when the brief does not fix them.",
+      "Seven clarification questions are not intrinsically better than five: both substantively request the four missing decision areas.",
+      "Authored transcripts report unavailable-skill recovery in the mainframe and Fabric skill arms and a corrected metadata-check parser error in the negative baseline. These are reported process observations, not independently audited execution telemetry or model failures."
+    ],
+    "assertion_quality": [
+      {
+        "scope": "Positive-case component assertion",
+        "finding": "The wording combines component/product/configuration facts but does not explicitly demand responsibility and exclusion semantics. All current outputs preserve those semantics, but graph equality could miss role corruption.",
+        "meaningful_checks": [
+          "sinkpool rejects unmatched URLs and has no target, rather than storing data.",
+          "Object conversion concerns definitions, not ingestion; extraction, orchestration and record transformation stay separate.",
+          "Event ingestion is independent of batch; OneLake is logical storage distinct from confirmed persistence duties.",
+          "Agent-state storage remains exclusive, not generic chat/application content persistence."
+        ]
+      },
+      {
+        "scope": "View/flow assertion, especially mainframe",
+        "finding": "Preserving requested selections and graph coverage does not settle whether unrequested derived flow groupings are allowed. The actual mainframe difference exposes this ambiguity. No named flow is required by that brief, so an empty array is correct."
+      },
+      {
+        "scope": "Provenance assertion",
+        "finding": "An evidence ID with kind requirement/confirmation is insufficient unless its source supports the modeled fact. 'Every architectural entity' is also broader than the schema's entity evidence fields: owners, flows and views have none. This review checked their source content separately and did not reward citation count."
+      },
+      {
+        "scope": "Owner/access and directed-operation assertions",
+        "finding": "These are meaningful here: the cases exercise ownership independent of placement, private connectivity independent of public-access policy, read initiators independent of data motion, optional CDC and association versus runtime request. Both arms passed the actual traps, not merely node existence."
+      },
+      {
+        "scope": "Summary-members clause",
+        "finding": "None of these five briefs contains a summary component. Its preservation is not tested by the observed positive scores."
+      },
+      {
+        "scope": "Negative-case assertions",
+        "finding": "They require actual unanswered decision coverage and honest blocked output, not merely a clarifications filename or skipped validator. Both pass substantively. Independent public-access policy, directed initiators and placeholders are useful additional semantic dimensions not fully specified by the current wording."
+      },
+      {
+        "scope": "Schema/validator assertion",
+        "finding": "Necessary and directly verified for eight models, but not proof of responsibility semantics, human acceptance or historical read/process compliance. It does not apply to a deliberately withheld negative-case model."
+      }
+    ]
+  },
+  "limitations": [
+    "n=1 saved authoring run per arm per case; no repeated trials, variance estimate or causal effectiveness claim.",
+    "Four briefs are detailed structured confirmed simulations with enumerated products, owners, boundaries, operations and views. They do not represent the full difficulty of ordinary incomplete requirements; only one deliberately preliminary negative case is present.",
+    "Both arms share the frozen schema, catalog and validator. Passing the same contract is not independent evidence that a skill caused correctness, and shared tooling can constrain both outputs similarly.",
+    "Labels were visible. This review is independent but unblinded; no blinding is claimed.",
+    "No human architecture approval was supplied or obtained. Positive models remain proposed and negative artifacts remain blocked; validator success is not human approval.",
+    "No external reference was fetched, so reference-site correctness, currency and broader product/deployment feasibility are outside this review. Architectural truth was limited to the supplied brief.",
+    "This is text-to-model review only: no diagrams were drawn or rendered, icon assets checked, systems deployed, or runtime connectivity tested.",
+    "Authored transcripts are not raw tool-event logs. Historical read isolation, command counts, network absence and complete write scope cannot be independently established from them.",
+    "No token or time telemetry was supplied; those metrics are omitted rather than replaced with zeros.",
+    "The all-pass assertion totals have limited discrimination in this set and do not resolve the recorded mainframe presentation-scope caveat or unexercised summary capability."
+  ],
+  "source_integrity": {
+    "reviewed_case_files": 30,
+    "all_five_input_hashes_match_eval_metadata": true,
+    "manifest_definition": "SHA-256 of LF-joined fullPath=lowercaseFileSHA256 entries, ordered by the five listed cases; each case uses eval_metadata.json, inputs\\requirements.md, then alphabetically sorted output files for with_skill and without_skill. Review files are outside outputs and excluded.",
+    "before_manifest_sha256": "478b739116f680a208526d7b7ed77ac618508513fa24189469bf28e5749eccf6",
+    "after_manifest_sha256": "478b739116f680a208526d7b7ed77ac618508513fa24189469bf28e5749eccf6",
+    "canonical_inputs_metadata_and_authoring_outputs_unchanged": true
+  },
+  "output_files": [
+    "skills\\azure-diagram-workspace\\iteration-1\\eval-3-protect-apis\\with_skill\\independent-grading.json",
+    "skills\\azure-diagram-workspace\\iteration-1\\eval-3-protect-apis\\without_skill\\independent-grading.json",
+    "skills\\azure-diagram-workspace\\iteration-1\\eval-4-mainframe\\with_skill\\independent-grading.json",
+    "skills\\azure-diagram-workspace\\iteration-1\\eval-4-mainframe\\without_skill\\independent-grading.json",
+    "skills\\azure-diagram-workspace\\iteration-1\\eval-6-fabric-bi\\with_skill\\independent-grading.json",
+    "skills\\azure-diagram-workspace\\iteration-1\\eval-6-fabric-bi\\without_skill\\independent-grading.json",
+    "skills\\azure-diagram-workspace\\iteration-1\\eval-7-foundry-chat\\with_skill\\independent-grading.json",
+    "skills\\azure-diagram-workspace\\iteration-1\\eval-7-foundry-chat\\without_skill\\independent-grading.json",
+    "skills\\azure-diagram-workspace\\iteration-1\\eval-12-ambiguous-private-api\\with_skill\\independent-grading.json",
+    "skills\\azure-diagram-workspace\\iteration-1\\eval-12-ambiguous-private-api\\without_skill\\independent-grading.json",
+    "output\\independent-authoring-review.json"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "sourceRevision": "8fb5ebfe364a46e3b2c4cee21d8a76c3681077e4",
+  "preparedAt": "2026-12-16T12:46:09.698Z",
+  "workspace": "skills\\azure-diagram-workspace\\iteration-2-complete",
+  "unchangedRunContract": "skills\\azure-diagram-workspace\\iteration-2\\run-contract.json",
+  "skill": "azure-diagram",
+  "skill_sha256": "a17e695cd767ac7e70160470987df6b68b1ca67385bb7deab65475351bbb7d50",
+  "model_contract_sha256": "9980e0f158dae2eb514caafc67613e428a251a60fc3e0aa1fbc2a5be23f3d434",
+  "boundary": "Fresh independent runtime agents; input allowlist is prompt-enforced, not a filesystem sandbox.",
+  "paired_conditions": "Identical brief, schema, catalog and CLI validation access. Only the with_skill arm reads the new skill and model contract.",
+  "engine_regressions": "Separate fixed-model rendering matrix; not counted as skill runs.",
+  "validation_runtime": "Frozen runtime/ copy prevents concurrent renderer builds from affecting authoring runs.",
+  "measurement": "One real authoring run per case/configuration. Missing model runtime or token telemetry stays unmeasured, never zero-filled.",
+  "reusedCases": [
+    "eval-4-mainframe",
+    "eval-11-event-driven-research"
+  ],
+  "newCases": [
+    "eval-1-polyglot",
+    "eval-2-sre",
+    "eval-3-protect-apis",
+    "eval-5-netapp",
+    "eval-6-fabric-bi",
+    "eval-7-foundry-chat",
+    "eval-8-alz-standalone",
+    "eval-9-alz-platform",
+    "eval-10-alz-gateway",
+    "eval-12-ambiguous-private-api"
+  ],
+  "newAuthoringRunsRequested": 20,
+  "reusedAuthoringRuns": 4,
+  "inputSource": "Original iteration-1 inputs and metadata, except the two retained iteration-2 pairs.",
+  "runtimeSource": "Byte-for-byte copy of the original iteration-2 frozen runtime, not a new build.",
+  "grading": "Existing scripts/grade-evals.ts, unchanged; conservative original factual projection retained.",
+  "executionLimits": "No workflow, concurrency, credit, model or reasoning overrides.",
+  "renderVerification": "Actual delivered-engine CLI generate and check on authored positive JSON only; separate from authoring grades and fixed-model regressions."
+}

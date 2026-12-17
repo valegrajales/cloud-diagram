@@ -1,0 +1,51 @@
+{
+  "name": "@valegrajales/cloud-diagram",
+  "version": "0.1.0",
+  "description": "Offline, evidence-led Microsoft architecture diagrams with verified official icons.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.12" },
+  "bin": { "cloud-diagram": "dist/cli.js" },
+  "files": ["dist", "schemas", "catalog", "assets", "docs", "plugin.json", "skills/azure-diagram", "skills/azure-diagram-review", "examples", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"],
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "tsx scripts/browser-check.ts",
+    "test:browser-matrix": "tsx scripts/browser-matrix.ts",
+    "test:native": "tsx scripts/native-editor-check.ts",
+    "test:package": "tsx scripts/package-check.ts",
+    "examples:write": "tsx scripts/examples.ts",
+    "examples:render": "tsx scripts/render-examples.ts",
+    "assets:fetch": "node scripts/fetch-assets.mjs",
+    "catalog:lock": "tsx scripts/lock-catalog.ts",
+    "eval:grade": "tsx scripts/grade-evals.ts",
+    "eval:prepare": "tsx scripts/prepare-evals.ts",
+    "eval:archive": "tsx scripts/archive-evals.ts",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "ajv": "8.17.1",
+    "elkjs": "0.12.2",
+    "fflate": "0.8.2",
+    "fontkit": "2.0.4"
+  },
+  "overrides": {
+    "@babel/runtime": "7.28.4",
+    "use-sync-external-store": "1.4.0"
+  },
+  "devDependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "@types/fontkit": "2.0.8",
+    "@types/node": "22.19.15",
+    "@types/react": "18.3.24",
+    "@types/react-dom": "18.3.7",
+    "esbuild": "0.25.12",
+    "playwright": "1.58.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}

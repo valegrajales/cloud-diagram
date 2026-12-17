@@ -1,0 +1,70 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent frozen cli.js validate of eval-7-foundry-chat\\with_skill\\outputs\\architecture.json with --json returned exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All eleven IDs/names, products and actual responsibilities match. gateway retains waf=true; app retains multitenant hosting and integrationSubnet; the two PE targets are app and foundry; project.parentResource=foundry. Agent orchestration is distinct from application UI and state persistence, and state retains persists=true with 'Persist only agent state.' No extra store, product or summary exists. Role punctuation changes do not change responsibilities."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All eight boundary names/kinds/parents and owner assignments match. Gateway and PEs are in their specified subnets; multitenant app, Foundry/project/agent/state remain subscription-scoped, not injected into the integration/PE subnet. Platform-owned DNS remains workload-subscription scoped; platform firewall remains in hub firewall-subnet. app and foundry publicAccess remain unknown despite PEs. All three owner identities are preserved."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All 12 exact operations match: users/gateway/app-PE ingress; PE -> app Private Link; app -> integration-subnet outbound integration; app -> Foundry PE model call and PE -> Foundry link; Foundry -> project association; DNS -> spoke link; spoke -> hub peering; integration-subnet -> firewall egress; project -> agent request; agent -> state write. Labels, kinds and logical/private access are exact; all optional=false; only chat-ingress/model-call have HTTPS."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview/network/data preserve the exact node/edge/group selections and DOWN/RIGHT/RIGHT directions. Their union covers every required component, boundary and operation. chat-request preserves chat-ingress -> private-ingress -> app-link and is included only in overview; model-request preserves model-call -> foundry-link and appears in all three views containing its steps. Both are connected."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every boundary and component cites matching brief-boundaries/brief-components plus brief-owners requirement records; every operation cites brief-operations. All sources point to the supplied requirements.md, and brief-routes records the requested selections/flows. No reference-only evidence is used. Owner/view/flow schema objects have no evidence property."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "Eight boundaries, eleven components, twelve operations, two named routes and three required views are preserved.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Read the entire model and transcript against the brief, including Foundry resource/project distinction, parentResource, both PE targets, DNS ownership versus placement, outbound integration and exclusive agent-state duty."
+    },
+    {
+      "claim": "The model preserves unknown public access and avoids inventing network placement for multitenant PaaS.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "app/foundry publicAccess=unknown is explicit. app.memberships is workload-subscription while its outbound integration targets integration-subnet; PE placement does not relocate the PaaS targets."
+    },
+    {
+      "claim": "Only permitted files were consulted and the first author-time validator attempt passed.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified original process: transcript.md reports the command/result and access restrictions, not raw tool events. Independent current validation confirms the saved model only, not invocation history, isolation, metrics or user acceptance."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All six unchanged assertions pass substantively; these assertions do not distinguish the two correct arms.",
+    "observations": [
+      "Optional schema component classifications and role punctuation were not mistaken for changed products/responsibilities.",
+      "No real product-validator defect was observed. Graphics, deployment connectivity and human approval remain unmeasured; historical process restrictions are transcript-reported."
+    ]
+  }
+}

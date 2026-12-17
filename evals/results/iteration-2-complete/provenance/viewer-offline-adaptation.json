@@ -1,0 +1,16 @@
+{
+  "source": "output\\t9-supplement\\review-upstream.html",
+  "upstreamSha256": "a272759539876f48e6135c9d75540176d35d212b0eb25238a9380b8cbe855ca9",
+  "target": "output\\t9-supplement\\review.html",
+  "offlineSha256": "29cacba8a0bb9588cd72ff18c8029bb173d50cdbd3020c68211205a7e65ff7b0",
+  "removedImports": [
+    "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">",
+    "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>",
+    "<link href=\"https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap\" rel=\"stylesheet\">",
+    "<script src=\"https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js\" integrity=\"sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT\" crossorigin=\"anonymous\"></script>"
+  ],
+  "addedNotice": "<!-- T9 offline adaptation: remote Google Fonts and unused SheetJS imports removed; review controls and benchmark data unchanged. -->",
+  "preserved": "All other HTML bytes, including inline styles, review logic, outputs, previous outputs and benchmark data.",
+  "scope": "This JSON/PNG-only supplement; original skill-creator installation and historical reviewers are unchanged.",
+  "verification": "Original request attempts and a fresh offline browser check are retained separately in viewer evidence."
+}

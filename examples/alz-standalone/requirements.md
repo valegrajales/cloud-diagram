@@ -1,0 +1,45 @@
+# AI Landing Zone / standalone
+
+Confirmed simulation. Use only these facts. Reference: https://azure.github.io/AI-Landing-Zones/#reference-architectures
+
+Owners: workload = Workload team; platform = Platform team; consumer = Consumers.
+
+## Boundaries
+
+- workload-subscription: Workload subscription; type subscription; owner workload.
+- spoke: Workload spoke VNet; type vnet; owner workload; parent workload-subscription.
+- ingress-subnet: Gateway subnet; type subnet; owner workload; parent spoke.
+- pe-subnet: Private Endpoint subnet; type subnet; owner workload; parent spoke.
+- integration-subnet: App integration subnet; type subnet; owner workload; parent spoke.
+
+## Confirmed components
+
+- users: Chat users; kind actor; owner consumer; scopes none; responsibility: Initiate chat requests.
+- gateway: Chat web gateway; exact product azure.application-gateway; owner workload; scopes ingress-subnet; responsibility: Inspect and proxy chat. Configuration: {"waf":true}.
+- app: Chat application; exact product azure.app-service; owner workload; scopes workload-subscription; responsibility: Serve chat UI. Configuration: {"hosting":"multitenant","integrationSubnet":"integration-subnet"}. Public access: unknown; do not infer a different value.
+- app-pe: App private endpoint; exact product azure.private-endpoint; owner workload; scopes pe-subnet; responsibility: Private chat ingress. Configuration: {"target":"app"}.
+- foundry: Workload Foundry resource; exact product azure.foundry; owner workload; scopes workload-subscription; responsibility: Own workload models. Public access: unknown; do not infer a different value.
+- project: Chat Foundry project; exact product azure.foundry-project; owner workload; scopes workload-subscription; responsibility: Expose workload AI project. Configuration: {"parentResource":"foundry"}.
+- foundry-pe: Foundry private endpoint; exact product azure.private-endpoint; owner workload; scopes pe-subnet; responsibility: Private model ingress. Configuration: {"target":"foundry"}.
+- dns: Private DNS zones; exact product azure.private-dns; owner workload; scopes workload-subscription; responsibility: Resolve private service endpoints.
+
+## Directed operations (initiator -> destination)
+
+- chat-ingress: users -> gateway; request; 1 Chat request; access logical; protocol HTTPS; optional false.
+- private-ingress: gateway -> app-pe; request; 2 Proxy chat; access private; optional false.
+- app-link: app-pe -> app; private-link; 3 Private Link; access private; optional false.
+- app-integration: app -> integration-subnet; vnet-integration; Outbound integration; access private; optional false.
+- model-call: app -> foundry-pe; request; Call AI model; access private; protocol HTTPS; optional false.
+- foundry-link: foundry-pe -> foundry; private-link; Private Link; access private; optional false.
+- project-association: foundry -> project; association; Contains project; access logical; optional false.
+- dns-spoke: dns -> spoke; dns-link; DNS VNet link; access logical; optional false.
+
+## Required views and routes
+
+- overview: overview, DOWN; components [users, gateway, app-pe, app, foundry-pe, foundry, project]; groups []; relationships [chat-ingress, private-ingress, app-link, model-call, foundry-link, project-association]; flows [chat-request, model-request].
+- network: network, RIGHT; components [gateway, app, app-pe, foundry-pe, foundry, dns]; groups [workload-subscription, spoke, ingress-subnet, pe-subnet, integration-subnet]; relationships [private-ingress, app-link, app-integration, model-call, foundry-link, dns-spoke]; flows [model-request].
+- data: data, RIGHT; components [app, foundry-pe, foundry, project]; groups []; relationships [model-call, foundry-link, project-association]; flows [model-request].
+- Flow chat-request: chat-ingress -> private-ingress -> app-link.
+- Flow model-request: model-call -> foundry-link.
+
+Unlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments.

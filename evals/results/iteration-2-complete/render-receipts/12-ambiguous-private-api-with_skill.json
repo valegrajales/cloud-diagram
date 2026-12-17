@@ -1,0 +1,9 @@
+{
+  "eval_id": 12,
+  "eval_name": "ambiguous-private-api",
+  "arm": "with_skill",
+  "status": "clarification-not-rendered",
+  "generateAttempted": false,
+  "checkAttempted": false,
+  "clarificationSha256": "f89268c04bed0064c37802b2173ccf96cff14886c013dfe78f8650450c795b76"
+}

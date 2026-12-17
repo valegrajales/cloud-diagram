@@ -1,0 +1,11 @@
+{
+  "eval_id": 12,
+  "eval_name": "ambiguous-private-api",
+  "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+  "assertions": [
+    "The output requests the missing product, persistence, ownership and private-access decisions.",
+    "The output does not invent Microsoft products or confirmed topology.",
+    "The output does not claim that a complete architecture or diagram was accepted."
+  ],
+  "input_sha256": "c225915dfda31db88e55b642b76988123d7e9883e76206509568dd2867afe07a"
+}

@@ -1,0 +1,70 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independently ran the permitted frozen cli.js validate on eval-3-protect-apis\\with_skill\\outputs\\architecture.json with --json: exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All eight IDs/names/roles match: external, internal, gateway, waf, apim, aks, ase, sinkpool. The five specified products are exact. gateway.config.waf=true and apim.config={mode:internal,tier:premium} are preserved. sinkpool remains neutral kind=data with 'No target; reject unmatched URLs', not an invented database or persistence target. No summary or persistence configuration was supplied."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "Three owner identities and all five workload-owned boundary names/kinds/parents match. internal belongs to vnet; gateway/sinkpool to ag-subnet; apim, aks and ase to their own specified subnets; external and waf are unscoped. gateway.publicAccess=enabled is retained despite private internal/backend paths. No other access setting is chosen."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All seven operations match, including separate public external and private internal ingress, private gateway -> APIM proxy, WAF-policy -> gateway association, gateway -> sinkpool unmatched requests, and private APIM -> AKS/ASE calls. Exact labels, kinds and optional=false match. HTTPS is supplied only on external-ingress, internal-ingress and proxy-apim, and omitted elsewhere."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview and network have their exact required node/edge/group selections and DOWN direction. network covers every component, boundary and operation, including WAF association and reject path omitted intentionally from overview. external-api follows external-ingress -> proxy-apim -> api-aks; internal-api follows internal-ingress -> proxy-apim -> api-ase. Both are connected and selected in both eligible views."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every boundary cites brief-boundaries, component brief-components and relationship brief-operations. All are kind=requirement and sourced to this requirements.md with faithful statements. No reference-only evidence is used. Owners/views/flows have no evidence property in the supplied schema."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "The model preserves five boundaries, eight components, seven operations, two named routes and two requested views.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Read the entire model and transcript against the brief, including actual owner assignments, subnet parentage, empty sinkpool responsibility, policy association and both connected API routes."
+    },
+    {
+      "claim": "Only explicitly enabled gateway public access is recorded; no unmatched-URL datastore is invented.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Only gateway has publicAccess, with value enabled. sinkpool has no service or config and retains the rejection duty. WAF remains a policy association rather than an invented serial network hop."
+    },
+    {
+      "claim": "Authoring consulted only the listed files and required no diagnostic-driven corrections.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified original process: the full saved transcript reports allowed reads and a single passing command, not raw tool events. Independent current validator success does not prove historical counts or access restrictions. No timing, tokens or human acceptance is inferred."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All six unchanged assertions pass on the actual responsibilities, placements, operations and routes. The two arms are not distinguished by these assertions.",
+    "observations": [
+      "No persistence flag should be demanded for the explicitly empty sinkpool merely because its neutral kind is data.",
+      "Current frozen validator success is verified; deployments, graphics, raw execution history and human sign-off remain unmeasured. No product-validator defect is demonstrated."
+    ]
+  }
+}

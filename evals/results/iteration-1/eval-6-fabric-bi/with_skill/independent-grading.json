@@ -1,0 +1,94 @@
+{
+  "eval_id": 6,
+  "eval_name": "fabric-bi",
+  "arm": "with_skill",
+  "independent": true,
+  "blinded": false,
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independently replayed the frozen runtime validator on this outputs\\architecture.json. The command exited 0 with valid:true and iconCheck:false, matching the transcript's reported result. This checks the actual saved JSON, not graphical output, icons, deployment or human acceptance."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All 12 component IDs/names and all 11 exact product IDs match the brief. The roles preserve independent real-time ingestion, batch loading/transformation, enterprise measures, semantic-model queries and user authentication. Terminal periods omitted from role strings do not change meaning. Only lakehouse, warehouse and eventhouse have config.persists:true, retaining batch-table, dimensional-data and real-time-event responsibilities respectively. onelake remains 'Unified logical storage', with no invented separate persistence setting or replacement for those stores. No summary component/member list or extra product is introduced."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All four stage boundaries are kind:functional, owner workload, not subnets. pipeline/eventstream belong to ingest-stage; onelake/lakehouse/warehouse/eventhouse to store-stage; notebook to process-stage; semantic/powerbi to serve-stage. source, entra and users are unscoped. entra is platform-owned; users consumer-owned; the other components workload-owned. The 11 product components use publicAccess:'unknown', which records lack of a decision rather than choosing an access setting."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All 12 operation tuples match the original brief, including pipeline->source read/'Read changed rows', pipeline->lakehouse write/'Load batch tables', notebook->lakehouse read and notebook->warehouse write. The two OneLake edges remain associations, not ingestion paths. events is source->eventstream event/'Emit CDC events' with optional:true; store-events is eventstream->eventhouse write/'Persist event stream' with optional:false. Queries remain powerbi->semantic->warehouse and identity users->entra. Every access is logical, all other optional flags are false, and no unspecified protocol is added."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "All three views exactly match their requested node/group/edge selections and DOWN directions: overview (8 nodes, 7 edges, no groups), storage (5 nodes, 5 edges, the 3 specified functional groups), realtime (6 nodes, 4 edges, no groups). bi-query.steps=['view-report','report-query','model-read']; realtime-path.steps=['events','store-events']; both are connected and selected in the views containing their complete paths. No eventhouse->report/semantic connection is fabricated merely because reporting and ingestion appear in the same realtime view. The view union covers all 12 operations."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every evidence-bearing entity (4 boundaries, 12 components, 12 relationships; 28 total) cites a requirement record from requirements.md supporting the modeled fact. The stage record supports all four functional boundaries; per-component and per-operation records preserve roles and optionality. reference-scenario is kind:reference, not the sole support of any entity. Required owner, route and view facts were separately checked against the brief because those schema objects lack evidence fields."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "The real-time ingestion route remains independent of the batch pipeline.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "eventstream.role='Ingest events independently'; events originates at source, not pipeline/notebook. realtime-path contains only events and store-events and ends at eventhouse. No unconfirmed link into warehouse, semantic or powerbi is added."
+    },
+    {
+      "claim": "Only the three explicitly declared persistence configurations were added.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Only lakehouse.config, warehouse.config and eventhouse.config contain persists:true. onelake remains logical storage; neither source nor the BI semantic model gains an unsupported persistence flag."
+    },
+    {
+      "claim": "Component responsibilities, ownership and functional-stage memberships were retained.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Comparison with each original component line found all role meanings intact. entra remains platform-owned, users consumer-owned, and all four groups remain functional rather than network boundaries."
+    },
+    {
+      "claim": "The model passes the frozen validator without icon checks.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The independent replay returned valid:true, iconCheck:false and exit 0 for this saved JSON."
+    },
+    {
+      "claim": "The registered skill was unavailable, direct skill/contract reads succeeded, and no other cases or network sources were inspected during authoring.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverifiable historical claim: transcript.md reports the failed skill load and subsequent reads, but no raw tool trace is supplied. This review did not open the production skill to validate that narrative and does not treat the reported recovery as independently audited."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "reason": "Explicitly check independent real-time ingestion and logical OneLake versus concrete persistence responsibilities. A projection of component products/config alone can miss a role that incorrectly makes eventstream batch-dependent or treats OneLake as a substitute for the three confirmed stores. Both meanings are preserved here."
+      },
+      {
+        "assertion": "The requested view selections and connected flows are preserved and cover the required graph.",
+        "reason": "Keep the exact edge-set check: reporting/identity and ingestion are separate subgraphs in realtime. Merely requiring the listed nodes or a superficially connected reporting path could reward an invented eventhouse-to-BI connection."
+      },
+      {
+        "assertion": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+        "reason": "Citation kind alone cannot establish that source content entails a role or optionality. Define the scope to evidence-bearing schema entities and review actual source support; the model has no entity-level evidence field on owners, views or flows."
+      }
+    ],
+    "overall": "All six assertions are supported. The case meaningfully exercises optional CDC, functional stages, read initiators and distinct persistence roles, but its summary-members clause is not exercised."
+  }
+}

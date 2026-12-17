@@ -1,0 +1,55 @@
+{
+  "eval_id": 3,
+  "eval_name": "protect-apis",
+  "arm": "without_skill",
+  "authoringRun": "new-supplement-run",
+  "status": "accepted",
+  "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-3-protect-apis\\without_skill\\outputs\\architecture.json",
+  "sourceSha256": "1da12e6a31e450e050ad333a71773bd5a396afdcb7fb4b40bab3af810f3bb81d",
+  "directory": "output\\t9-supplement\\authored-deliveries\\3-protect-apis-without_skill",
+  "exactSourceCopy": true,
+  "views": 2,
+  "commands": [
+    {
+      "command": "generate",
+      "args": [
+        "--require",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\scripts\\offline-guard.cjs",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\dist\\cli.js",
+        "generate",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\skills\\azure-diagram-workspace\\iteration-2-complete\\eval-3-protect-apis\\without_skill\\outputs\\architecture.json",
+        "--out",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\output\\t9-supplement\\authored-deliveries\\3-protect-apis-without_skill",
+        "--icons",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\.cache\\icons",
+        "--json"
+      ],
+      "startedAt": "2026-12-16T12:56:09.305Z",
+      "finishedAt": "2026-12-16T12:56:12.172Z",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "{\n  \"accepted\": true,\n  \"directory\": \"C:\\\\Users\\\\valentinag\\\\microsoft\\\\copilot-worktrees\\\\cloud-diagram\\\\valegrajales-symmetrical-system\\\\output\\\\t9-supplement\\\\authored-deliveries\\\\3-protect-apis-without_skill\",\n  \"modelSha256\": \"1da12e6a31e450e050ad333a71773bd5a396afdcb7fb4b40bab3af810f3bb81d\",\n  \"views\": 2\n}\n",
+      "stderr": "",
+      "externalNetworkAttempts": []
+    },
+    {
+      "command": "check",
+      "args": [
+        "--require",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\scripts\\offline-guard.cjs",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\dist\\cli.js",
+        "check",
+        "C:\\Users\\valentinag\\microsoft\\copilot-worktrees\\cloud-diagram\\valegrajales-symmetrical-system\\output\\t9-supplement\\authored-deliveries\\3-protect-apis-without_skill",
+        "--json"
+      ],
+      "startedAt": "2026-12-16T12:56:12.172Z",
+      "finishedAt": "2026-12-16T12:56:13.653Z",
+      "exitCode": 0,
+      "signal": null,
+      "stdout": "{\n  \"accepted\": true,\n  \"views\": 2,\n  \"files\": 11,\n  \"checks\": [\n    \"source\",\n    \"hashes\",\n    \"view-selection\",\n    \"geometry\",\n    \"directed-topology\",\n    \"icon-bytes\",\n    \"native-bindings\",\n    \"png-raster-fidelity\",\n    \"offline-html-parity\"\n  ]\n}\n",
+      "stderr": "",
+      "externalNetworkAttempts": []
+    }
+  ],
+  "evaluationBoundary": "Actual author-authored JSON; no fixed-model scenario or repaired source was substituted."
+}

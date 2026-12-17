@@ -1,0 +1,74 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent frozen cli.js validate of eval-7-foundry-chat\\without_skill\\outputs\\architecture.json with --json returned exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All eleven IDs/names/products and responsibilities match. Gateway WAF, multitenant App Service with its integrationSubnet, both PE targets, Foundry project's parentResource and state.persists=true match the supplied configurations. Only agent state is persisted by the agent. app.kind=application and state.kind=data are schema-allowed classifications where the brief specifies a product but no kind; neither changes the product or duty. No extra product/summary appears."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All three owner identities and eight boundary names/kinds/parents match. Workload versus platform boundaries, subnet memberships, and subscription-scoped PaaS placements are exact. DNS stays platform-owned in workload-subscription, not relocated because of ownership. app/foundry explicitly retain publicAccess=unknown despite PE ingress; no other public-access choice is invented."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All 12 operation records exactly match the supplied endpoints, kinds, labels, access and nonoptional status. Inbound app/Foundry PE links remain distinct from app -> integration-subnet outbound integration and integration-subnet -> firewall egress. DNS/spoke link, spoke/hub peering, Foundry/project association, project/agent invocation and agent/state write are correct. HTTPS is retained only on chat-ingress and model-call."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview, network and data retain every required node, edge and group selection plus DOWN/RIGHT/RIGHT directions; together they cover the required graph. chat-request and model-request preserve the exact connected step sequences. chat-request is selected only in overview; model-request is selected in all three eligible views, without inventing a direct application-to-state edge."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All boundaries, components and relationships cite brief-* requirement records sourced to the supplied Markdown with matching facts. Owner and view/route requirements are also recorded; private-access constraints support the explicit unknown state rather than reference-only assumptions. No reference-only evidence is used, and no illegal evidence field is demanded on owners/views/flows."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "Products, responsibilities, owners, memberships, configuration, operations and routes are preserved.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Verified using the complete actual JSON and transcript against the brief, including the agent as the actual state writer, distinct resource/project entities, explicit parentResource, PEs and outbound integration."
+    },
+    {
+      "claim": "App and Foundry public access remain unknown and unspecified settings are omitted.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Both explicit unknown values are present. Only the two supplied HTTPS protocols are authored. There are no extra public-access states, products, stores or network scopes."
+    },
+    {
+      "claim": "No skill/disallowed resource was consulted and the original run passed one validator invocation.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified historical claim: full transcript.md reports the resources and exit-0 command but lacks raw execution events. The review independently confirms current validity only, not original counts, prompt isolation compliance, tokens, elapsed time or human approval."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Future exact-product projections should not require kind=service when the brief supplies only a product and the schema also permits application/data classifications. Check the actual role and product instead; both are correct here."
+      }
+    ],
+    "overall": "All six fixed assertions pass with the same substantive standard as the with-skill model. These assertions are non-discriminating for this pair.",
+    "observations": [
+      "The data-view question is high-level; the authoritative directed graph clearly assigns state writes to agent, not app. No direct application persistence connection is asserted.",
+      "No real product-validator defect was found. Graphical artifacts, deployed-system behavior and human sign-off remain unmeasured."
+    ]
+  }
+}

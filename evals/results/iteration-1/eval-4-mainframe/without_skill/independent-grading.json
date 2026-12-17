@@ -1,0 +1,94 @@
+{
+  "eval_id": 4,
+  "eval_name": "mainframe",
+  "arm": "without_skill",
+  "independent": true,
+  "blinded": false,
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independently invoked the frozen runtime validator on this run's saved architecture.json. It exited 0 and returned valid:true, iconCheck:false, matching the reported transcript result. This does not claim graphical, icon, deployment or human acceptance checks."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "The seven component IDs/names and all four exact product IDs match requirements.md. source, conversion and runtime retain their explicit external/application kinds without invented products. Responsibilities are also intact: conversion says 'Convert object definitions, not ingestion.', runtime extracts records, adf orchestrates, and transform converts/transforms records. Only sql and storage have config.persists:true, for relational records and files respectively. No summary component, member abstraction, or extra persistence configuration appears."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All supplied owner IDs/names match. Both boundaries and every component remain workload-owned. source/conversion/runtime belong to onprem; adf/sql/storage belong to azure; transform.memberships is empty. The two boundary kinds remain on-premises and subscription. No other parent or network placement is added. Every unspecified publicAccess property is omitted rather than guessed from product or placement."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "Direct comparison found all seven operation tuples unchanged. extract-definitions is source->conversion, kind:conversion; create-objects is conversion->sql, kind:conversion. extract-records is runtime->source read, not the reverse; orchestrate is adf->runtime request. ingest is adf->transform event, followed by separate transform->sql and transform->storage writes. Their exact labels are 'Extract definitions', 'Create target objects', 'Read records', 'Orchestrate extraction', 'Transform records', 'Write relational data' and 'Write file data'. All access values are logical, all optional flags false, and no unspecified protocol is added."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview exactly selects the six specified components, onprem/azure groups and the five specified edges, with direction RIGHT. data selects all seven components and edges with the same two groups and direction DOWN. The view union covers all required operations. flows=[] and both view flow lists are empty, correctly reflecting that the brief requests no named ordered flow; flow presence is not a requirement for this case."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All 2 boundaries, 7 components and 7 relationships cite requirements, a kind:confirmation record sourced to the exact case requirements.md. The underlying source supports their actual roles and configurations, not merely their existence. reference is a separate kind:reference record and is not used as entity support. Owners and required view facts were checked against the brief separately because the schema has no evidence field on those objects."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "Responsibilities were mapped to role without conflating object conversion with ingestion.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "All seven roles preserve the supplied responsibilities, especially conversion.role='Convert object definitions, not ingestion.' and the distinct runtime/adf/transform duties."
+    },
+    {
+      "claim": "Flows were left empty because the brief supplies view edge selections but no separately named ordered flows.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "requirements.md has only the overview and data entries under Required views and routes, with no '- Flow' entry. The actual model has flows=[] while retaining the complete required relationship and view selections."
+    },
+    {
+      "claim": "Unspecified protocols, public-access settings and deployment/network configuration were omitted.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "No relationship has protocol; no component has publicAccess. Only sql/storage persistence configs are present. transform is unscoped and there are no added network groups."
+    },
+    {
+      "claim": "The saved model passes the frozen validator.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The independent replay returned valid:true, iconCheck:false with exit 0 for this saved file."
+    },
+    {
+      "claim": "No skills, other outputs or URLs were read/fetched, and all authoring writes stayed within the requested directory.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverifiable historical claim: transcript.md describes this conduct but is not a raw tool-event log. The current artifacts support the modeled facts, not a complete audit of past actions."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "reason": "Explicitly cover the meaning of the roles: conversion must convert object definitions, not ingest records; runtime extracts while Data Factory orchestrates. This run is correct, but structural equality without role review would not establish that distinction."
+      },
+      {
+        "assertion": "The requested view selections and connected flows are preserved and cover the required graph.",
+        "reason": "State that no named flow is required for this brief. Requiring a nonempty flows array would penalize a correctly conservative output, while the current wording leaves permission for additional graph-derived presentation flows ambiguous."
+      },
+      {
+        "assertion": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+        "reason": "Scope citation checks to evidence-bearing schema entities and verify factual support from the source. A valid shared confirmation is sufficient here; citation granularity is not itself a measure of correctness."
+      }
+    ],
+    "overall": "All six assertions pass. The model conservatively preserves the distinction between schema-object conversion and record migration, and does not invent named routes absent from the source."
+  }
+}

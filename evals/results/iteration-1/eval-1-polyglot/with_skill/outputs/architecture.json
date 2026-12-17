@@ -1,0 +1,558 @@
+{
+  "schemaVersion": "1.0",
+  "id": "polyglot",
+  "title": "Polyglot persistence",
+  "purpose": "Represent only the confirmed simulation of API routing, domain-exclusive polyglot persistence and cross-domain API reads.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "Confirmed simulation of Client applications, API gateway and Seven domain services.",
+      "Four NoSQL and three relational domain owners with exclusive persistence responsibilities.",
+      "The listed directed operations and four required views."
+    ],
+    "excluded": [
+      "Unspecified boundary placement.",
+      "Unlisted products, protocols, regions, redundancy, public-access settings and connections.",
+      "Deployments."
+    ]
+  },
+  "owners": [
+    { "id": "workload", "name": "Workload team" },
+    { "id": "platform", "name": "Platform team" },
+    { "id": "consumer", "name": "Consumers" },
+    { "id": "team-profile", "name": "Profile team" },
+    { "id": "team-session", "name": "Session team" },
+    { "id": "team-catalog", "name": "Catalog team" },
+    { "id": "team-cart", "name": "Cart team" },
+    { "id": "team-orders", "name": "Orders team" },
+    { "id": "team-inventory", "name": "Inventory team" },
+    { "id": "team-payments", "name": "Payments team" }
+  ],
+  "evidence": [
+    {
+      "id": "brief-scope",
+      "kind": "confirmation",
+      "source": "requirements.md",
+      "statement": "Confirmed simulation using only the listed facts. No boundary placement is specified. Unlisted products, protocols, regions, redundancy, public-access settings and connections are not authorized. Functional stages are not subnets; a Private Endpoint does not disable public access. No deployments."
+    },
+    {
+      "id": "brief-owners",
+      "kind": "confirmation",
+      "source": "requirements.md",
+      "statement": "Owners: workload = Workload team; platform = Platform team; consumer = Consumers; team-profile = Profile team; team-session = Session team; team-catalog = Catalog team; team-cart = Cart team; team-orders = Orders team; team-inventory = Inventory team; team-payments = Payments team."
+    },
+    {
+      "id": "brief-entry",
+      "kind": "confirmation",
+      "source": "requirements.md#confirmed-components",
+      "statement": "clients is Client applications, an actor owned by consumer, responsible for calling domain APIs. apim is API gateway, product azure.apim, owned by workload, routing to seven domain services with mode none and tier standard. Both have scopes none."
+    },
+    {
+      "id": "brief-summary",
+      "kind": "confirmation",
+      "source": "requirements.md#confirmed-components",
+      "statement": "domains is Seven domain services, a summary owned by workload with scopes none and responsibility Four NoSQL and three relational owners. Members are profile, session, catalog, cart, orders, inventory and payments; detail view is domain-services."
+    },
+    {
+      "id": "brief-profile",
+      "kind": "confirmation",
+      "source": "requirements.md#confirmed-components",
+      "statement": "profile is Profile service, an application that owns its domain data exclusively. profile-store is Profile data, product azure.cosmos-db, responsible for private domain persistence with persists true. Both are owned by team-profile and have scopes none."
+    },
+    {
+      "id": "brief-session",
+      "kind": "confirmation",
+      "source": "requirements.md#confirmed-components",
+      "statement": "session is Session service, an application that owns its domain data exclusively. session-store is Session data, product azure.cosmos-db, responsible for private domain persistence with persists true. Both are owned by team-session and have scopes none."
+    },
+    {
+      "id": "brief-catalog",
+      "kind": "confirmation",
+      "source": "requirements.md#confirmed-components",
+      "statement": "catalog is Catalog service, an application that owns its domain data exclusively. catalog-store is Catalog data, product azure.cosmos-db, responsible for private domain persistence with persists true. Both are owned by team-catalog and have scopes none."
+    },
+    {
+      "id": "brief-cart",
+      "kind": "confirmation",
+      "source": "requirements.md#confirmed-components",
+      "statement": "cart is Cart service, an application that owns its domain data exclusively. cart-store is Cart data, product azure.cosmos-db, responsible for private domain persistence with persists true. Both are owned by team-cart and have scopes none."
+    },
+    {
+      "id": "brief-orders",
+      "kind": "confirmation",
+      "source": "requirements.md#confirmed-components",
+      "statement": "orders is Orders service, an application that owns its domain data exclusively. orders-store is Orders data, product azure.sql-database, responsible for private domain persistence with persists true. Both are owned by team-orders and have scopes none."
+    },
+    {
+      "id": "brief-inventory",
+      "kind": "confirmation",
+      "source": "requirements.md#confirmed-components",
+      "statement": "inventory is Inventory service, an application that owns its domain data exclusively. inventory-store is Inventory data, product azure.sql-database, responsible for private domain persistence with persists true. Both are owned by team-inventory and have scopes none."
+    },
+    {
+      "id": "brief-payments",
+      "kind": "confirmation",
+      "source": "requirements.md#confirmed-components",
+      "statement": "payments is Payments service, an application that owns its domain data exclusively. payments-store is Payments data, product azure.sql-database, responsible for private domain persistence with persists true. Both are owned by team-payments and have scopes none."
+    },
+    {
+      "id": "brief-client-operation",
+      "kind": "confirmation",
+      "source": "requirements.md#directed-operations-initiator---destination",
+      "statement": "client-api: clients -> apim; request; Call APIs; access logical; protocol HTTPS; optional false."
+    },
+    {
+      "id": "brief-summary-operation",
+      "kind": "confirmation",
+      "source": "requirements.md#directed-operations-initiator---destination",
+      "statement": "domains-summary: apim -> domains; association; Routes shown in detail; access logical; optional false."
+    },
+    {
+      "id": "brief-routing",
+      "kind": "confirmation",
+      "source": "requirements.md#directed-operations-initiator---destination",
+      "statement": "apim initiates request operations route-profile -> profile (Route profile), route-session -> session (Route session), route-catalog -> catalog (Route catalog), route-cart -> cart (Route cart), route-orders -> orders (Route orders), route-inventory -> inventory (Route inventory), and route-payments -> payments (Route payments). All have access logical and optional false; protocols are unspecified."
+    },
+    {
+      "id": "brief-writes",
+      "kind": "confirmation",
+      "source": "requirements.md#directed-operations-initiator---destination",
+      "statement": "Each service writes only to its listed store: store-profile: profile -> profile-store (Write profile); store-session: session -> session-store (Write session); store-catalog: catalog -> catalog-store (Write catalog); store-cart: cart -> cart-store (Write cart); store-orders: orders -> orders-store (Write orders); store-inventory: inventory -> inventory-store (Write inventory); store-payments: payments -> payments-store (Write payments). All are write operations with access logical and optional false; protocols are unspecified."
+    },
+    {
+      "id": "brief-api-reads",
+      "kind": "confirmation",
+      "source": "requirements.md#directed-operations-initiator---destination",
+      "statement": "cart-session: cart -> session; read; Read session API. inventory-catalog: inventory -> catalog; read; Read catalog API. orders-catalog: orders -> catalog; read; Read catalog API. All have access logical and optional false; protocols are unspecified."
+    },
+    {
+      "id": "brief-views",
+      "kind": "confirmation",
+      "source": "requirements.md#required-views-and-routes",
+      "statement": "Required views are overview (overview, RIGHT), domain-services (data, DOWN), nosql (data, DOWN), and relational (data, DOWN), with the exact listed component and relationship selections and no groups."
+    },
+    {
+      "id": "brief-reference",
+      "kind": "reference",
+      "source": "https://learn.microsoft.com/en-us/azure/architecture/databases/idea/combine-relational-nosql",
+      "statement": "Reference URL supplied in requirements.md; not fetched or used to establish additional solution-specific facts."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [],
+  "components": [
+    {
+      "id": "clients",
+      "name": "Client applications",
+      "kind": "actor",
+      "role": "Call domain APIs.",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": ["brief-entry", "brief-owners"]
+    },
+    {
+      "id": "apim",
+      "name": "API gateway",
+      "kind": "service",
+      "service": "azure.apim",
+      "role": "Route to seven domain services.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-entry", "brief-owners"],
+      "config": { "mode": "none", "tier": "standard" }
+    },
+    {
+      "id": "domains",
+      "name": "Seven domain services",
+      "kind": "summary",
+      "role": "Four NoSQL and three relational owners.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["brief-summary", "brief-owners"],
+      "members": ["profile", "session", "catalog", "cart", "orders", "inventory", "payments"],
+      "detailView": "domain-services"
+    },
+    {
+      "id": "profile",
+      "name": "Profile service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-profile",
+      "memberships": [],
+      "evidence": ["brief-profile", "brief-owners"]
+    },
+    {
+      "id": "profile-store",
+      "name": "Profile data",
+      "kind": "service",
+      "service": "azure.cosmos-db",
+      "role": "Private domain persistence.",
+      "owner": "team-profile",
+      "memberships": [],
+      "evidence": ["brief-profile", "brief-owners"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "session",
+      "name": "Session service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-session",
+      "memberships": [],
+      "evidence": ["brief-session", "brief-owners"]
+    },
+    {
+      "id": "session-store",
+      "name": "Session data",
+      "kind": "service",
+      "service": "azure.cosmos-db",
+      "role": "Private domain persistence.",
+      "owner": "team-session",
+      "memberships": [],
+      "evidence": ["brief-session", "brief-owners"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "catalog",
+      "name": "Catalog service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-catalog",
+      "memberships": [],
+      "evidence": ["brief-catalog", "brief-owners"]
+    },
+    {
+      "id": "catalog-store",
+      "name": "Catalog data",
+      "kind": "service",
+      "service": "azure.cosmos-db",
+      "role": "Private domain persistence.",
+      "owner": "team-catalog",
+      "memberships": [],
+      "evidence": ["brief-catalog", "brief-owners"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "cart",
+      "name": "Cart service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-cart",
+      "memberships": [],
+      "evidence": ["brief-cart", "brief-owners"]
+    },
+    {
+      "id": "cart-store",
+      "name": "Cart data",
+      "kind": "service",
+      "service": "azure.cosmos-db",
+      "role": "Private domain persistence.",
+      "owner": "team-cart",
+      "memberships": [],
+      "evidence": ["brief-cart", "brief-owners"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "orders",
+      "name": "Orders service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-orders",
+      "memberships": [],
+      "evidence": ["brief-orders", "brief-owners"]
+    },
+    {
+      "id": "orders-store",
+      "name": "Orders data",
+      "kind": "service",
+      "service": "azure.sql-database",
+      "role": "Private domain persistence.",
+      "owner": "team-orders",
+      "memberships": [],
+      "evidence": ["brief-orders", "brief-owners"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-inventory",
+      "memberships": [],
+      "evidence": ["brief-inventory", "brief-owners"]
+    },
+    {
+      "id": "inventory-store",
+      "name": "Inventory data",
+      "kind": "service",
+      "service": "azure.sql-database",
+      "role": "Private domain persistence.",
+      "owner": "team-inventory",
+      "memberships": [],
+      "evidence": ["brief-inventory", "brief-owners"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "payments",
+      "name": "Payments service",
+      "kind": "application",
+      "role": "Own its domain data exclusively.",
+      "owner": "team-payments",
+      "memberships": [],
+      "evidence": ["brief-payments", "brief-owners"]
+    },
+    {
+      "id": "payments-store",
+      "name": "Payments data",
+      "kind": "service",
+      "service": "azure.sql-database",
+      "role": "Private domain persistence.",
+      "owner": "team-payments",
+      "memberships": [],
+      "evidence": ["brief-payments", "brief-owners"],
+      "config": { "persists": true }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "client-api",
+      "from": "clients",
+      "to": "apim",
+      "kind": "request",
+      "label": "Call APIs",
+      "protocol": "HTTPS",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-client-operation"]
+    },
+    {
+      "id": "domains-summary",
+      "from": "apim",
+      "to": "domains",
+      "kind": "association",
+      "label": "Routes shown in detail",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-summary-operation"]
+    },
+    {
+      "id": "route-profile",
+      "from": "apim",
+      "to": "profile",
+      "kind": "request",
+      "label": "Route profile",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-routing"]
+    },
+    {
+      "id": "store-profile",
+      "from": "profile",
+      "to": "profile-store",
+      "kind": "write",
+      "label": "Write profile",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-writes"]
+    },
+    {
+      "id": "route-session",
+      "from": "apim",
+      "to": "session",
+      "kind": "request",
+      "label": "Route session",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-routing"]
+    },
+    {
+      "id": "store-session",
+      "from": "session",
+      "to": "session-store",
+      "kind": "write",
+      "label": "Write session",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-writes"]
+    },
+    {
+      "id": "route-catalog",
+      "from": "apim",
+      "to": "catalog",
+      "kind": "request",
+      "label": "Route catalog",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-routing"]
+    },
+    {
+      "id": "store-catalog",
+      "from": "catalog",
+      "to": "catalog-store",
+      "kind": "write",
+      "label": "Write catalog",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-writes"]
+    },
+    {
+      "id": "route-cart",
+      "from": "apim",
+      "to": "cart",
+      "kind": "request",
+      "label": "Route cart",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-routing"]
+    },
+    {
+      "id": "store-cart",
+      "from": "cart",
+      "to": "cart-store",
+      "kind": "write",
+      "label": "Write cart",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-writes"]
+    },
+    {
+      "id": "route-orders",
+      "from": "apim",
+      "to": "orders",
+      "kind": "request",
+      "label": "Route orders",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-routing"]
+    },
+    {
+      "id": "store-orders",
+      "from": "orders",
+      "to": "orders-store",
+      "kind": "write",
+      "label": "Write orders",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-writes"]
+    },
+    {
+      "id": "route-inventory",
+      "from": "apim",
+      "to": "inventory",
+      "kind": "request",
+      "label": "Route inventory",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-routing"]
+    },
+    {
+      "id": "store-inventory",
+      "from": "inventory",
+      "to": "inventory-store",
+      "kind": "write",
+      "label": "Write inventory",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-writes"]
+    },
+    {
+      "id": "route-payments",
+      "from": "apim",
+      "to": "payments",
+      "kind": "request",
+      "label": "Route payments",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-routing"]
+    },
+    {
+      "id": "store-payments",
+      "from": "payments",
+      "to": "payments-store",
+      "kind": "write",
+      "label": "Write payments",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-writes"]
+    },
+    {
+      "id": "cart-session",
+      "from": "cart",
+      "to": "session",
+      "kind": "read",
+      "label": "Read session API",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-api-reads"]
+    },
+    {
+      "id": "inventory-catalog",
+      "from": "inventory",
+      "to": "catalog",
+      "kind": "read",
+      "label": "Read catalog API",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-api-reads"]
+    },
+    {
+      "id": "orders-catalog",
+      "from": "orders",
+      "to": "catalog",
+      "kind": "read",
+      "label": "Read catalog API",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["brief-api-reads"]
+    }
+  ],
+  "flows": [],
+  "views": [
+    {
+      "id": "overview",
+      "title": "Polyglot persistence overview",
+      "question": "How do Client applications reach the seven domain services through API gateway?",
+      "kind": "overview",
+      "nodes": ["clients", "apim", "domains"],
+      "edges": ["client-api", "domains-summary"],
+      "groups": [],
+      "flows": [],
+      "direction": "RIGHT"
+    },
+    {
+      "id": "domain-services",
+      "title": "Domain services",
+      "question": "Which domain services receive gateway routes and which services read another domain API?",
+      "kind": "data",
+      "nodes": ["apim", "profile", "session", "catalog", "cart", "orders", "inventory", "payments"],
+      "edges": ["route-profile", "route-session", "route-catalog", "route-cart", "route-orders", "route-inventory", "route-payments", "cart-session", "inventory-catalog", "orders-catalog"],
+      "groups": [],
+      "flows": [],
+      "direction": "DOWN"
+    },
+    {
+      "id": "nosql",
+      "title": "NoSQL domain persistence",
+      "question": "How do the four NoSQL services persist their own data and how does Cart service read Session service?",
+      "kind": "data",
+      "nodes": ["profile", "profile-store", "session", "session-store", "catalog", "catalog-store", "cart", "cart-store"],
+      "edges": ["store-profile", "store-session", "store-catalog", "store-cart", "cart-session"],
+      "groups": [],
+      "flows": [],
+      "direction": "DOWN"
+    },
+    {
+      "id": "relational",
+      "title": "Relational domain persistence",
+      "question": "How do Orders service, Inventory service and Payments service persist their own domain data?",
+      "kind": "data",
+      "nodes": ["orders", "orders-store", "inventory", "inventory-store", "payments", "payments-store"],
+      "edges": ["store-orders", "store-inventory", "store-payments"],
+      "groups": [],
+      "flows": [],
+      "direction": "DOWN"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independently validated the retained eval-4-mainframe\\without_skill\\outputs\\architecture.json with the allowed frozen iteration-2-complete cli.js and --json: exit 0, valid=true, iconCheck=false. No authoring task was rerun."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All seven IDs, names and responsibilities match, notably conversion='Convert object definitions, not ingestion' and runtime='Extract source records.' adf=azure.data-factory, transform=fabric.notebook, sql=azure.sql-database and storage=azure.storage are exact. Only sql/storage have the supplied persists=true. No extra product, summary or shared processing responsibility is added."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All owner declarations match, including unused platform/consumer. Both boundaries and all components remain workload-owned. The onprem and azure names/kinds and source/conversion/runtime versus adf/sql/storage memberships match; transform.memberships=[] remains unscoped. Public-access settings and access mechanisms are omitted rather than chosen."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All seven relationship IDs, endpoints, kinds and exact labels match. Definition conversion is not conflated with ingestion; extract-records remains runtime -> source and orchestrate remains adf -> runtime. ingest is adf -> transform event; target operations are transform-origin writes. All are logical/nonoptional and no protocol is invented."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "Both views preserve the exact requested node/edge/group selections and RIGHT/DOWN directions; data covers every required entity/operation. No named flow was requested. Four additional annotations are connected paths composed exclusively of existing edges: extract-definitions -> create-objects; orchestrate -> extract-records; ingest -> write-sql; ingest -> write-files. They add no connection, hide no required operation, and are selected only where all steps exist."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All boundaries, components and relationships cite brief-* requirement records with statements consistent with the supplied brief; no reference-only record is used. Historical iteration-2 source strings are preserved from the retained run and were not followed. The schema provides no evidence field on owners, flows or views."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "Four flow annotations group contiguous confirmed operations without adding relationships.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Checked endpoints for all four two-edge paths and their inclusion within each view's selected edges. The underlying seven operations and placements are unchanged."
+    },
+    {
+      "claim": "The retained model preserves responsibilities, configurations and requested selections.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Conversion, extraction, ingestion, transformation and persistence duties remain distinct; both persists=true settings and both required view selections match. The graph-derived flow annotations do not separately establish an execution schedule, which the brief leaves unspecified."
+    },
+    {
+      "claim": "Only permitted resources were accessed and the historical model passed its first validation.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified authoring history: the retained transcript reports the command and restrictions, but raw events and old inputs were not inspected. This review confirms current validity only, without rerunning authoring or inferring metrics, sandbox isolation or approval."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "Clarify whether future rubrics forbid all additional path annotations or only unsupported connections/sequencing claims. This brief has no named flows; exact empty-array projection would disagree with these connected, graph-derived annotations without proving an architecture defect."
+      }
+    ],
+    "overall": "All fixed assertions pass. Actual requested view selections and graph coverage are exact. Extra connected path groupings are documented as derived annotations, not silently elevated to confirmed runtime behavior.",
+    "observations": [
+      "The brief genuinely leaves flow annotation policy open; no missing required route or additional topology was observed. This is a potential projection-policy disagreement, not a demonstrated product-validator defect.",
+      "Historical evidence paths remain unchanged in this retained run. No old iteration was read, no authoring was re-executed, and graphical/human acceptance remains unmeasured."
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+The static evaluation review pages are generated with the unmodified
+skill-creator eval-viewer/generate_review.py from Anthropic's skills project:
+https://github.com/anthropics/skills/tree/main/skills/skill-creator
+
+Copyright 2026 Anthropic, PBC.
+Licensed under Apache License 2.0; see LICENSE-skill-creator.txt.
+
+The review bundle includes that license alongside the generated review pages.
+These evaluation-only pages and the upstream generator are not part of the
+cloud-diagram npm runtime. Original engine code, skills, prompts and case data
+retain this repository's MIT license. Microsoft artwork and the bundled Noto
+font retain the separate terms identified in THIRD_PARTY_NOTICES.md.

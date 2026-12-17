@@ -1,0 +1,429 @@
+{
+  "schemaVersion": "1.0",
+  "id": "alz-gateway",
+  "title": "AI Landing Zone / gateway",
+  "purpose": "Represent only the confirmed chat gateway, private connectivity, ownership, directed operations, views and routes from the supplied brief.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "The confirmed workload, platform and shared AI boundaries and components.",
+      "The eleven directed operations, four requested views and two connected flows."
+    ],
+    "excluded": [
+      "Unlisted products, protocols, regions, redundancy, public-access settings and connections.",
+      "Deployment and graphical output."
+    ]
+  },
+  "owners": [
+    { "id": "workload", "name": "Workload team" },
+    { "id": "platform", "name": "Platform team" },
+    { "id": "consumer", "name": "Consumers" }
+  ],
+  "evidence": [
+    {
+      "id": "req-owners",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-10-alz-gateway\\inputs\\requirements.md",
+      "statement": "Owners: workload = Workload team; platform = Platform team; consumer = Consumers."
+    },
+    {
+      "id": "req-boundaries",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-10-alz-gateway\\inputs\\requirements.md",
+      "statement": "The Boundaries section confirms the IDs, names, types, owners and parent relationships of the eleven listed boundaries."
+    },
+    {
+      "id": "req-components",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-10-alz-gateway\\inputs\\requirements.md",
+      "statement": "The Confirmed components section specifies the ten components, their exact products where applicable, owners, scopes, responsibilities and configuration. Public access for app and foundry is unknown and must not be inferred."
+    },
+    {
+      "id": "req-operations",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-10-alz-gateway\\inputs\\requirements.md",
+      "statement": "The Directed operations (initiator -> destination) section specifies all eleven operation IDs, initiators, destinations, kinds, labels, access values, optionality and any confirmed protocols."
+    },
+    {
+      "id": "req-views-routes",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-10-alz-gateway\\inputs\\requirements.md",
+      "statement": "The Required views and routes section specifies overview, network, data and ai-network with their exact component, group and relationship selections and directions; chat-request and model-request specify ordered relationship steps."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "workload-subscription",
+      "name": "Workload subscription",
+      "kind": "subscription",
+      "owner": "workload",
+      "evidence": ["req-boundaries", "req-owners"]
+    },
+    {
+      "id": "spoke",
+      "name": "Workload spoke VNet",
+      "kind": "vnet",
+      "owner": "workload",
+      "parent": "workload-subscription",
+      "evidence": ["req-boundaries", "req-owners"]
+    },
+    {
+      "id": "ingress-subnet",
+      "name": "Gateway subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "spoke",
+      "evidence": ["req-boundaries", "req-owners"]
+    },
+    {
+      "id": "pe-subnet",
+      "name": "Private Endpoint subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "spoke",
+      "evidence": ["req-boundaries", "req-owners"]
+    },
+    {
+      "id": "integration-subnet",
+      "name": "App integration subnet",
+      "kind": "subnet",
+      "owner": "workload",
+      "parent": "spoke",
+      "evidence": ["req-boundaries", "req-owners"]
+    },
+    {
+      "id": "platform-subscription",
+      "name": "Platform subscription",
+      "kind": "subscription",
+      "owner": "platform",
+      "evidence": ["req-boundaries", "req-owners"]
+    },
+    {
+      "id": "hub",
+      "name": "Platform hub VNet",
+      "kind": "vnet",
+      "owner": "platform",
+      "parent": "platform-subscription",
+      "evidence": ["req-boundaries", "req-owners"]
+    },
+    {
+      "id": "firewall-subnet",
+      "name": "AzureFirewallSubnet",
+      "kind": "subnet",
+      "owner": "platform",
+      "parent": "hub",
+      "evidence": ["req-boundaries", "req-owners"]
+    },
+    {
+      "id": "ai-subscription",
+      "name": "Shared AI subscription",
+      "kind": "subscription",
+      "owner": "platform",
+      "evidence": ["req-boundaries", "req-owners"]
+    },
+    {
+      "id": "ai-vnet",
+      "name": "AI Gateway VNet",
+      "kind": "vnet",
+      "owner": "platform",
+      "parent": "ai-subscription",
+      "evidence": ["req-boundaries", "req-owners"]
+    },
+    {
+      "id": "ai-subnet",
+      "name": "AI Gateway subnet",
+      "kind": "subnet",
+      "owner": "platform",
+      "parent": "ai-vnet",
+      "evidence": ["req-boundaries", "req-owners"]
+    }
+  ],
+  "components": [
+    {
+      "id": "users",
+      "name": "Chat users",
+      "kind": "actor",
+      "role": "Initiate chat requests.",
+      "owner": "consumer",
+      "memberships": [],
+      "evidence": ["req-components", "req-owners"]
+    },
+    {
+      "id": "gateway",
+      "name": "Chat web gateway",
+      "kind": "service",
+      "service": "azure.application-gateway",
+      "role": "Inspect and proxy chat.",
+      "owner": "workload",
+      "memberships": ["ingress-subnet"],
+      "config": { "waf": true },
+      "evidence": ["req-components", "req-owners"]
+    },
+    {
+      "id": "app",
+      "name": "Chat application",
+      "kind": "application",
+      "service": "azure.app-service",
+      "role": "Serve chat UI.",
+      "owner": "workload",
+      "memberships": ["workload-subscription"],
+      "publicAccess": "unknown",
+      "config": {
+        "hosting": "multitenant",
+        "integrationSubnet": "integration-subnet"
+      },
+      "evidence": ["req-components", "req-owners"]
+    },
+    {
+      "id": "app-pe",
+      "name": "App private endpoint",
+      "kind": "service",
+      "service": "azure.private-endpoint",
+      "role": "Private chat ingress.",
+      "owner": "workload",
+      "memberships": ["pe-subnet"],
+      "config": { "target": "app" },
+      "evidence": ["req-components", "req-owners"]
+    },
+    {
+      "id": "foundry",
+      "name": "Workload Foundry resource",
+      "kind": "service",
+      "service": "azure.foundry",
+      "role": "Own workload models.",
+      "owner": "workload",
+      "memberships": ["workload-subscription"],
+      "publicAccess": "unknown",
+      "evidence": ["req-components", "req-owners"]
+    },
+    {
+      "id": "project",
+      "name": "Chat Foundry project",
+      "kind": "service",
+      "service": "azure.foundry-project",
+      "role": "Expose workload AI project.",
+      "owner": "workload",
+      "memberships": ["workload-subscription"],
+      "config": { "parentResource": "foundry" },
+      "evidence": ["req-components", "req-owners"]
+    },
+    {
+      "id": "foundry-pe",
+      "name": "Foundry private endpoint",
+      "kind": "service",
+      "service": "azure.private-endpoint",
+      "role": "Private model ingress.",
+      "owner": "workload",
+      "memberships": ["pe-subnet"],
+      "config": { "target": "foundry" },
+      "evidence": ["req-components", "req-owners"]
+    },
+    {
+      "id": "dns",
+      "name": "Private DNS zones",
+      "kind": "service",
+      "service": "azure.private-dns",
+      "role": "Resolve private service endpoints.",
+      "owner": "platform",
+      "memberships": ["workload-subscription"],
+      "evidence": ["req-components", "req-owners"]
+    },
+    {
+      "id": "firewall",
+      "name": "Controlled egress",
+      "kind": "service",
+      "service": "azure.firewall",
+      "role": "Inspect workload egress.",
+      "owner": "platform",
+      "memberships": ["firewall-subnet"],
+      "evidence": ["req-components", "req-owners"]
+    },
+    {
+      "id": "ai-gateway",
+      "name": "Shared AI Gateway",
+      "kind": "service",
+      "service": "azure.ai-gateway",
+      "role": "Govern shared model consumption.",
+      "owner": "platform",
+      "memberships": ["ai-subnet"],
+      "config": { "mode": "internal", "tier": "premium" },
+      "evidence": ["req-components", "req-owners"]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "chat-ingress",
+      "from": "users",
+      "to": "gateway",
+      "kind": "request",
+      "label": "1 Chat request",
+      "access": "logical",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "private-ingress",
+      "from": "gateway",
+      "to": "app-pe",
+      "kind": "request",
+      "label": "2 Proxy chat",
+      "access": "private",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "app-link",
+      "from": "app-pe",
+      "to": "app",
+      "kind": "private-link",
+      "label": "3 Private Link",
+      "access": "private",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "app-integration",
+      "from": "app",
+      "to": "integration-subnet",
+      "kind": "vnet-integration",
+      "label": "Outbound integration",
+      "access": "private",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "model-call",
+      "from": "app",
+      "to": "ai-gateway",
+      "kind": "request",
+      "label": "Call AI model",
+      "access": "private",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "foundry-link",
+      "from": "foundry-pe",
+      "to": "foundry",
+      "kind": "private-link",
+      "label": "Private Link",
+      "access": "private",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "project-association",
+      "from": "foundry",
+      "to": "project",
+      "kind": "association",
+      "label": "Contains project",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "dns-spoke",
+      "from": "dns",
+      "to": "spoke",
+      "kind": "dns-link",
+      "label": "DNS VNet link",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "peering",
+      "from": "spoke",
+      "to": "hub",
+      "kind": "peering",
+      "label": "Hub-spoke peering",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "egress",
+      "from": "integration-subnet",
+      "to": "firewall",
+      "kind": "request",
+      "label": "Controlled outbound",
+      "access": "private",
+      "optional": false,
+      "evidence": ["req-operations"]
+    },
+    {
+      "id": "ai-forward",
+      "from": "ai-gateway",
+      "to": "foundry-pe",
+      "kind": "request",
+      "label": "Forward model call",
+      "access": "private",
+      "protocol": "HTTPS",
+      "optional": false,
+      "evidence": ["req-operations"]
+    }
+  ],
+  "flows": [
+    {
+      "id": "chat-request",
+      "name": "chat-request",
+      "steps": ["chat-ingress", "private-ingress", "app-link"]
+    },
+    {
+      "id": "model-request",
+      "name": "model-request",
+      "steps": ["model-call", "ai-forward", "foundry-link"]
+    }
+  ],
+  "views": [
+    {
+      "id": "overview",
+      "title": "overview",
+      "question": "How do confirmed chat and model requests traverse the gateway components?",
+      "kind": "overview",
+      "nodes": ["users", "gateway", "app-pe", "app", "ai-gateway", "foundry-pe", "foundry", "project"],
+      "edges": ["chat-ingress", "private-ingress", "app-link", "model-call", "foundry-link", "project-association", "ai-forward"],
+      "groups": [],
+      "flows": ["chat-request", "model-request"],
+      "direction": "DOWN"
+    },
+    {
+      "id": "network",
+      "title": "network",
+      "question": "Which confirmed workload and platform boundaries contain the selected components and connectivity?",
+      "kind": "network",
+      "nodes": ["gateway", "app", "app-pe", "foundry-pe", "foundry", "dns", "firewall"],
+      "edges": ["private-ingress", "app-link", "app-integration", "foundry-link", "dns-spoke", "peering", "egress"],
+      "groups": ["workload-subscription", "spoke", "ingress-subnet", "pe-subnet", "integration-subnet", "platform-subscription", "hub", "firewall-subnet"],
+      "flows": [],
+      "direction": "RIGHT"
+    },
+    {
+      "id": "data",
+      "title": "data",
+      "question": "How does the confirmed model request reach the workload Foundry resource and its associated project?",
+      "kind": "data",
+      "nodes": ["app", "foundry-pe", "foundry", "project", "ai-gateway"],
+      "edges": ["model-call", "foundry-link", "project-association", "ai-forward"],
+      "groups": [],
+      "flows": ["model-request"],
+      "direction": "RIGHT"
+    },
+    {
+      "id": "ai-network",
+      "title": "ai-network",
+      "question": "Where are the shared AI Gateway and workload Foundry private endpoint placed?",
+      "kind": "network",
+      "nodes": ["ai-gateway", "foundry-pe", "foundry"],
+      "edges": ["foundry-link", "ai-forward"],
+      "groups": ["ai-subscription", "ai-vnet", "ai-subnet", "workload-subscription", "spoke", "pe-subnet"],
+      "flows": [],
+      "direction": "RIGHT"
+    }
+  ]
+}

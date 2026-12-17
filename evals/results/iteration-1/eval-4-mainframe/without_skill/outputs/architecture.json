@@ -1,0 +1,222 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mainframe",
+  "title": "Modernize mainframe data",
+  "purpose": "Convert object definitions, extract source records, orchestrate ingestion, transform records, and persist migrated relational records and files.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "scope": {
+    "included": [
+      "The confirmed boundaries, components, ownership, responsibilities, directed operations, and required overview and data views in the requirements brief."
+    ],
+    "excluded": [
+      "Unlisted products, protocols, regions, redundancy, public-access settings and connections.",
+      "Deployments."
+    ]
+  },
+  "owners": [
+    { "id": "workload", "name": "Workload team" },
+    { "id": "platform", "name": "Platform team" },
+    { "id": "consumer", "name": "Consumers" }
+  ],
+  "evidence": [
+    {
+      "id": "requirements",
+      "kind": "confirmation",
+      "source": "skills\\azure-diagram-workspace\\iteration-1\\eval-4-mainframe\\inputs\\requirements.md",
+      "statement": "Confirmed simulation. Use only the specified boundaries, components, owners, scopes, responsibilities, exact products, persistence settings, directed operations and required views. Functional stages are not subnets. A Private Endpoint does not disable public access. No deployments."
+    },
+    {
+      "id": "reference",
+      "kind": "reference",
+      "source": "https://learn.microsoft.com/en-us/azure/architecture/example-scenario/mainframe/modernize-mainframe-data-to-azure",
+      "statement": "Reference supplied by the requirements brief; not retrieved."
+    }
+  ],
+  "decisions": [],
+  "boundaries": [
+    {
+      "id": "onprem",
+      "name": "On-premises systems",
+      "kind": "on-premises",
+      "owner": "workload",
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "azure",
+      "name": "Azure subscription",
+      "kind": "subscription",
+      "owner": "workload",
+      "evidence": ["requirements"]
+    }
+  ],
+  "components": [
+    {
+      "id": "source",
+      "name": "Mainframe files and Db2",
+      "kind": "external",
+      "role": "Source objects and records.",
+      "owner": "workload",
+      "memberships": ["onprem"],
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "conversion",
+      "name": "Object conversion",
+      "kind": "application",
+      "role": "Convert object definitions, not ingestion.",
+      "owner": "workload",
+      "memberships": ["onprem"],
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "runtime",
+      "name": "Self-hosted runtime",
+      "kind": "application",
+      "role": "Extract source records.",
+      "owner": "workload",
+      "memberships": ["onprem"],
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "adf",
+      "name": "Data ingestion",
+      "kind": "service",
+      "service": "azure.data-factory",
+      "role": "Orchestrate ingestion.",
+      "owner": "workload",
+      "memberships": ["azure"],
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "transform",
+      "name": "Data transformation",
+      "kind": "service",
+      "service": "fabric.notebook",
+      "role": "Convert and transform records.",
+      "owner": "workload",
+      "memberships": [],
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "sql",
+      "name": "Relational target",
+      "kind": "service",
+      "service": "azure.sql-database",
+      "role": "Persist migrated relational records.",
+      "owner": "workload",
+      "memberships": ["azure"],
+      "evidence": ["requirements"],
+      "config": { "persists": true }
+    },
+    {
+      "id": "storage",
+      "name": "File target",
+      "kind": "service",
+      "service": "azure.storage",
+      "role": "Persist migrated files.",
+      "owner": "workload",
+      "memberships": ["azure"],
+      "evidence": ["requirements"],
+      "config": { "persists": true }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "extract-definitions",
+      "from": "source",
+      "to": "conversion",
+      "kind": "conversion",
+      "label": "Extract definitions",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "create-objects",
+      "from": "conversion",
+      "to": "sql",
+      "kind": "conversion",
+      "label": "Create target objects",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "extract-records",
+      "from": "runtime",
+      "to": "source",
+      "kind": "read",
+      "label": "Read records",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "orchestrate",
+      "from": "adf",
+      "to": "runtime",
+      "kind": "request",
+      "label": "Orchestrate extraction",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "ingest",
+      "from": "adf",
+      "to": "transform",
+      "kind": "event",
+      "label": "Transform records",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "write-sql",
+      "from": "transform",
+      "to": "sql",
+      "kind": "write",
+      "label": "Write relational data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["requirements"]
+    },
+    {
+      "id": "write-files",
+      "from": "transform",
+      "to": "storage",
+      "kind": "write",
+      "label": "Write file data",
+      "access": "logical",
+      "optional": false,
+      "evidence": ["requirements"]
+    }
+  ],
+  "flows": [],
+  "views": [
+    {
+      "id": "overview",
+      "title": "overview",
+      "question": "Which confirmed components and directed operations are included in the overview?",
+      "kind": "overview",
+      "nodes": ["source", "conversion", "adf", "transform", "sql", "storage"],
+      "edges": ["extract-definitions", "create-objects", "ingest", "write-sql", "write-files"],
+      "groups": ["onprem", "azure"],
+      "flows": [],
+      "direction": "RIGHT"
+    },
+    {
+      "id": "data",
+      "title": "data",
+      "question": "Which confirmed components and directed operations are included in the data view?",
+      "kind": "data",
+      "nodes": ["source", "conversion", "runtime", "adf", "transform", "sql", "storage"],
+      "edges": ["extract-definitions", "create-objects", "extract-records", "orchestrate", "ingest", "write-sql", "write-files"],
+      "groups": ["onprem", "azure"],
+      "flows": [],
+      "direction": "DOWN"
+    }
+  ]
+}

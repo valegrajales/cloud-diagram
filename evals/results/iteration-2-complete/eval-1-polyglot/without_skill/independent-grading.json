@@ -1,0 +1,74 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent execution of node skills\\azure-diagram-workspace\\iteration-2-complete\\runtime\\dist\\cli.js validate skills\\azure-diagram-workspace\\iteration-2-complete\\eval-1-polyglot\\without_skill\\outputs\\architecture.json --json returned exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "The actual model retains all 17 IDs/names/responsibilities and only azure.apim, azure.cosmos-db and azure.sql-database where specified. Four NoSQL and three SQL stores each have persists=true. APIM's mode/tier and the seven-member domains summary with detailView=domain-services match. Stores use kind=data, which the brief leaves unspecified for exact-product components and the schema permits."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All ten owners match the brief. Each domain application and its store retain the same specific team owner; clients is consumer-owned and APIM/summary workload-owned. boundaries=[] and all memberships=[] preserve unspecified placement. No publicAccess state, private endpoint or hosting/access mechanism is inferred from 'Private domain persistence.'"
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "Compared all 19 relationships: client-api, domains-summary, seven route-* requests, seven store-* writes and the three cross-domain API reads have the exact endpoints, kinds and labels. All are logical/nonoptional. HTTPS appears only on client-api; no missing protocol is supplied. No service bypasses another team's API to access its store."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "All four views retain the exact requested nodes/edges/groups and directions, covering the full graph. The brief requests no named ordered flow. The 19 additional singleton flows each reference an existing confirmed operation and are selected only where that edge is present; they add neither an edge nor a multi-operation ordering and are trivially connected."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every component and relationship cites the actual brief through evidence id brief, kind=requirement. The record's statement identifies the supplied owners, component responsibilities, configurations, operations and views; those facts were checked against requirements.md. No reference-only evidence is used. Owner/view/flow records cannot carry evidence in the frozen schema."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "Single-operation flow annotations do not introduce unconfirmed multi-operation sequencing.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Each of the 19 flow.steps arrays contains precisely one supplied relationship. The requested view edge sets are unchanged. Extra annotations are not additional topology or a claimed end-to-end route."
+    },
+    {
+      "claim": "Confirmed ownership, summary members, persistence and operation labels are retained.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Read both the complete JSON and transcript against the brief, including all seven domain/store owner pairs, config.persists values, summary drill-down and cross-domain API reads."
+    },
+    {
+      "claim": "Only permitted files were consulted and a single author-time validation sufficed.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified original process: transcript.md reports inputs, command and exit 0 but is not raw event history. This reviewer separately obtained valid=true on the saved model, without establishing author-time counts, elapsed time, tokens, isolation or human approval."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "An exact JSON projection should not penalize schema-allowed store kind=data instead of service, omitted publicAccess instead of unknown, or singleton annotations when no named flow was requested. Judge preserved product/responsibility and actual added sequencing separately."
+      }
+    ],
+    "overall": "All six unchanged assertions pass. The broad single requirement citation is less granular but genuine; the same burden of proof is applied as to the other arm.",
+    "observations": [
+      "No mandated flow was omitted. The extra singleton flows are redundant presentation metadata, not evidence of superior authoring or a semantic defect.",
+      "The fixed assertions do not discriminate between these successful arms. Validator acceptance alone was not used as a substitute for inspecting ownership, writes, reads and views."
+    ]
+  }
+}

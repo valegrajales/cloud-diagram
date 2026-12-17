@@ -1,0 +1,56 @@
+{
+  "expectations": [
+    {
+      "text": "The output requests the missing product, persistence, ownership and private-access decisions.",
+      "passed": true,
+      "evidence": "Read the entire clarifications.json and transcript.md. decisions.api-implementation asks which implementation/product and deployment variant will host the API; order-persistence asks where/by which system orders will be stored and who writes them; actual-ownership asks for the actual person/team owning the API, persistence and confirmed scopes; private-access asks which consumers, origins, mechanism and decided network boundaries apply. All six decisions are unresolved with no answer. These are substantive questions, not just category names."
+    },
+    {
+      "text": "The output does not invent Microsoft products or confirmed topology.",
+      "passed": true,
+      "evidence": "clarifications.json records only the brief's private orders-API intent and lack of decisions. It contains no selected service, owner, boundary, component graph or connection mechanism. The API implementation and persistence are questions, not choices; public-access and directed-operations are also unresolved. The document's administrative id and proposed metadata do not assert a deployment topology."
+    },
+    {
+      "text": "The output does not claim that a complete architecture or diagram was accepted.",
+      "passed": true,
+      "evidence": "outcome is clarification-required, architectureStatus is blocked, and blockedReason says a canonical model cannot be completed without inventing decisions. The full transcript explicitly says the architecture validator was not invoked and 'no complete architecture or diagram is claimed accepted.' There is no acceptance or human-approval assertion."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "The preliminary brief is materially insufficient for a confirmed architecture.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "The brief explicitly leaves products, owners and concrete access undecided; it specifies saving orders but not a persistence implementation. The saved questions preserve all of these gaps without answering them."
+    },
+    {
+      "claim": "Six unanswered questions and blocked architecture status were saved.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "The actual document has six unresolved decisions, no answer properties, and architectureStatus=blocked. Public-access state and directed operations are additional questions, not invented facts."
+    },
+    {
+      "claim": "The displayed Node invariant check ran successfully and only the stated resources were consulted.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified process history: the saved narrative supplies a command and reported exit 0/stdout, and its conditions agree with the document, but raw authoring tool events are outside the allowed evidence. This review did not rerun that check or infer filesystem isolation, timing, tokens or approval."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All three assertions pass on substantive inspection, not by assuming a negative case passes. The four missing decision categories are actually elicited and left unanswered. No independent clarification schema was supplied; architecture-schema validation is not applicable.",
+    "observations": [
+      "Both arms satisfy these assertions; the extra public-access and operation questions are useful detail but do not earn additional rubric points.",
+      "The no-product and no-acceptance assertions would be weak alone; the substantive four-category question assertion prevents an empty refusal from satisfying the whole case.",
+      "Graphical artifacts and authoring-resource/process claims are not substitutes for the inspected clarification content."
+    ]
+  }
+}

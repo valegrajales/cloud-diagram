@@ -1,0 +1,74 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Read the retained actual model and independently validated that saved copy with the permitted iteration-2-complete runtime, --json: exit 0, valid=true, iconCheck=false. This was model validation only, not a rerun of the retained authoring task."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All seven component IDs/names and responsibilities match. source is external; conversion converts definitions, explicitly not ingestion; runtime extracts records. Only adf, transform, sql and storage have the four supplied products. SQL and storage retain persists=true with relational-record and file duties respectively. No invented mainframe/conversion/runtime product or summary exists."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All three owner identities are preserved. Both named boundaries and every component remain workload-owned. source/conversion/runtime belong to onprem; adf/sql/storage to azure; transform remains unscoped, not forced into the Azure subscription. Service publicAccess=unknown chooses no enabled/disabled state or private mechanism."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All seven exact operations match: source -> conversion and conversion -> sql are conversion; runtime -> source is read (not reversed data-flow notation); adf -> runtime is orchestration request; adf -> transform is event; transform -> sql/storage are writes. Labels, logical access and optional=false match. No unspecified protocol was added."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview retains the six requested nodes, five edges, both groups and RIGHT direction; data retains all seven nodes/edges, both groups and DOWN direction. The data view covers the whole required graph, including runtime omitted intentionally from overview. No named route was supplied; empty top-level/view flow arrays omit no requested flow."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every boundary, component and relationship cites requirement records with statements matching the supplied brief, including separate object-conversion, extraction, transformation and persistence evidence. The retained source strings correctly remain at the historical iteration-2 brief path; those paths were not followed or rewritten. No reference-only evidence is used."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "Definition conversion, runtime extraction, ingestion, transformation and persistence remain distinct.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Actual roles, products, scopes and all seven initiator-directed operations preserve these separate responsibilities. The Fabric notebook is unscoped, and only the two targets explicitly persist."
+    },
+    {
+      "claim": "Seven components, seven operations, two boundaries and two required views were retained.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Verified from the entire retained JSON and transcript against the current allowed brief. Current frozen validation independently succeeds."
+    },
+    {
+      "claim": "The historical author used only allowed resources and ran exactly one successful validation.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified original process: the retained transcript reports reads and command/results under iteration-2. No old files or raw tool events were inspected, and the original authoring run was not re-executed. Current revalidation does not establish historical invocation counts, isolation, timing or tokens."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "reason": "When assessing retained runs, distinguish historical requirement-source paths from missing provenance. The statements here match the supplied brief; moving a run into iteration-2-complete is not a reason to rewrite its evidence or require access to old iterations."
+      }
+    ],
+    "overall": "All six unchanged assertions pass. The model preserves actual initiation direction and the conversion-versus-ingestion distinction rather than merely containing expected products.",
+    "observations": [
+      "No named flow is required; empty annotations here and graph-derived connected paths in the other arm need separate semantic analysis, not a presumption that one representation wins.",
+      "The retained authoring record was not rewritten or rerun. Graphics, deployment behavior and human acceptance are unmeasured; no product-validator defect is demonstrated."
+    ]
+  }
+}

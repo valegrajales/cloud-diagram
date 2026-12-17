@@ -1,0 +1,70 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent frozen cli.js validate of eval-9-alz-platform\\without_skill\\outputs\\architecture.json with --json returned exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All nine component IDs/names/roles and exact products match. gateway.config.waf=true; app retains multitenant hosting/integrationSubnet; both PE targets and project.parentResource=foundry match. app.kind=application is allowed where no kind was specified. DNS/firewall responsibilities are preserved; no AI gateway, agent/state, extra product, summary or persistence configuration is invented."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All three owner identities and eight boundary names/kinds/owners/parents match. The platform owns DNS located in workload-subscription and firewall in platform firewall-subnet; app/Foundry/project stay subscription-scoped while gateway/PEs occupy their subnets. Exact memberships remain separate from ownership. app/foundry publicAccess=unknown is retained, not disabled because of PEs."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All ten exact relationships match the brief field by field, including inbound PE links versus outbound app-integration, app -> foundry-pe model call, foundry -> project association, DNS -> spoke link, spoke -> hub peering and integration-subnet -> firewall request. All labels, kinds, logical/private access and optional=false are correct. HTTPS is present only on chat-ingress/model-call."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "All three required view selections and directions match exactly and collectively cover the full required graph/groups. chat-request=[chat-ingress,private-ingress,app-link] is connected in overview. model-request=[model-call,foundry-link] is connected and selected in all three views containing it. DNS links, association and peering remain separate from these serial routes."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Each boundary, component and relationship cites a matching brief-* requirement record sourced to this requirements.md. Statements cover actual ownership, hierarchy, configuration and operation fields; brief-views-routes supplies view/route provenance. No reference-only evidence is used. Owner/view/flow records do not permit evidence fields in the schema."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "The platform-specific ownership, placements, operations and requested flows are preserved.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Verified from complete JSON and full transcript, including platform-owned workload-scoped DNS, subscription-scoped multitenant application, separate PE ingress, outbound integration, spoke/hub peering and firewall egress."
+    },
+    {
+      "claim": "App and Foundry remain explicitly unknown for public access, with only two specified HTTPS operations.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Both unknown values are present; only chat-ingress and model-call have protocol=HTTPS. No extra product, persistence target, public-access choice or connection appears."
+    },
+    {
+      "claim": "The original run restricted input reads and passed exactly one validation without retry.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified original process: transcript.md reports the steps and exit-0 output but is not raw event history. Separate reviewer validation confirms current validity only, not authoring access compliance, invocation counts, isolation, metrics or approval."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All six fixed assertions pass under the same evidence standard as the with-skill arm. These broad assertions do not discriminate this successful pair.",
+    "observations": [
+      "Application-versus-service classification is left open for exact-product components by this brief and is not scored as a product mismatch.",
+      "No real product-validator defect was found. Graphical quality, live infrastructure and human sign-off remain unmeasured."
+    ]
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent frozen cli.js validate of eval-8-alz-standalone\\with_skill\\outputs\\architecture.json with --json returned exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All eight IDs/names/products and roles match this standalone variant. gateway has waf=true; app has hosting=multitenant and integrationSubnet=integration-subnet; PE targets remain app/foundry; project.parentResource=foundry. DNS resolves private endpoints. No platform hub, firewall, AI gateway, agent-state store, summary or unprovided persistence setting is added."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All three owner identities and five workload-owned boundary names/kinds/parents match. users is consumer-owned; all services, including DNS, are workload-owned. gateway/PEs occupy ingress/PE subnets; multitenant app and Foundry/project/DNS remain subscription-scoped. app/foundry publicAccess=unknown is retained, independently of their private endpoints and outbound integration."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All eight exact operations match: users -> gateway, gateway -> app-pe, app-pe -> app, app -> integration-subnet, app -> foundry-pe, foundry-pe -> foundry, foundry -> project and dns -> spoke. Request/private-link/vnet-integration/association/dns-link kinds, exact labels, logical/private access and optional=false match. Only chat-ingress/model-call have HTTPS; no extra private mechanism or flow edge is added."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview/network/data preserve the exact required node/edge/group selections and DOWN/RIGHT/RIGHT directions, collectively covering every component, boundary and operation. chat-request preserves its three connected ingress steps and is selected in overview; model-request preserves its two connected model-call steps and is selected in all three views that contain them."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "Every boundary, component and relationship cites evidence brief, kind=requirement, sourced to this requirements.md. Its statement identifies the supplied ownership, hierarchy, products/configuration, operations and routes, all checked against the actual brief. No reference-only evidence is used. Owner/view/flow objects have no evidence property in the supplied schema."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "This standalone variant retains five boundaries, eight components/operations, two routes and three required views.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Read the entire model and transcript against the brief. The workload owns DNS; no platform resources are imported merely because platform is a declared owner."
+    },
+    {
+      "claim": "Unknown public access and unconfirmed persistence/access settings are not resolved by assumption.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Both explicit unknown values remain. PaaS is subscription-scoped with separate PE ingress and outbound integration; no state/database product or persistence flag is invented."
+    },
+    {
+      "claim": "The original run consulted only the listed resources and validated once without correction.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified historical claim: transcript.md reports the command and restrictions, not raw authoring events. Independent current validator success establishes only the saved-model result, not historical count, access isolation, timing, tokens or human acceptance."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All six unchanged assertions pass substantively and are non-discriminating for this pair.",
+    "observations": [
+      "The standalone-specific absence of platform hub/firewall/AI gateway/state store and the workload ownership of DNS were checked explicitly.",
+      "No real product-validator defect was observed. Graphics, deployment verification and human sign-off remain unmeasured."
+    ]
+  }
+}

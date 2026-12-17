@@ -1,0 +1,70 @@
+{
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independently validated the actual eval-5-netapp\\with_skill\\outputs\\architecture.json with the permitted frozen cli.js validate command and --json: exit 0, valid=true, iconCheck=false."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All seven IDs/names and responsibilities match. The six exact products are retained, and files remains a neutral data component with persists=true and 'One underlying ANF dataset.' OneLake references existing files; the gateway initiates outbound connectivity; Databricks reads via S3A without OneLake; the notebook derives tables without inventing a new target store. No summary, duplicate dataset or additional product is introduced."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All three owners and seven workload-owned boundary IDs/names/kinds/parents match. gateway, databricks, endpoint/files and writers retain gateway-subnet, databricks-subnet, anf-subnet and apps-subnet respectively. onelake/notebook remain unscoped. Product publicAccess=unknown is not disabled-by-private-read inference."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All nine saved relationships match the brief, including OneLake -> gateway logical association versus gateway -> OneLake HTTPS outbound request, private gateway/Databricks reads of endpoint, endpoint -> files read, writers -> files NFS/SMB write, notebook -> OneLake read, and two directed VNet peerings. Only databricks-read is optional. Exact HTTPS, HTTPS/S3 and NFS/SMB values are preserved only where supplied."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview retains its seven nodes/seven edges/no groups and DOWN direction. network retains five nodes, seven boundary groups, six edges including both peerings and RIGHT direction. Together they cover every component, boundary and operation. fabric-read and s3a-read preserve their two connected steps through endpoint -> files and are selected in both eligible views."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All boundaries, components and relationships resolve to brief-* records of kind=requirement sourced to this requirements.md. Statements support actual memberships, the single dataset, directed operations and optionality. View/route requirements are also recorded; no reference-only evidence is used. Owner/view/flow evidence fields are not defined by the schema."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "independent": true,
+  "blinded": false,
+  "claims": [
+    {
+      "claim": "The model preserves seven boundaries, seven components, nine operations, two named flows and two required views.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Read the entire model and transcript against the brief, including peering endpoints that are boundary IDs, the outbound gateway initiator, optional S3A route and single underlying persistent dataset."
+    },
+    {
+      "claim": "No derived-table store or unconfirmed network/public-access design is added.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "The notebook retains the 'derive tables' responsibility without a fabricated target component; private ANF reads do not disable public access. The six product IDs and all memberships are exactly those confirmed."
+    },
+    {
+      "claim": "Only listed resources were consulted and authoring passed one validation without correction.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverified original process: transcript.md reports the steps and exit-0 output but does not provide raw tool history. Independent current validation confirms the saved model only; historical counts, timing, tokens, isolation and approval are not established."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [],
+    "overall": "All six fixed assertions pass substantively and do not discriminate between these two correct arms.",
+    "observations": [
+      "The optional direct Databricks route, gateway outbound direction, single ANF dataset and boundary-to-boundary peerings were inspected rather than inferred from product presence.",
+      "No product-validator defect was demonstrated. Renderer-harness images are not authoring evidence; graphics, deployment behavior and human sign-off remain unmeasured."
+    ]
+  }
+}

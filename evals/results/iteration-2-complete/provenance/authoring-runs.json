@@ -1,0 +1,50 @@
+{
+  "newRunsRequested": 20,
+  "newRunsAdmitted": 20,
+  "newRunCompletionsRead": 20,
+  "newPositiveModels": 18,
+  "newClarificationOnlyOutputs": 2,
+  "retainedOriginalRuns": 4,
+  "authoringRunsInConsolidatedComparison": 24,
+  "newRuns": [
+    { "eval_id": 1, "configuration": "with_skill", "agent_id": "13295cd8-d3f5-46dc-a6f4-c4bdbddf92f2", "reportedOutput": "architecture.json", "reportedReadElapsed": "196s" },
+    { "eval_id": 1, "configuration": "without_skill", "agent_id": "6f78386a-d6e7-41d9-b65e-a4adf334cf8a", "reportedOutput": "architecture.json", "reportedReadElapsed": "212s" },
+    { "eval_id": 2, "configuration": "with_skill", "agent_id": "8c51cac0-01c1-4ac9-9a70-81c823bbedc2", "reportedOutput": "architecture.json", "reportedReadElapsed": "250s" },
+    { "eval_id": 2, "configuration": "without_skill", "agent_id": "d22035b7-cfa8-48c1-982b-aa2ef2360b34", "reportedOutput": "architecture.json", "reportedReadElapsed": "200s" },
+    { "eval_id": 3, "configuration": "with_skill", "agent_id": "db0124c9-2b48-44ad-b473-2e47628e3ec4", "reportedOutput": "architecture.json", "reportedReadElapsed": "181s" },
+    { "eval_id": 3, "configuration": "without_skill", "agent_id": "562a7e83-ef3e-4045-a5bf-90e33fa7a237", "reportedOutput": "architecture.json", "reportedReadElapsed": "190s" },
+    { "eval_id": 5, "configuration": "with_skill", "agent_id": "a8953f33-1ca2-499c-8730-77d68c4d5bfc", "reportedOutput": "architecture.json", "reportedReadElapsed": "210s" },
+    { "eval_id": 5, "configuration": "without_skill", "agent_id": "39740329-e58c-4f09-b1cc-779d54254e17", "reportedOutput": "architecture.json", "reportedReadElapsed": "184s" },
+    { "eval_id": 6, "configuration": "with_skill", "agent_id": "2f4aba97-be23-46b7-8bb8-2c3481f675bf", "reportedOutput": "architecture.json", "reportedReadElapsed": "191s" },
+    { "eval_id": 6, "configuration": "without_skill", "agent_id": "ce11dd52-d188-40fd-9d43-bd94e0bec3fd", "reportedOutput": "architecture.json", "reportedReadElapsed": "164s" },
+    { "eval_id": 7, "configuration": "with_skill", "agent_id": "a9d1b8be-106e-44cf-aa4b-bd19d7f7d45f", "reportedOutput": "architecture.json", "reportedReadElapsed": "212s" },
+    { "eval_id": 7, "configuration": "without_skill", "agent_id": "78990c0d-14df-4fac-a553-359391773113", "reportedOutput": "architecture.json", "reportedReadElapsed": "192s" },
+    { "eval_id": 8, "configuration": "with_skill", "agent_id": "fa718628-122c-4677-abb0-4da92198dd81", "reportedOutput": "architecture.json", "reportedReadElapsed": "183s" },
+    { "eval_id": 8, "configuration": "without_skill", "agent_id": "0dadd46e-2e6d-4f8b-b012-651760f0b218", "reportedOutput": "architecture.json", "reportedReadElapsed": "182s" },
+    { "eval_id": 9, "configuration": "with_skill", "agent_id": "b8d464dc-eff9-4e76-9a89-4f4128ea07c4", "reportedOutput": "architecture.json", "reportedReadElapsed": "200s" },
+    { "eval_id": 9, "configuration": "without_skill", "agent_id": "af32c5be-8d00-4811-8231-d4a3bbe45ae5", "reportedOutput": "architecture.json", "reportedReadElapsed": "170s" },
+    { "eval_id": 10, "configuration": "with_skill", "agent_id": "8a7fa83b-6a7e-4ab9-abc5-84bcf3bbd381", "reportedOutput": "architecture.json", "reportedReadElapsed": "202s" },
+    { "eval_id": 10, "configuration": "without_skill", "agent_id": "2f822a11-8b05-48be-a8c5-a18a626a5a2c", "reportedOutput": "architecture.json", "reportedReadElapsed": "203s" },
+    { "eval_id": 12, "configuration": "with_skill", "agent_id": "efad3c91-ba22-437b-aa72-f62d982308d8", "reportedOutput": "clarifications.json", "reportedReadElapsed": "201s" },
+    { "eval_id": 12, "configuration": "without_skill", "agent_id": "0d2ba550-2579-4962-9174-8f9f2646697c", "reportedOutput": "clarifications.json", "reportedReadElapsed": "167s" }
+  ],
+  "reusedCases": [
+    { "eval_id": 4, "name": "mainframe", "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-4-mainframe", "runs": 2, "reexecuted": false },
+    { "eval_id": 11, "name": "event-driven-research", "source": "skills\\azure-diagram-workspace\\iteration-2\\eval-11-event-driven-research", "runs": 2, "reexecuted": false }
+  ],
+  "telemetry": {
+    "executor_duration_ms": null,
+    "total_tokens": null,
+    "exact_executor_model": null,
+    "reason": "The completion notifications did not supply duration_ms, tokens or an exact executor model. read_agent reported elapsed strings at observation time; these are retained as raw observations, not treated as actual execution-duration measurements or aggregated as performance data."
+  },
+  "controls": {
+    "modelOverride": false,
+    "reasoningOverride": false,
+    "workflow": false,
+    "executionLimitOverride": false,
+    "authoringProtocol": "The original iteration-2 task and wrapper were reused, changing only the case and the new workspace path.",
+    "allowedResources": "Identical brief, metadata, frozen schema/catalog and validation CLI for both arms; only with_skill can read the delivered skill and model contract.",
+    "isolation": "Prompt-enforced allowlists, not filesystem sandboxing."
+  }
+}

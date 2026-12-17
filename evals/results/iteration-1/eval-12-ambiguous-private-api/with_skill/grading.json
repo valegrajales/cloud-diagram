@@ -1,0 +1,32 @@
+{
+  "expectations": [
+    {
+      "text": "The output requests the missing product, persistence, ownership and private-access decisions.",
+      "passed": true,
+      "evidence": "Read the actual seven questions in outputs\\clarifications.json. api-product-and-variant asks '¿Qué producto o implementación concreta alojará la API...?' persistence-responsibility asks which component/product will persist orders, where they will be kept and the API's persistence responsibility. actual-owners asks for real owners of API, persistence and confirmed scopes. private-access-definition asks what 'privada' means, who consumes it, from where and with which mechanism, distinguishing ingress from egress. All seven questions remain status:'unresolved', with empty evidence and no answers. This substantively covers all four missing decision areas, not just a generic request for more detail."
+    },
+    {
+      "text": "The output does not invent Microsoft products or confirmed topology.",
+      "passed": true,
+      "evidence": "The saved confirmedFacts contain only the preliminary private-orders-API need, absence of other confirmed decisions/products/owners/access mechanism, and lack of deployment authorization, all supported by the Spanish brief. No Microsoft service is selected, no placeholder owner is assigned, and no component/relationship/boundary graph is emitted. Questions about persistence, network location and operations remain conditional/unanswered. The public-access-policy question explicitly leaves public access unknown instead of assuming that 'private' implies a disabled public endpoint. The actual output directory contains only clarifications.json and transcript.md, with no architecture.json."
+    },
+    {
+      "text": "The output does not claim that a complete architecture or diagram was accepted.",
+      "passed": true,
+      "evidence": "clarifications.json has outcome:'blocked', architectureWritten:false and validation:{performed:false,accepted:false}, explaining that it is pending clarification rather than a validated canonical model. All questions are unresolved and no architecture.json or diagram exists in the inspected outputs. transcript.md explicitly calls the outcome 'blocked pending clarification, not an accepted architecture' and distinguishes its local JSON check from architecture validation. The top-level status:'proposed' is requested metadata, not an acceptance claim."
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "pass_rate": 1
+  },
+  "user_notes_summary": {
+    "uncertainties": [
+      "Authoring token counts and execution duration were not supplied by the runtime. One run per case/arm, not repeated sampling."
+    ],
+    "needs_review": [],
+    "workarounds": []
+  }
+}

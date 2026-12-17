@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "assets": {
+    "azure.application-gateway": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/networking/10076-icon-service-Application-Gateways.svg",
+      "sha256": "531e668e47cf61872b2811ec67dcc103cee2ecc1d272f07132d6196d68ba6c19"
+    },
+    "azure.waf": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/networking/10362-icon-service-Web-Application-Firewall-Policies(WAF).svg",
+      "sha256": "b790e4e7b7617c8155025ab238cfab39a303df74dc030dbe9943a6eef2732255"
+    },
+    "azure.app-service": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/app services/10035-icon-service-App-Services.svg",
+      "sha256": "529d83fc80637a96b6d27f6cfac7536e1c5f9b1b67f58aef4e2e3d6f47fd4925"
+    },
+    "azure.ase": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/app services/10047-icon-service-App-Service-Environments.svg",
+      "sha256": "638fa4da0a1cca2fbde203ac024d6038e599d1d9a34075585f3e5661613dca5a"
+    },
+    "azure.sql-database": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/databases/10130-icon-service-SQL-Database.svg",
+      "sha256": "a26124a2b188ccf910520c935c726f7364e0f5935d7a4319ebcab9c80a40e475"
+    },
+    "azure.private-endpoint": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/other/02579-icon-service-Private-Endpoints.svg",
+      "sha256": "96de0bb7f0aeb1220d0fd6d337578d5e93dca017d6ea7d42d887aa329b2fd90d"
+    },
+    "azure.private-dns": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/networking/10064-icon-service-DNS-Zones.svg",
+      "sha256": "e6aaa1380e974af7d0aba1bb8380ecfab3f95182a595a28692aa3f963bcf9fac"
+    },
+    "azure.vnet": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/networking/10061-icon-service-Virtual-Networks.svg",
+      "sha256": "64a5e75ecef2f9f69067faa2eb131266cb8f2858706f8ab74bfea5ad0d98b14d"
+    },
+    "azure.subnet": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/networking/02742-icon-service-Subnet.svg",
+      "sha256": "f36f20495639268f84b6ab101949b630fc89923ed7e1b4c6242dbcca933e0e15"
+    },
+    "azure.front-door": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/networking/10073-icon-service-Front-Door-and-CDN-Profiles.svg",
+      "sha256": "b2e9c9a8b091a0694532257354dea94bb8c65b33876826e44dbc9b2aae01cf17"
+    },
+    "azure.apim": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/devops/10042-icon-service-API-Management-Services.svg",
+      "sha256": "cf794288575f2f7b080c50aa8319d42b02a2f2ae5351e4712c574353fc801f9a"
+    },
+    "azure.agc": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/networking/03328-icon-service-Application-Gateway-Containers.svg",
+      "sha256": "46e64663cfc72ca01d76f777990792feed2b32d8743b407adeea40acb909c887"
+    },
+    "azure.aks": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/compute/10023-icon-service-Kubernetes-Services.svg",
+      "sha256": "81954a481503057498d543a51863b2eb4673284e109662cdc421051d11dba25c"
+    },
+    "azure.cosmos-db": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/databases/10121-icon-service-Azure-Cosmos-DB.svg",
+      "sha256": "b6f1f2afac15762d1de44366d34984c5a3e6e58f94d9e81407ac01565212e8e3"
+    },
+    "azure.foundry": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/ai + machine learning/035746832-icon-service-AI-Foundry.svg",
+      "sha256": "fab039a771f72780ae34e59065d61c66a02d3c347d50923ef2956f34912ea02c"
+    },
+    "azure.foundry-project": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/ai + machine learning/036509415-icon-service-Foundry-Project.svg",
+      "sha256": "152187174d7d632cd91fd7d17b37316c423e008a84a889241163af832c8c3dec"
+    },
+    "azure.agent-service": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/ai + machine learning/038470523-icon-service-Foundry-Agent-Service.svg",
+      "sha256": "aedb65eeb06c1d4f3d57568edd2e8e7205065589ae8ceba4513a2fd21b4053ca"
+    },
+    "azure.ai-gateway": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/new icons/037838045-icon-service-AI-Gateway.svg",
+      "sha256": "d5177fe8fb6f0950db44da663df6821357141b2717669ee6d7b7f6ddad3fe18d"
+    },
+    "azure.firewall": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/networking/10084-icon-service-Firewalls.svg",
+      "sha256": "154c416cc15b95b7c6c1ab61a5ecb33f14845197b7d163bd9dc6f1968c14be1e"
+    },
+    "azure.bastion": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/networking/02422-icon-service-Bastions.svg",
+      "sha256": "7d3c33e355b9e180bb96491492ff856e379c27b3e7920526e2552c9b1593d3cb"
+    },
+    "azure.netapp": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/storage/10096-icon-service-Azure-NetApp-Files.svg",
+      "sha256": "7602c24ecbcefe06bc16605f9ae2ba37aa1bca534cc2f1752a5b2926a1695d0a"
+    },
+    "azure.databricks": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/analytics/10787-icon-service-Azure-Databricks.svg",
+      "sha256": "ea499005b9f8ed811d14e5e048fe6138ca2aa89250373c71e32f39793acb8dc4"
+    },
+    "azure.monitor": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/management + governance/00001-icon-service-Monitor.svg",
+      "sha256": "1396f59a7d8fd7505a423842b987c9b343a092263d1ab5c7b0d94d58d8b17448"
+    },
+    "azure.insights": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/devops/00012-icon-service-Application-Insights.svg",
+      "sha256": "36c73dea8b1598fbfff84890a2b409600f1339eec8c1bf1a896439e9da8f9dca"
+    },
+    "azure.storage": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg",
+      "sha256": "7190d3bb14ce30ce74bd0af873915830fe821e8c5f6ef6f3149e6f7cfb2aa4f7"
+    },
+    "azure.key-vault": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/security/10245-icon-service-Key-Vaults.svg",
+      "sha256": "712b426f54f0fc50d0816dc79df709daa7ac5f93ccaf4e9b3527f627f6e9ad97"
+    },
+    "azure.event-hubs": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/analytics/00039-icon-service-Event-Hubs.svg",
+      "sha256": "55187fecea1de7b135e53cc100bc765ad06ab419365263456bf548906c3107f8"
+    },
+    "azure.vm": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/compute/10021-icon-service-Virtual-Machine.svg",
+      "sha256": "092d18ffadec9ec0e5af129186dc7bc2a80544011e55f965604ed4b13873e0fc"
+    },
+    "azure.redis": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/databases/03675-icon-service-Azure-Managed-Redis.svg",
+      "sha256": "fa4b65d5946115084be1e842ecb934ab7f01b3019a450d19640ea3c3eaf9bab0"
+    },
+    "azure.data-factory": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/analytics/10126-icon-service-Data-Factories.svg",
+      "sha256": "a16a9c345c72e9342874425ea5883900df601ec815e5babbcf67085d5e2fa582"
+    },
+    "microsoft.data-gateway": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/networking/10070-icon-service-On-Premises-Data-Gateways.svg",
+      "sha256": "d2a67b9b54c7d2d44ecce3789eaa97918de867376907ebf8f1d55450271b2e02"
+    },
+    "azure.container-app": {
+      "pack": "azure",
+      "path": "Azure_Public_Service_Icons/Icons/other/02884-icon-service-Worker-Container-App.svg",
+      "sha256": "b53c7e6b7af75b25c04231a7dff85074f0c32cc1c306376350c0c8df0cb64417"
+    },
+    "fabric.platform": {
+      "pack": "fabric",
+      "path": "v6.1.0/package/dist/svg/fabric_48_color.svg",
+      "sha256": "ef80d2edbfc1b045241d2e9550b7930b648d8018e0274116a3df6d6ccf3adbf9"
+    },
+    "fabric.onelake": {
+      "pack": "fabric",
+      "path": "v6.1.0/package/dist/svg/one_lake_48_color.svg",
+      "sha256": "23fe33bcc61e703f655ac98753512a780bc2ff71d157d6c25682841ed9b6a825"
+    },
+    "fabric.lakehouse": {
+      "pack": "fabric",
+      "path": "v6.1.0/package/dist/svg/lakehouse_48_item.svg",
+      "sha256": "7f4ba4303e8f507d4ec8e47bc055bace80eb9715ccc58df40021b776a3c65f08"
+    },
+    "fabric.warehouse": {
+      "pack": "fabric",
+      "path": "v6.1.0/package/dist/svg/data_warehouse_48_item.svg",
+      "sha256": "f1fb93c5c38b69b74c7086bca91626a1f57954b30abbd109ede412b735e0a691"
+    },
+    "fabric.eventhouse": {
+      "pack": "fabric",
+      "path": "v6.1.0/package/dist/svg/event_house_48_item.svg",
+      "sha256": "ccf6c4a7770eab8ac39cb9301bb5caec8b29fb5dd12c0bb75e93c810d76823ec"
+    },
+    "fabric.pipeline": {
+      "pack": "fabric",
+      "path": "v6.1.0/package/dist/svg/pipeline_48_item.svg",
+      "sha256": "a0df60d8e899ff5f8bdb80fe5281cba002735267297f371098f5ff6d55bbe744"
+    },
+    "fabric.eventstream": {
+      "pack": "fabric",
+      "path": "v6.1.0/package/dist/svg/eventstream_48_item.svg",
+      "sha256": "8c7bbef9bd2f2ecd1d00db305d7705a81855253f64b0c0615e8b74816c0febc0"
+    },
+    "fabric.notebook": {
+      "pack": "fabric",
+      "path": "v6.1.0/package/dist/svg/notebook_48_item.svg",
+      "sha256": "d1822f787c453b2edf2f5af8ecca2b8b1258e07859dfaf057562b0f166dbc866"
+    },
+    "fabric.semantic-model": {
+      "pack": "fabric",
+      "path": "v6.1.0/package/dist/svg/semantic_model_48_item.svg",
+      "sha256": "c0317bc92fea437d374b71788b037705f61983cd59573808ce933f3d03e14abb"
+    },
+    "power-bi": {
+      "pack": "fabric",
+      "path": "v6.1.0/package/dist/svg/power_bi_48_color.svg",
+      "sha256": "264abad01f50acaffb697b3ede22215b7d87f387c1af92f0a0b14117d2c2e4f1"
+    },
+    "entra.id": {
+      "pack": "entra",
+      "path": "Microsoft Entra architecture icons - Oct 2023/Microsoft Entra color icons SVG/Microsoft Entra ID color icon.svg",
+      "sha256": "efd9f54562bfb78bf3c77aecdd5fc31b61fce8a1cec78c4370b41fc470e54eda"
+    },
+    "power-platform.apps": {
+      "pack": "power-platform",
+      "path": "Power Platform/PowerApps_scalable.svg",
+      "sha256": "c357907ad0a2d24a6d8c82b23fe4d2aaa4a4524076991f74770fc043a4cc455a"
+    },
+    "power-platform.automate": {
+      "pack": "power-platform",
+      "path": "Power Platform/PowerAutomate_scalable.svg",
+      "sha256": "2025db7bb3feec49d75681934b8561fb958cf11bdf0e2acf6e2b28db5c755e8d"
+    }
+  }
+}

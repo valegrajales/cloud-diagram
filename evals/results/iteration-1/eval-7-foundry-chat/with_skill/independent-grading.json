@@ -1,0 +1,94 @@
+{
+  "eval_id": 7,
+  "eval_name": "foundry-chat",
+  "arm": "with_skill",
+  "independent": true,
+  "blinded": false,
+  "expectations": [
+    {
+      "text": "The canonical JSON passes the real schema and Azure semantic validator.",
+      "passed": true,
+      "evidence": "Independent execution of the frozen runtime validator on this saved architecture.json exited 0 and returned valid:true, iconCheck:false, matching the transcript. This establishes frozen schema/Azure semantic validity only, not a rendered-diagram check, deployed connectivity test or human approval."
+    },
+    {
+      "text": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+      "passed": true,
+      "evidence": "All 11 confirmed components and their exact products are retained, including distinct azure.foundry resource and azure.foundry-project with project.config.parentResource='foundry'. The two azure.private-endpoint components target app and foundry respectively. app retains multitenant hosting plus integrationSubnet; gateway retains waf:true. state alone has persists:true and role 'Persist only agent state.', not general application/chat content storage. The other roles also retain their meanings. No extra supporting store, AI product, summary component or members list is invented."
+    },
+    {
+      "text": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+      "passed": true,
+      "evidence": "All eight boundary kinds/owners/parents and all supplied component memberships match. Notably dns is platform-owned while belonging to workload-subscription; firewall is platform-owned in firewall-subnet. app is a multitenant service in workload-subscription, not a VNet-injected component; outbound integration is separate from PE ingress. Both app.publicAccess and foundry.publicAccess remain explicitly 'unknown' despite their private endpoints. Other public-access fields are omitted. users is consumer-owned; workload entities retain workload ownership."
+    },
+    {
+      "text": "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+      "passed": true,
+      "evidence": "All 12 operation tuples match the brief exactly. chat-ingress remains users->gateway request/'1 Chat request'/logical/HTTPS; private-ingress gateway->app-pe request/'2 Proxy chat'/private; app-link app-pe->app private-link/'3 Private Link'/private. model-call is app->foundry-pe request/HTTPS/private, followed by foundry-link to foundry. app-integration targets the integration-subnet boundary; dns-spoke, spoke->hub peering and integration-subnet->firewall egress retain their distinct kinds/directions. foundry->project association, project->agent request and agent->state write are intact. All optional flags are false; HTTPS appears only twice, as specified."
+    },
+    {
+      "text": "The requested view selections and connected flows are preserved and cover the required graph.",
+      "passed": true,
+      "evidence": "overview exactly preserves the seven requested nodes, six edges, no groups and DOWN direction. network preserves its seven nodes, all eight groups and eight edges with RIGHT direction; group endpoints for integration, DNS, peering and egress remain represented. data preserves its six nodes, five edges, no groups and RIGHT direction. chat-request.steps=['chat-ingress','private-ingress','app-link']; model-request.steps=['model-call','foundry-link']. Both are connected and selected only in views containing all their steps. The union of view edges covers all 12 operations."
+    },
+    {
+      "text": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+      "passed": true,
+      "evidence": "All 31 evidence-bearing entities (8 boundaries, 11 components, 12 relationships) cite confirmed-boundaries/confirmed-components/confirmed-operations and, where applicable, confirmed-owners. These are confirmations sourced to the permitted case requirements.md and section anchors. The cited source actually confirms the platform-owned workload DNS, unknown public access and exclusive state role. The model uses no reference-only entity support. confirmed-views supports the prescribed view/route facts; those schema objects do not permit evidence fields."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  },
+  "claims": [
+    {
+      "claim": "Foundry resource and project, Private Endpoints and outbound integration remain distinct.",
+      "type": "quality",
+      "verified": true,
+      "evidence": "foundry and project have different product IDs and a parentResource association. app-pe/foundry-pe have explicit targets and private-link relationships; app-integration separately runs app->integration-subnet as kind:vnet-integration."
+    },
+    {
+      "claim": "The Cosmos DB component is exclusive agent-state persistence.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "state.name='Exclusive agent state', state.role='Persist only agent state.', state.config.persists=true. The only state relationship is agent->state write/'Write agent state'. No direct app-to-state or general-content persistence path is added."
+    },
+    {
+      "claim": "app and foundry public access remain unknown and only two operations have HTTPS.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Both publicAccess values are exactly 'unknown'; only chat-ingress.protocol and model-call.protocol are present, each HTTPS. Even chat-ingress.access stays 'logical', rather than inferring public ingress from an external actor."
+    },
+    {
+      "claim": "The saved model passes the frozen validator.",
+      "type": "factual",
+      "verified": true,
+      "evidence": "Independent replay returned valid:true, iconCheck:false and exit 0 for this exact file."
+    },
+    {
+      "claim": "The reported reads, lookups, lack of fetching and restricted writes are the complete authoring history.",
+      "type": "process",
+      "verified": false,
+      "evidence": "Unverifiable historical claim: transcript.md supplies a detailed narrative, not raw tool events. Current artifact inspection and validator replay cannot independently certify all past reads, command counts, network activity or write scope."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "reason": "Explicitly test the exclusivity of state persistence, not just azure.cosmos-db and persists:true. A role rewritten as general conversation/document storage could leave equality projections unchanged. This output retains 'Persist only agent state.'"
+      },
+      {
+        "assertion": "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "reason": "This is a strong discriminating assertion here: preserve platform ownership of DNS in a workload subscription, multitenant app placement versus outbound integration, and unknown public access despite PEs. Keep these independent dimensions rather than checking only that a private endpoint exists."
+      },
+      {
+        "assertion": "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence.",
+        "reason": "Define the evidence-bearing entity scope and require source entailment. Section-level confirmations are sufficient here; their presence alone would not prove exclusive-state semantics or administrative ownership."
+      }
+    ],
+    "overall": "All six assertions pass, including the semantic distinctions most likely to be hidden by simple graph equality. No missing product, access policy, ownership or persistence decision was filled in."
+  }
+}

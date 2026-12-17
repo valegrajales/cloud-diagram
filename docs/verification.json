@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-16",
+  "scope": "Local implementation and explicitly confirmed simulations; not an Azure deployment or security certification.",
+  "completedMilestones": {
+    "T1": "References, evidence contract and acceptance criteria",
+    "T2": "Editable canonical model, JSON Schema and Azure semantic validation",
+    "T3": "Official local icon catalog, aliases, provenance and integrity locks",
+    "T4": "Measured deterministic pilot scenes, orthogonal routes, SVG and PNG",
+    "T5": "Native editable Excalidraw with embedded icons and tested outline bindings",
+    "T6": "Standalone offline HTML navigation, inspection, routes and exports",
+    "T7": "New-directory-only checked local delivery and immutable regeneration",
+    "T8": "Portable Agent Plugins 1.0 manifest and authoring/review skills",
+    "T9": "Real paired authoring runs, independent review, fixed regressions and visual iteration",
+    "T10": "Packaged installation, offline installed operation, provenance and usage guide"
+  },
+  "environment": {
+    "platform": "Windows",
+    "node": "v27.0.0-alpha.0.0.0",
+    "npm": "12.1.0",
+    "declaredNodeMinimum": "22.12",
+    "nodeMinimumSeparatelyExercised": false,
+    "dependencyReleaseCutoff": "2026-11-30",
+    "registrySecurityControlsChanged": false
+  },
+  "engineVerification": {
+    "build": "passed",
+    "focusedTests": { "passed": 18, "failed": 0 },
+    "fixedModelSolutions": 12,
+    "fixedModelViews": 34,
+    "referenceScenarios": 10,
+    "additionalScenarios": ["private-web-pilot", "event-driven-research"],
+    "matrixReceipt": "output/matrix-reviewed-2/matrix-results.json",
+    "browserViewChecks": 102,
+    "browserInteractionRuns": 36,
+    "viewports": ["1440x900", "1600x1000", "1920x1080"],
+    "browserReceipt": "output/browser-reviewed-2/browser-matrix-results.json",
+    "browserExternalRequests": 0,
+    "browserExportsComparedWithActualFiles": ["SVG", "PNG", "Excalidraw"],
+    "nativeEditorChecks": [
+      "output/native-final-overview/native-editor-results.json",
+      "output/native-final-network/native-editor-results.json",
+      "output/native-final-data/native-editor-results.json",
+      "output/native-final-gateway/native-editor-results.json",
+      "output/native-final-netapp/native-editor-results.json"
+    ],
+    "nativeMethod": "Local open-source Excalidraw 0.18.1; actual keyboard group movement, label editing, serializeAsJSON, loadFromBlob and endpoint-to-outline checks after reopening.",
+    "nativeNegativeControl": "output/native-binding-negative-1.log reproduces the old zero-gap center-snap failure.",
+    "rasterDirectionCheck": "Both arrowhead wings checked in actual resvg PNG pixels for left, right, up and down.",
+    "installationReceipt": "output/package-final/package-results.json",
+    "installedOfflineCommands": ["four official pack imports", "icons status", "validate", "generate", "check"],
+    "officialIconMappings": 45,
+    "installedCommandNetworkAttempts": 0,
+    "networkControl": "A deliberate https.get call fails under the same Node TCP/HTTP/DNS/fetch guard. This is not an operating-system firewall."
+  },
+  "authoringEvaluation": {
+    "genuineRuns": 28,
+    "isolation": "Prompt-enforced allowlists, not filesystem sandboxing.",
+    "runsPerCasePerArm": 1,
+    "unmeasured": ["authoring duration", "token counts", "exact executor model ID", "tool-call counts"],
+    "iteration1": {
+      "cases": 12,
+      "runs": 24,
+      "validModels": 22,
+      "clarificationOnlyOutputs": 2,
+      "withSkill": { "completeCases": 10, "passedAssertions": 67, "totalAssertions": 69 },
+      "withoutSkill": { "completeCases": 12, "passedAssertions": 69, "totalAssertions": 69 },
+      "benchmark": "evals/results/iteration-1/benchmark.json",
+      "originalStricterProjection": "evals/results/iteration-1/benchmark-projection-v1.json",
+      "viewer": "output/skill-review-iteration-1.html",
+      "skillSha256": "bf141c9c1b765cb51c63252e2b04f72d6fe593e8774c2f675b51574153078f3f"
+    },
+    "iteration2": {
+      "cases": ["mainframe", "event-driven-research"],
+      "runs": 4,
+      "validModels": 4,
+      "withSkill": { "completeCases": 2, "passedAssertions": 12, "totalAssertions": 12 },
+      "withoutSkill": { "completeCases": 1, "passedAssertions": 11, "totalAssertions": 12 },
+      "change": "Keep named flows empty when no named flows were requested; do not promote plausible traversals to confirmed workflow facts.",
+      "benchmark": "evals/results/iteration-2/benchmark.json",
+      "viewer": "output/skill-review-iteration-2.html",
+      "skillSha256": "a17e695cd767ac7e70160470987df6b68b1ca67385bb7deab65475351bbb7d50"
+    },
+    "independentSemanticReview": {
+      "runs": 10,
+      "blinded": false,
+      "withSkillAssertions": "27/27",
+      "withoutSkillAssertions": "27/27",
+      "report": "evals/results/independent-authoring-review.json"
+    },
+    "interpretation": [
+      "The first mechanical SRE mismatch is an extra waf:true flag for a role that explicitly says apply WAF; preserve the score but do not misidentify this projection difference as an unsupported architectural invention.",
+      "Initial mainframe with-skill and revised mainframe baseline add unnamed graph-derived presentation flows. The conservative mechanical criterion rejects them; the independent semantic sample treats the initial instance as a noncritical caveat while preserving required graph coverage.",
+      "The revised skill removes the targeted issue and also passes the held-out event scenario; this tiny directed comparison does not establish general efficacy.",
+      "Detailed shared briefs and a strong shared validator make many predicates non-discriminating. Missing telemetry is omitted, not represented as zero."
+    ]
+  },
+  "perceptualReview": {
+    "reviewer": "Implementing agent; not user sign-off or blind visual grading.",
+    "method": "Direct inspection of actual saved PNGs, viewport screenshots and reopened local-editor screenshots, separate from automatic receipt checks.",
+    "sample": [
+      "output/browser-reviewed-2/private-web-pilot/overview-1440x900.png",
+      "output/browser-reviewed-2/private-web-pilot/overview-1600x1000.png",
+      "output/browser-reviewed-2/private-web-pilot/overview-1920x1080.png",
+      "output/browser-reviewed-2/private-web-pilot/network-1440x900.png",
+      "output/matrix-reviewed-2/private-web-pilot/data.png",
+      "output/browser-reviewed-2/fabric-bi/overview-1440x900.png",
+      "output/browser-reviewed-2/alz-gateway/overview-1920x1080.png",
+      "output/native-final-network/native-editor-reopened.png"
+    ],
+    "feedbackAddressed": [
+      "Explicit SVG arrowheads survive PNG rasterization in all directions.",
+      "Container-border collinearity and occupied-port/shared-stub false joins are rejected.",
+      "DNS configuration and traffic remain separate, with explicit crossing bridges.",
+      "Legends associate readable labels with actual line samples.",
+      "Initial explorer shows view counts and responsible owners.",
+      "Official icon/name/product hierarchy replaces repeated role text; full role remains in the inspector.",
+      "Recognizable neutral actor, application, external-system, data and summary symbols do not replace Microsoft product icons.",
+      "Generic area-aware packing reduces unnecessary whitespace without example-specific coordinates.",
+      "Positive-gap, port-aware native bindings remain at outlines after real editor movement."
+    ],
+    "limits": [
+      "The visual review is a representative sample, not manual inspection of every view/viewport combination.",
+      "Dense network/detail views still benefit from zoom or focus at 1440x900.",
+      "Excalidraw Helvetica and SVG/PNG embedded Noto Sans do not promise pixel-identical typography."
+    ]
+  },
+  "distributionLimits": [
+    "Fresh installation uses the configured registry. Offline npm reinstallation was attempted but remained ENOTCACHED for unicode-trie@2.0.0 under the current npm 12 corporate proxy, even after connected preparation.",
+    "Installed product operation, including four pack imports and generation/checking, passes the enforced Node network guard.",
+    "Official ZIP archives and a reusable raw icon gallery are excluded from source and npm distribution. Original artwork is embedded only in generated diagrams under its original terms.",
+    "Execution receipts and review HTML are workspace/review-bundle artifacts, not bundled production dependencies.",
+    "No Azure subscription, production deployment, hosted application, external MCP or commercial diagramming service was used by the local product."
+  ]
+}

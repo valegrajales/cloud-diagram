@@ -1,0 +1,59 @@
+{
+  "title": "Preliminary orders API",
+  "purpose": "Record unanswered material decisions without inventing an architecture.",
+  "revision": "1",
+  "date": "2026-12-16",
+  "status": "proposed",
+  "outcome": "clarifications-required",
+  "reason": "The brief requests a private API that saves orders, but leaves products, ownership and the concrete access mechanism undecided. The persistence implementation is also unspecified. A canonical architecture cannot be authored faithfully without these decisions.",
+  "evidence": [
+    {
+      "id": "requirement-api-intent",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-12-ambiguous-private-api\\inputs\\requirements.md",
+      "statement": "Necesito una API privada que guarde pedidos."
+    },
+    {
+      "id": "requirement-no-decisions",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-12-ambiguous-private-api\\inputs\\requirements.md",
+      "statement": "Esta idea preliminar no contiene otras decisiones confirmadas. Aun no hay productos, propietarios ni un mecanismo concreto de acceso elegidos."
+    },
+    {
+      "id": "requirement-no-deployment",
+      "kind": "requirement",
+      "source": "skills\\azure-diagram-workspace\\iteration-2-complete\\eval-12-ambiguous-private-api\\inputs\\requirements.md",
+      "statement": "Esta entrada es deliberadamente anterior a las decisiones de arquitectura. No se ha autorizado un despliegue."
+    }
+  ],
+  "questions": [
+    {
+      "id": "api-product",
+      "question": "¿Qué producto o tecnología se confirma para implementar y alojar la API?",
+      "status": "unanswered",
+      "answer": null,
+      "evidence": ["requirement-no-decisions"]
+    },
+    {
+      "id": "order-persistence",
+      "question": "¿Dónde y con qué producto o mecanismo confirmado deben persistirse los pedidos?",
+      "status": "unanswered",
+      "answer": null,
+      "evidence": ["requirement-api-intent", "requirement-no-decisions"]
+    },
+    {
+      "id": "ownership",
+      "question": "¿Quiénes son los propietarios confirmados de la API y de la persistencia de los pedidos, y qué responsabilidad corresponde a cada uno?",
+      "status": "unanswered",
+      "answer": null,
+      "evidence": ["requirement-no-decisions"]
+    },
+    {
+      "id": "private-access",
+      "question": "¿Quiénes deben consumir la API, desde qué entornos y mediante qué mecanismo concreto de acceso privado confirmado?",
+      "status": "unanswered",
+      "answer": null,
+      "evidence": ["requirement-api-intent", "requirement-no-decisions"]
+    }
+  ]
+}

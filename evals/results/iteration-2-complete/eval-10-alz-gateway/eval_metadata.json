@@ -1,0 +1,14 @@
+{
+  "eval_id": 10,
+  "eval_name": "alz-gateway",
+  "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+  "assertions": [
+    "The canonical JSON passes the real schema and Azure semantic validator.",
+    "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+    "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+    "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+    "The requested view selections and connected flows are preserved and cover the required graph.",
+    "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+  ],
+  "input_sha256": "ae09534e56edba09ba9fd20c5e67e545d87e651913292bd79efbdb3f81288657"
+}

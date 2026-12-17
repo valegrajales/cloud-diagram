@@ -1,0 +1,206 @@
+{
+  "skill_name": "azure-diagram",
+  "evals": [
+    {
+      "id": 1,
+      "name": "polyglot",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Editable, evidence-backed architecture.json preserving the exact confirmed graph and selected views.",
+      "files": [
+        "../examples/polyglot/requirements.md"
+      ],
+      "expectations": [
+        "The canonical JSON passes the real schema and Azure semantic validator.",
+        "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+        "The requested view selections and connected flows are preserved and cover the required graph.",
+        "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "sre",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Editable, evidence-backed architecture.json preserving the exact confirmed graph and selected views.",
+      "files": [
+        "../examples/sre/requirements.md"
+      ],
+      "expectations": [
+        "The canonical JSON passes the real schema and Azure semantic validator.",
+        "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+        "The requested view selections and connected flows are preserved and cover the required graph.",
+        "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "protect-apis",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Editable, evidence-backed architecture.json preserving the exact confirmed graph and selected views.",
+      "files": [
+        "../examples/protect-apis/requirements.md"
+      ],
+      "expectations": [
+        "The canonical JSON passes the real schema and Azure semantic validator.",
+        "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+        "The requested view selections and connected flows are preserved and cover the required graph.",
+        "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "mainframe",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Editable, evidence-backed architecture.json preserving the exact confirmed graph and selected views.",
+      "files": [
+        "../examples/mainframe/requirements.md"
+      ],
+      "expectations": [
+        "The canonical JSON passes the real schema and Azure semantic validator.",
+        "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+        "The requested view selections and connected flows are preserved and cover the required graph.",
+        "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "netapp",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Editable, evidence-backed architecture.json preserving the exact confirmed graph and selected views.",
+      "files": [
+        "../examples/netapp/requirements.md"
+      ],
+      "expectations": [
+        "The canonical JSON passes the real schema and Azure semantic validator.",
+        "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+        "The requested view selections and connected flows are preserved and cover the required graph.",
+        "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "fabric-bi",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Editable, evidence-backed architecture.json preserving the exact confirmed graph and selected views.",
+      "files": [
+        "../examples/fabric-bi/requirements.md"
+      ],
+      "expectations": [
+        "The canonical JSON passes the real schema and Azure semantic validator.",
+        "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+        "The requested view selections and connected flows are preserved and cover the required graph.",
+        "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "foundry-chat",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Editable, evidence-backed architecture.json preserving the exact confirmed graph and selected views.",
+      "files": [
+        "../examples/foundry-chat/requirements.md"
+      ],
+      "expectations": [
+        "The canonical JSON passes the real schema and Azure semantic validator.",
+        "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+        "The requested view selections and connected flows are preserved and cover the required graph.",
+        "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "alz-standalone",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Editable, evidence-backed architecture.json preserving the exact confirmed graph and selected views.",
+      "files": [
+        "../examples/alz-standalone/requirements.md"
+      ],
+      "expectations": [
+        "The canonical JSON passes the real schema and Azure semantic validator.",
+        "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+        "The requested view selections and connected flows are preserved and cover the required graph.",
+        "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "alz-platform",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Editable, evidence-backed architecture.json preserving the exact confirmed graph and selected views.",
+      "files": [
+        "../examples/alz-platform/requirements.md"
+      ],
+      "expectations": [
+        "The canonical JSON passes the real schema and Azure semantic validator.",
+        "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+        "The requested view selections and connected flows are preserved and cover the required graph.",
+        "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+      ]
+    },
+    {
+      "id": 10,
+      "name": "alz-gateway",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Editable, evidence-backed architecture.json preserving the exact confirmed graph and selected views.",
+      "files": [
+        "../examples/alz-gateway/requirements.md"
+      ],
+      "expectations": [
+        "The canonical JSON passes the real schema and Azure semantic validator.",
+        "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+        "The requested view selections and connected flows are preserved and cover the required graph.",
+        "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+      ]
+    },
+    {
+      "id": 11,
+      "name": "event-driven-research",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Editable, evidence-backed architecture.json preserving the exact confirmed graph and selected views.",
+      "files": [
+        "../examples/event-driven-research/requirements.md"
+      ],
+      "expectations": [
+        "The canonical JSON passes the real schema and Azure semantic validator.",
+        "The components, products, summary members and persistence configuration exactly preserve the confirmed brief without extra products.",
+        "Actual owners and boundary memberships are preserved; public access is not inferred from private connectivity.",
+        "Every directed operation preserves its initiator, target, kind, label, access, protocol and optionality.",
+        "The requested view selections and connected flows are preserved and cover the required graph.",
+        "Every architectural entity cites a requirement or confirmation rather than relying on reference-only evidence."
+      ]
+    },
+    {
+      "id": 12,
+      "name": "ambiguous-private-api",
+      "prompt": "Convert the supplied confirmed Markdown brief into a canonical architecture.json conforming to schemas/architecture.schema.json. Preserve provided entity IDs, names and operation labels verbatim. Keep only confirmed facts and cite the brief as requirement evidence. Use revision \"1\", status \"proposed\" and date \"2026-12-16\"; metadata wording and explanatory purpose may be your own. Do not choose missing products, ownership or access mechanisms. If material information is insufficient, save clarifications.json with unanswered questions instead of inventing an accepted architecture. This task measures text-to-model authoring only: do not generate graphical formats. Do not fetch references or deploy anything.",
+      "expected_output": "Clarification questions, with no fabricated accepted architecture.",
+      "files": [
+        "cases/ambiguous-private-api.md"
+      ],
+      "expectations": [
+        "The output requests the missing product, persistence, ownership and private-access decisions.",
+        "The output does not invent Microsoft products or confirmed topology.",
+        "The output does not claim that a complete architecture or diagram was accepted."
+      ]
+    }
+  ]
+}
