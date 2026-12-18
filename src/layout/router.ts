@@ -144,7 +144,7 @@ export function routeBetween(router: Router, from: Rect & { id: string }, to: Re
   };
   const offsets = (rect: Rect & { id: string }, side: Side): number[] => {
     const radius = (['left', 'right'].includes(side) ? rect.height : rect.width) / 2 - 32;
-    const alternatives = Array.from({ length: radius * 2 / PORT_SPACING + 1 }, (_, index) => index * PORT_SPACING - radius)
+    const alternatives = Array.from({ length: radius * 2 / STEP + 1 }, (_, index) => index * STEP - radius)
       .sort((a, b) => Math.abs(a) - Math.abs(b) || b - a);
     return [...new Set([offset(rect.id, side), ...alternatives])].filter(value => Math.abs(value) <= radius);
   };

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { base, mainframe, netapp, pilot, polyglot } from '../examples/scenarios.js';
 import { compose } from '../src/layout/scene.js';
 import { geometryErrors, inflate, overlaps, segmentHits, simplify } from '../src/layout/geometry.js';
-import { Router } from '../src/layout/router.js';
+import { Router, port, routeBetween } from '../src/layout/router.js';
 import { generate, check, type Manifest } from '../src/delivery.js';
 import { ROOT, json, readJson, sha256 } from '../src/paths.js';
 import { svg } from '../src/render/svg.js';
@@ -14,7 +14,7 @@ import { png } from '../src/render/png.js';
 import { excalidraw, type ExcalidrawFile } from '../src/render/excalidraw.js';
 import { html } from '../src/viewer/html.js';
 import { Resvg } from '@resvg/resvg-js';
-import type { Scene } from '../src/types.js';
+import type { Rect, Scene } from '../src/types.js';
 import { validate } from '../src/validate.js';
 
 function smallModel() {
@@ -122,6 +122,36 @@ test('parallel routes and repeated same-side ports keep separate 32px lanes', as
       assert.ok(Math.hypot(ports[i].x - other.x, ports[i].y - other.y) >= 32);
     }
     assert.deepEqual(geometryErrors(scene, model), []);
+  }
+});
+
+test('fallback ports retain an open center corridor after another same-side connection', () => {
+  for (const vertical of [false, true]) {
+    const orient = (rect: Rect): Rect => vertical ?
+      { x: rect.y, y: rect.x, width: rect.height, height: rect.width } : rect;
+    const from = { id: 'from', ...orient({ x: 64, y: 64, width: 256, height: 224 }) };
+    const to = { id: 'to', ...orient({ x: 576, y: 64, width: 256, height: 224 }) };
+    const obstacles = [from, to, ...[
+      { x: 0, y: 0, width: 384, height: 64 },
+      { x: 0, y: 64, width: 64, height: 224 },
+      { x: 0, y: 288, width: 384, height: 64 },
+      { x: 336, y: 64, width: 32, height: 96 },
+      { x: 336, y: 192, width: 32, height: 16 },
+      { x: 336, y: 240, width: 32, height: 48 }
+    ].map(orient)];
+    const router = new Router(obstacles, vertical ? 352 : 896, vertical ? 896 : 352);
+    const sourceSide = vertical ? 'bottom' : 'right', targetSide = vertical ? 'top' : 'left';
+    const previousFrom = port(from, sourceSide, 48), previousTo = port(to, targetSide, 48);
+    router.reserve([previousFrom.point, previousTo.point]);
+    router.protectPort(previousFrom.point, previousFrom.stub);
+    router.protectPort(previousTo.point, previousTo.stub);
+    const ports = new Map([[`from/${sourceSide}`, 1], [`to/${targetSide}`, 1]]);
+    const centerFrom = port(from, sourceSide, 0), centerTo = port(to, targetSide, 0);
+    assert.ok(router.portAvailable(centerFrom.point, centerFrom.stub));
+    assert.ok(router.portAvailable(centerTo.point, centerTo.stub));
+    const points = routeBetween(router, from, to, ports, obstacles);
+    assert.deepEqual(points, [centerFrom.point, centerTo.point]);
+    assert.ok(Math.hypot(points[0].x - previousFrom.point.x, points[0].y - previousFrom.point.y) >= 32);
   }
 });
 
