@@ -4,6 +4,9 @@ export const COLORS = {
   ink: '#242424', muted: '#5c5c5c', border: '#c4ccd4', group: '#f5f8fc',
   surface: '#ffffff', blue: '#0078d4', purple: '#5c2d91', green: '#107c10'
 };
+export const CONNECTION = {
+  width: 1.25, traceWidth: 2, headLength: 8, headHalfWidth: 4, tipGap: 2, crossingRadius: 4
+};
 export const EDGE_LABELS: Record<EdgeKind, string> = {
   request: 'Request', read: 'Read', write: 'Write', event: 'Event',
   identity: 'Identity', telemetry: 'Telemetry', peering: 'VNet peering',

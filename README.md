@@ -203,6 +203,12 @@ Never regenerate over an existing directory or reverse-import retouched exports.
 New output provenance uses `cloud-diagram/<package-version>`; preserve historical
 deliveries with their original runtime rather than relabeling their receipts.
 
+Defaults put services first: thin connectors and compact arrowheads, including
+the legend and editable Excalidraw, with restrained route highlighting.
+Composition reserves breathing room between components and boundary headers,
+32-pixel parallel lanes and clearance around operation labels. These defaults
+ship in both skills' shared runtime; consumer projects need no styling patch.
+
 **AI and rendering are separate.** Your client's configured AI provider may be
 hosted, paid and networked. The product does not include or configure an LLM;
 only the prepared open-source rendering engine is offline. Do not send sensitive

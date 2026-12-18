@@ -5,10 +5,11 @@ import { catalog } from '../catalog.js';
 import { BOUNDARY_LABELS, EDGE_LABELS, edgeCaption } from '../presentation.js';
 import { fontAsset, measure, wrap, snap } from './text.js';
 import { geometryErrors, inflate, intersection, overlaps, perimeter, segmentHits } from './geometry.js';
-import { Router, routeBetween } from './router.js';
+import { PORT_SPACING, Router, routeBetween } from './router.js';
 
 const elk = new ELK.default();
 const size = (value: number): number => Math.ceil(value / 32) * 32;
+const SPACING = { siblings: 128, layers: 256, rows: 192, top: 96, side: 64, bottom: 64, label: 12 };
 interface Tile extends Rect { id: string; children?: Tile[]; boundary?: Boundary }
 
 function within(model: Architecture, membership: string, ancestor: string): boolean {
@@ -40,7 +41,7 @@ export async function projectDisplay(model: Architecture, view: View): Promise<{
       component.memberships.some(membership => within(model, membership, group.id))) ? '' : owner.name;
     if (measure(font, ownerLabel, 11) > 224) throw new Error(`LABEL_LONG ${id}/owner: shorten the owner's display name; text is never clipped.`);
     const degree = selectedEdges.filter(edge => edge.from === id || edge.to === id).length;
-    const height = size(Math.max(Math.ceil((degree - 1) / 2) * 32 + 64,
+    const height = size(Math.max(Math.ceil((degree - 1) / 2) * PORT_SPACING * 2 + 64,
       80, 16 + lines.length * 25 + serviceLines.length * 19 + (ownerLabel ? 24 : 12)));
     return { id, lines, serviceLines, ownerLabel, width: 256, height };
   });
@@ -107,7 +108,7 @@ export async function compose(model: Architecture, view: View, icons: Map<string
     if (!children.length) {
       const group = groupMap.get(parent!)!;
       return { id: parent!, boundary: group, children: [], x: 0, y: 0,
-        width: size(Math.max(320, measure(font, group.name, 16) + 64)), height: 160 };
+        width: size(Math.max(320, measure(font, group.name, 16) + SPACING.side * 2)), height: 192 };
     }
     const links = selectedEdges.map(edge => ({ from: immediate(edge.from, parent), to: immediate(edge.to, parent) }))
       .filter((edge): edge is { from: string; to: string } => !!edge.from && !!edge.to && edge.from !== edge.to);
@@ -119,8 +120,8 @@ export async function compose(model: Architecture, view: View, icons: Map<string
         'elk.edgeRouting': 'ORTHOGONAL', 'elk.randomSeed': '1',
         'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
         'elk.layered.crossingMinimization.forceNodeModelOrder': 'true',
-        'elk.spacing.nodeNode': '96', 'elk.layered.spacing.nodeNodeBetweenLayers': '208',
-        'elk.padding': '[top=64,left=48,bottom=48,right=48]'
+        'elk.spacing.nodeNode': String(SPACING.siblings), 'elk.layered.spacing.nodeNodeBetweenLayers': String(SPACING.layers),
+        'elk.padding': `[top=${SPACING.top},left=${SPACING.side},bottom=${SPACING.bottom},right=${SPACING.side}]`
       },
       children: children.map(child => ({ id: child.id, width: child.width, height: child.height })),
       edges: links.filter(edge => {
@@ -135,19 +136,19 @@ export async function compose(model: Architecture, view: View, icons: Map<string
     const extentWidth = Math.max(...children.map(c => c.x + c.width));
     const extentHeight = Math.max(...children.map(c => c.y + c.height));
     if (children.length >= 3) {
-      const currentWidth = extentWidth + 48, currentHeight = extentHeight + 48;
+      const currentWidth = extentWidth + SPACING.side, currentHeight = extentHeight + SPACING.bottom;
       const currentScore = currentWidth * currentHeight * (1 + Math.abs(Math.log((currentWidth / currentHeight) / 1.6)));
       const candidates = [1, 2, 3].filter(columns => columns <= children.length).map(columns => {
         const positions = new Map<string, { x: number; y: number }>();
-        let y = 64, width = 0;
+        let y = SPACING.top, width = 0;
         for (let offset = 0; offset < children.length; offset += columns) {
           const row = children.slice(offset, offset + columns), rowHeight = Math.max(...row.map(child => child.height));
           if (Math.floor(offset / columns) % 2) row.reverse();
-          let x = 48;
-          for (const child of row) { positions.set(child.id, { x, y: y + snap((rowHeight - child.height) / 2) }); x += child.width + 208; }
-          width = Math.max(width, x - 208 + 48); y += rowHeight + 144;
+          let x = SPACING.side;
+          for (const child of row) { positions.set(child.id, { x, y: y + snap((rowHeight - child.height) / 2) }); x += child.width + SPACING.layers; }
+          width = Math.max(width, x - SPACING.layers + SPACING.side); y += rowHeight + SPACING.rows;
         }
-        const height = y - 144 + 48, area = width * height;
+        const height = y - SPACING.rows + SPACING.bottom, area = width * height;
         return { positions, score: area * (1 + Math.abs(Math.log((width / height) / 1.6))) };
       });
       candidates.sort((a, b) => a.score - b.score);
@@ -157,8 +158,8 @@ export async function compose(model: Architecture, view: View, icons: Map<string
     }
     const boundary = parent ? groupMap.get(parent) : undefined;
     return { id: parent ?? 'root', boundary, children, x: 0, y: 0,
-      width: size(Math.max(...children.map(c => c.x + c.width)) + 48),
-      height: size(Math.max(...children.map(c => c.y + c.height)) + 48) };
+      width: size(Math.max(...children.map(c => c.x + c.width)) + SPACING.side),
+      height: size(Math.max(...children.map(c => c.y + c.height)) + SPACING.bottom) };
   }
   const root = await arrange(undefined), groups: SceneGroup[] = [];
   const place = (tile: Tile, x: number, y: number, level: number): void => {
@@ -188,7 +189,7 @@ export async function compose(model: Architecture, view: View, icons: Map<string
       throw new Error(`LABEL_LONG ${group.id}/header: shorten the boundary or owner display name; text is never clipped.`);
     }
   }
-  const obstacles = nodes.map(node => inflate(node, 48));
+  const obstacles = nodes.map(node => inflate(node, 64));
   const headers = [...groups.map(group => ({ x: group.x + 12, y: group.y + 8, width: group.width - 24, height: 48 })),
     { x: 0, y: 0, width, height: 80 }, { x: 0, y: height - footerHeight, width, height: footerHeight }];
   const router = new Router([...obstacles, ...headers], width, height, groups.flatMap(perimeter));
@@ -198,7 +199,7 @@ export async function compose(model: Architecture, view: View, icons: Map<string
   const labels: Rect[] = [];
   for (const relationship of selectedEdges) {
     let points: Point[];
-    try { points = routeBetween(router, rectangles.get(relationship.from)!, rectangles.get(relationship.to)!, ports, [...nodes, ...headers, ...labels.map(label => inflate(label, 8))]); }
+    try { points = routeBetween(router, rectangles.get(relationship.from)!, rectangles.get(relationship.to)!, ports, [...nodes, ...headers, ...labels.map(label => inflate(label, SPACING.label))]); }
     catch (error) {
       throw new Error(`ROUTE ${model.id}/${view.id}/${relationship.id}: ${error instanceof Error ? error.message : String(error)}`,
         { cause: { width, height, nodes: nodes.map(({ id, x, y, width, height }) => ({ id, x, y, width, height })), groups, edges, labels } });
@@ -220,22 +221,22 @@ export async function compose(model: Architecture, view: View, icons: Map<string
       for (const ratio of ratios) {
         const cx = a.x + (b.x - a.x) * ratio, cy = a.y + (b.y - a.y) * ratio;
         if (a.y === b.y) {
-          candidates.push({ x: Math.round(cx - labelWidth / 2), y: cy - labelHeight - 6, width: labelWidth, height: labelHeight });
-          candidates.push({ x: Math.round(cx - labelWidth / 2), y: cy + 6, width: labelWidth, height: labelHeight });
+          candidates.push({ x: Math.round(cx - labelWidth / 2), y: cy - labelHeight - SPACING.label, width: labelWidth, height: labelHeight });
+          candidates.push({ x: Math.round(cx - labelWidth / 2), y: cy + SPACING.label, width: labelWidth, height: labelHeight });
         } else {
-          candidates.push({ x: cx + 8, y: Math.round(cy - labelHeight / 2), width: labelWidth, height: labelHeight });
-          candidates.push({ x: cx - labelWidth - 8, y: Math.round(cy - labelHeight / 2), width: labelWidth, height: labelHeight });
+          candidates.push({ x: cx + SPACING.label, y: Math.round(cy - labelHeight / 2), width: labelWidth, height: labelHeight });
+          candidates.push({ x: cx - labelWidth - SPACING.label, y: Math.round(cy - labelHeight / 2), width: labelWidth, height: labelHeight });
         }
       }
       chosen = candidates.find(rect => rect.x >= 8 && rect.y >= 8 && rect.x + rect.width <= width - 8 && rect.y + rect.height <= height - 8 &&
-        ![...nodes, ...headers, ...labels].some(obstacle => overlaps(rect, obstacle, 6)) &&
-        ![...edges, edge].some(other => other.points.slice(1).some((point, i) => segmentHits(other.points[i], point, inflate(rect, 2)))));
+        ![...nodes, ...headers, ...labels].some(obstacle => overlaps(rect, obstacle, SPACING.label)) &&
+        ![...edges, edge].some(other => other.points.slice(1).some((point, i) => segmentHits(other.points[i], point, inflate(rect, SPACING.label)))));
       if (chosen) break;
     }
     if (!chosen) throw new Error(`LABEL_CORRIDOR ${view.id}/${edge.id}: "${text}" needs ${labelWidth}x${labelHeight}px next to route ${edge.points.map(point => `${point.x},${point.y}`).join(' -> ')}. Split the view or shorten its operation label without losing meaning.`,
       { cause: { width, height, nodes: nodes.map(({ id, x, y, width, height }) => ({ id, x, y, width, height })), headers, labels } });
     edge.label = { ...chosen, text, lines }; labels.push(chosen);
-    router.avoid(inflate(chosen, 8));
+    router.avoid(inflate(chosen, SPACING.label));
     edges.push(edge);
   }
   edges.forEach((edge, index) => {

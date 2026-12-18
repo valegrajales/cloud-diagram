@@ -1,6 +1,6 @@
 {
   "name": "@valegrajales/cloud-diagram",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Offline, evidence-led Microsoft architecture diagrams with verified official icons.",
   "type": "module",
   "license": "MIT",

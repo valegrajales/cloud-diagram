@@ -44,7 +44,12 @@ interpreted correctly.
 4. Inspect the exported SVG/PNG at presentation size. Trace the main path
    arrow by arrow and identify actual persistence and ownership. Check labels,
    crossings, icon proportions, containment, selected view coverage and
-   unintended shared corridors. Product icons must be verified originals,
+   unintended shared corridors. Services should lead; connectors, compact
+   arrowheads, legends and highlighted routes should support rather than
+   dominate them. Check breathing room inside boundaries and between components,
+   repeated same-side ports, parallel lanes and labels. These are shared-runtime
+   defaults, not styling corrections to request from each consumer project.
+   Product icons must be verified originals,
    never neutral replacements or generic clip art.
 5. Apply Azure distinctions: PaaS versus subnet PE; independent public access;
    App Service inbound versus outbound integration; DNS zone -> VNet as

@@ -1,6 +1,6 @@
 import type { Architecture, Point, Rect, Scene } from '../types.js';
 import { ENGINE_ID, sha256 } from '../paths.js';
-import { BOUNDARY_LABELS, boundaryStyle, cardStyle, edgeStyle, COLORS, neutralSymbol } from '../presentation.js';
+import { BOUNDARY_LABELS, boundaryStyle, cardStyle, edgeStyle, COLORS, CONNECTION, neutralSymbol } from '../presentation.js';
 import { arrowHead } from '../layout/geometry.js';
 
 export interface ExElement extends Rect {
@@ -20,6 +20,15 @@ type ElementRole = 'title' | 'revision' | 'legend-line' | 'legend-head' | 'legen
   'boundary' | 'boundary-label' | 'boundary-owner' | 'component' | 'icon' | 'symbol' |
   'name' | 'product' | 'owner' | 'arrow' | 'edge-label' | 'crossing';
 export const nativeId = (role: ElementRole, semanticId: string): string => `${role}:${semanticId}`;
+
+export function nativeArrowPoints(points: Point[]): Point[] {
+  const end = points.at(-1)!, previous = points.at(-2)!, tail = CONNECTION.headLength * 2;
+  if (Math.hypot(end.x - previous.x, end.y - previous.y) <= tail) return points;
+  // Excalidraw sizes native arrowheads from half the final segment's length.
+  return [...points.slice(0, -1), {
+    x: end.x - Math.sign(end.x - previous.x) * tail, y: end.y - Math.sign(end.y - previous.y) * tail
+  }, end];
+}
 
 export function excalidraw(scene: Scene, model: Architecture): ExcalidrawFile {
   const elements: ExElement[] = [], files: ExcalidrawFile['files'] = {};
@@ -45,10 +54,10 @@ export function excalidraw(scene: Scene, model: Architecture): ExcalidrawFile {
   for (const entry of scene.legend) {
     const points = [{ x: entry.x, y: entry.y + 10 }, { x: entry.x + 42, y: entry.y + 10 }], style = edgeStyle(entry.kind);
     elements.push({ ...base('legend-line', entry.kind, 'line', { x: entry.x, y: entry.y + 10, width: 42, height: 0 }),
-      points: [[0, 0], [42, 0]], strokeColor: style.color, strokeWidth: 2, strokeStyle: style.dash ? 'dashed' : 'solid' });
+      points: [[0, 0], [42, 0]], strokeColor: style.color, strokeWidth: CONNECTION.width, strokeStyle: style.dash ? 'dashed' : 'solid' });
     const head = arrowHead(points), start = head[0];
-    elements.push({ ...base('legend-head', entry.kind, 'line', { x: start.x, y: start.y, width: 12, height: 12 }),
-      points: head.map(point => [point.x - start.x, point.y - start.y]), strokeColor: style.color, strokeWidth: 2 });
+    elements.push({ ...base('legend-head', entry.kind, 'line', { x: start.x, y: start.y, width: CONNECTION.headLength, height: CONNECTION.headHalfWidth * 2 }),
+      points: head.map(point => [point.x - start.x, point.y - start.y]), strokeColor: style.color, strokeWidth: CONNECTION.width });
     elements.push(text('legend-label', entry.kind, entry.label, { x: entry.x + 52, y: entry.y, width: entry.width - 52, height: 24 }, 12));
   }
   for (const group of scene.groups) {
@@ -108,13 +117,13 @@ export function excalidraw(scene: Scene, model: Architecture): ExcalidrawFile {
   };
   for (const edge of scene.edges) {
     const start = edge.points[0];
-    const points = edge.points.map(point => [point.x - start.x, point.y - start.y]);
+    const points = nativeArrowPoints(edge.points).map(point => [point.x - start.x, point.y - start.y]);
     const style = edgeStyle(edge.relationship.kind);
     elements.push({
       ...base('arrow', edge.id, 'arrow', { x: start.x, y: start.y,
         width: Math.max(...edge.points.map(p => p.x)) - Math.min(...edge.points.map(p => p.x)),
         height: Math.max(...edge.points.map(p => p.y)) - Math.min(...edge.points.map(p => p.y)) }),
-      points, strokeColor: style.color, strokeWidth: 2,
+      points, strokeColor: style.color, strokeWidth: CONNECTION.width,
       strokeStyle: ['dns-link', 'identity', 'telemetry'].includes(edge.relationship.kind) ? 'dotted' : style.dash ? 'dashed' : 'solid',
       startBinding: binding(edge.relationship.from, start, edge.points[1]),
       endBinding: binding(edge.relationship.to, edge.points.at(-1)!, edge.points.at(-2)!),
@@ -128,8 +137,10 @@ export function excalidraw(scene: Scene, model: Architecture): ExcalidrawFile {
     elements.push(text('edge-label', edge.id, edge.label.lines.join('\n'), { ...edge.label, height: edge.label.height + 4 }, 13));
     edge.crossings.forEach((point, i) => {
       elements.push({ ...base('crossing', `${edge.id}:${i}`, 'ellipse',
-        { x: point.x - 5, y: point.y - 5, width: 10, height: 10 }),
-        backgroundColor: COLORS.surface, strokeColor: style.color, customData: { semanticId: edge.id, crossing: 'not-a-junction', edge: edge.id } });
+        { x: point.x - CONNECTION.crossingRadius, y: point.y - CONNECTION.crossingRadius,
+          width: CONNECTION.crossingRadius * 2, height: CONNECTION.crossingRadius * 2 }),
+        backgroundColor: COLORS.surface, strokeColor: style.color, strokeWidth: CONNECTION.width,
+        customData: { semanticId: edge.id, crossing: 'not-a-junction', edge: edge.id } });
     });
   }
   return { type: 'excalidraw', version: 2, source: ENGINE_ID, elements,

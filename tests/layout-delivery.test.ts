@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile, rm, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { base, mainframe, netapp, pilot } from '../examples/scenarios.js';
+import { base, mainframe, netapp, pilot, polyglot } from '../examples/scenarios.js';
 import { compose } from '../src/layout/scene.js';
-import { geometryErrors } from '../src/layout/geometry.js';
+import { geometryErrors, inflate, overlaps, segmentHits, simplify } from '../src/layout/geometry.js';
+import { Router } from '../src/layout/router.js';
 import { generate, check, type Manifest } from '../src/delivery.js';
 import { ROOT, json, readJson, sha256 } from '../src/paths.js';
 import { svg } from '../src/render/svg.js';
@@ -30,7 +31,7 @@ function smallModel() {
 }
 
 test('compound layouts and reciprocal operations keep deterministic, label-clear orthogonal routes', async () => {
-  for (const build of [pilot, mainframe, netapp]) {
+  for (const build of [pilot, mainframe, netapp, polyglot]) {
     const model = build();
     for (const view of model.views) {
       const first = await compose(model, view, new Map()), second = await compose(model, view, new Map());
@@ -38,6 +39,95 @@ test('compound layouts and reciprocal operations keep deterministic, label-clear
       assert.deepEqual(geometryErrors(first), []);
       assert.ok(first.nodes.every(node => node.width % 32 === 0 && node.height % 32 === 0));
     }
+  }
+});
+
+test('default layouts reserve breathing room in both directions and inside boundaries', async () => {
+  for (const direction of ['RIGHT', 'DOWN'] as const) {
+    const model = smallModel(), view = model.views[0];
+    view.direction = direction;
+    const scene = await compose(model, view, new Map()), [from, to] = scene.nodes;
+    const gap = direction === 'RIGHT' ? to.x - from.x - from.width : to.y - from.y - from.height;
+    assert.ok(gap >= 256, `${direction}: only ${gap}px between connected components`);
+    model.boundaries = [{ id: 'scope', name: 'Workload scope', kind: 'resource-group', owner: 'workload', evidence: ['requirements'] }];
+    model.components.forEach(node => { node.memberships = ['scope']; });
+    view.groups = ['scope'];
+    const contained = await compose(model, view, new Map()), group = contained.groups[0];
+    for (const node of contained.nodes) {
+      assert.ok(node.x - group.x >= 64 && group.x + group.width - node.x - node.width >= 64);
+      assert.ok(node.y - group.y >= 96 && group.y + group.height - node.y - node.height >= 64);
+    }
+    assert.deepEqual(geometryErrors(contained, model), []);
+  }
+});
+
+test('compact dense layouts keep row spacing and operation labels clear of every route', async () => {
+  for (const [model, id] of [[netapp(), 'overview'], [polyglot(), 'domain-services']] as const) {
+    const scene = await compose(model, model.views.find(view => view.id === id)!, new Map());
+    for (let i = 0; i < scene.nodes.length; i++) for (const other of scene.nodes.slice(i + 1)) {
+      const node = scene.nodes[i];
+      if (node.x < other.x + other.width && other.x < node.x + node.width) {
+        const gap = Math.max(other.y - node.y - node.height, node.y - other.y - other.height);
+        assert.ok(gap >= 192, `${model.id}: ${node.id}/${other.id} only ${gap}px apart`);
+      }
+    }
+    for (const edge of scene.edges) {
+      assert.ok(scene.nodes.every(node => !overlaps(edge.label, node, 12)), `${edge.id}: label crowds a component`);
+      for (const route of scene.edges) for (let i = 1; i < route.points.length; i++) {
+        assert.ok(!segmentHits(route.points[i - 1], route.points[i], inflate(edge.label, 12)),
+          `${edge.id}: label crowds route ${route.id}`);
+      }
+    }
+    assert.deepEqual(geometryErrors(scene, model), []);
+  }
+});
+
+test('parallel routes and repeated same-side ports keep separate 32px lanes', async () => {
+  for (const vertical of [false, true]) {
+    const router = new Router([], 640, 640);
+    router.reserve(vertical ? [{ x: 128, y: 64 }, { x: 128, y: 512 }] : [{ x: 64, y: 128 }, { x: 512, y: 128 }]);
+    const route = router.route(vertical ? { x: 144, y: 64 } : { x: 64, y: 144 },
+      vertical ? { x: 144, y: 512 } : { x: 512, y: 144 });
+    assert.ok(route);
+    for (let i = 1; i < route.length; i++) {
+      const a = route[i - 1], b = route[i];
+      if (vertical && a.x === b.x) assert.ok(Math.abs(a.x - 128) >= 32);
+      if (!vertical && a.y === b.y) assert.ok(Math.abs(a.y - 128) >= 32);
+    }
+  }
+  for (const direction of ['RIGHT', 'DOWN'] as const) {
+    const model = smallModel(), view = model.views[0];
+    view.direction = direction;
+    model.relationships = ['submit', 'acknowledge', 'query'].map(id => ({
+      ...model.relationships[0], id, label: id
+    }));
+    view.edges = model.relationships.map(edge => edge.id);
+    const scene = await compose(model, view, new Map());
+    const ports = scene.edges.map(edge => edge.points[0]);
+    for (let i = 0; i < ports.length; i++) for (const other of ports.slice(i + 1)) {
+      assert.ok(Math.hypot(ports[i].x - other.x, ports[i].y - other.y) >= 32);
+    }
+    assert.deepEqual(geometryErrors(scene, model), []);
+  }
+});
+
+test('connections, legend and selection use restrained strokes without losing native bindings', async () => {
+  const model = smallModel(), scene = await compose(model, model.views[0], new Map());
+  const source = await svg(scene, model), drawing = excalidraw(scene, model);
+  const strokes = [...source.matchAll(/class="(?:edge|arrowhead)"[^>]*stroke-width="([^"]+)"/g)].map(match => Number(match[1]));
+  assert.equal(strokes.length, 4);
+  assert.ok(strokes.every(width => width === 1.25));
+  assert.match(source, /\.traced\{stroke-width:2\}/);
+  const arrow = drawing.elements.find(element => element.type === 'arrow')!;
+  assert.equal(arrow.strokeWidth, 1.25);
+  assert.equal(arrow.endArrowhead, 'arrow');
+  assert.ok(arrow.startBinding && arrow.endBinding);
+  const points = arrow.points as [number, number][];
+  assert.deepEqual(simplify(points.map(([x, y]) => ({ x: arrow.x + x, y: arrow.y + y }))), scene.edges[0].points);
+  const last = points.at(-1)!, previous = points.at(-2)!;
+  assert.ok(Math.hypot(last[0] - previous[0], last[1] - previous[1]) <= 16, 'Native arrowhead must not expand to 25px');
+  for (const element of drawing.elements.filter(element => element.id.startsWith('legend-line:') || element.id.startsWith('legend-head:'))) {
+    assert.equal(element.strokeWidth, 1.25);
   }
 });
 
@@ -111,7 +201,7 @@ test('rasterized arrowheads retain both wings in all four directions', async () 
     }
     return false;
   };
-  for (const [x, y] of [[167, 135], [167, 145], [113, 175], [113, 185], [375, 207], [385, 207], [295, 153], [305, 153]]) {
+  for (const [x, y] of [[171, 137], [171, 143], [109, 177], [109, 183], [377, 211], [383, 211], [297, 149], [303, 149]]) {
     assert.ok(inkNear(x, y), `Missing arrow wing at ${x},${y}`);
   }
   assert.doesNotMatch(source, /marker-end|auto-start-reverse/);
