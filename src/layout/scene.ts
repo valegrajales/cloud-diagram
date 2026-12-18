@@ -120,7 +120,8 @@ export async function compose(model: Architecture, view: View, icons: Map<string
         'elk.edgeRouting': 'ORTHOGONAL', 'elk.randomSeed': '1',
         'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
         'elk.layered.crossingMinimization.forceNodeModelOrder': 'true',
-        'elk.spacing.nodeNode': String(SPACING.siblings), 'elk.layered.spacing.nodeNodeBetweenLayers': String(SPACING.layers),
+        'elk.spacing.nodeNode': String(SPACING.siblings), 'elk.spacing.componentComponent': String(SPACING.siblings),
+        'elk.layered.spacing.nodeNodeBetweenLayers': String(SPACING.layers),
         'elk.padding': `[top=${SPACING.top},left=${SPACING.side},bottom=${SPACING.bottom},right=${SPACING.side}]`
       },
       children: children.map(child => ({ id: child.id, width: child.width, height: child.height })),

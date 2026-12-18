@@ -6,7 +6,7 @@ import { chmod, cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, 
 import { hostname, tmpdir } from 'node:os';
 import { basename, delimiter, dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, json } from '../src/paths.js';
+import { ROOT, json, readJson } from '../src/paths.js';
 
 const digest = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 const { runtimeLibc } = await import(pathToFileURL(join(ROOT, 'scripts', 'local-package.mjs')).href);
@@ -1029,6 +1029,20 @@ test('the canonical build removes stale compiler output without touching the sha
     assert.equal(result.status, 0, result.stderr || result.stdout);
     assert.deepEqual(await readdir(join(directory, 'dist')), ['main.js']);
   } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('Copilot marketplace versions advertise the same release as the engine and HTTP skills', async () => {
+  const [engine, plugin, marketplace, index] = await Promise.all([
+    readJson<{ version: string }>(join(ROOT, 'package.json')),
+    readJson<{ name: string; version: string }>(join(ROOT, 'plugin.json')),
+    readJson<{ metadata: { version: string }; plugins: { name: string; version: string }[] }>(join(ROOT, '.github', 'plugin', 'marketplace.json')),
+    readJson<{ skills: { name: string; version: string }[] }>(join(ROOT, 'skills', 'index.json'))
+  ]);
+  assert.equal(plugin.version, engine.version, 'plugin.json advertises a different engine release');
+  assert.equal(marketplace.metadata.version, engine.version, 'Copilot marketplace metadata advertises a different release');
+  assert.equal(marketplace.plugins.find(entry => entry.name === plugin.name)?.version, engine.version,
+    'Copilot plugin listing advertises a different release');
+  for (const skill of index.skills) assert.equal(skill.version, engine.version, `${skill.name} advertises a different release`);
 });
 
 test('HTTP catalog entries carry every reference and an identical authentic runtime without sibling or repository dependencies', async () => {

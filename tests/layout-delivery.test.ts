@@ -61,6 +61,20 @@ test('default layouts reserve breathing room in both directions and inside bound
   }
 });
 
+test('disconnected components retain the same default sibling breathing room', async () => {
+  for (const direction of ['RIGHT', 'DOWN'] as const) {
+    const model = smallModel(), view = model.views[0];
+    model.relationships = [];
+    view.edges = [];
+    view.direction = direction;
+    const scene = await compose(model, view, new Map()), [a, b] = scene.nodes;
+    const dx = Math.max(a.x - b.x - b.width, b.x - a.x - a.width, 0);
+    const dy = Math.max(a.y - b.y - b.height, b.y - a.y - a.height, 0);
+    assert.ok(Math.hypot(dx, dy) >= 128, `${direction}: independent components are only ${Math.hypot(dx, dy)}px apart`);
+    assert.deepEqual(geometryErrors(scene, model), []);
+  }
+});
+
 test('compact dense layouts keep row spacing and operation labels clear of every route', async () => {
   for (const [model, id] of [[netapp(), 'overview'], [polyglot(), 'domain-services']] as const) {
     const scene = await compose(model, model.views.find(view => view.id === id)!, new Map());
