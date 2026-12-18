@@ -1,5 +1,6 @@
 import { embeddedJson, escapeXml as esc } from '../paths.js';
 import { themeCss, themeScript } from './theme.js';
+import { navigationCss, navigationScript } from './navigation.js';
 import type { Architecture, Scene } from '../types.js';
 import type { ExcalidrawFile } from '../render/excalidraw.js';
 
@@ -11,7 +12,8 @@ export function html(model: Architecture, artifacts: ViewArtifact[]): string {
     views: artifacts.map(({ scene, svg, png, excalidraw }) => ({
       id: scene.id, title: scene.title, question: scene.question, width: scene.width, height: scene.height,
       nodes: scene.nodes.map(node => node.id), svg, png: `data:image/png;base64,${png.toString('base64')}`, excalidraw,
-      edges: scene.edges.map(edge => edge.id), flows: model.views.find(view => view.id === scene.id)!.flows
+      edges: scene.edges.map(edge => edge.id), flows: model.views.find(view => view.id === scene.id)!.flows,
+      overview: scene.nodes.map(({ x, y, width, height }) => ({ x, y, width, height }))
     })),
     components: model.components.map(node => ({
       id: node.id, name: node.name, role: node.role, owner: model.owners.find(owner => owner.id === node.owner)!.name,
@@ -23,7 +25,8 @@ export function html(model: Architecture, artifacts: ViewArtifact[]): string {
       id: edge.id, from: edge.from, to: edge.to, label: edge.label, kind: edge.kind,
       protocol: edge.protocol ?? '', access: edge.access, optional: edge.optional
     })),
-    flows: model.flows
+    flows: model.flows,
+    boundaries: model.boundaries.map(({ id, name }) => ({ id, name }))
   };
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,13 +50,22 @@ input,select{width:100%}#results{display:grid;gap:6px;margin-top:8px}#results bu
 #steps{padding-left:20px;font-size:12px;line-height:1.6}#steps button{padding:4px 8px;text-align:left;width:100%;font-size:12px}.exports{display:flex;gap:6px;flex-wrap:wrap}.exports button{font-size:12px;padding:6px 10px}
 footer{display:flex;gap:16px;justify-content:space-between;font-size:11px;line-height:1.5;color:var(--cp-text-muted)}kbd{font-family:Consolas,"Courier New",Courier,monospace;border:1px solid var(--cp-border);border-radius:4px;padding:0 4px}#live{min-height:16px}.help{font-size:12px}
 @media(max-width:900px){.app{height:auto;min-height:100dvh;padding:12px}main{grid-template-columns:1fr}.diagram{min-height:65vh}aside{overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}header,footer{align-items:flex-start;flex-direction:column;gap:8px}h1{font-size:20px}}
+${navigationCss}
 </style></head><body>
 <div class="app">
-<header><div><div class="eyebrow">Architecture / ${esc(model.status)} / ${esc(model.revision)} / ${esc(model.date)}</div><h1>${esc(model.title)}</h1></div><div><span class="badge">● Offline · verified assets</span> <button id="theme" aria-label="Toggle color theme">Light / dark</button></div></header>
+<header><div><h1>${esc(model.title)}</h1><p class="muted help">${esc(model.status)} · ${esc(model.revision)} · ${esc(model.date)}</p></div><div><span class="badge">● Offline · verified assets</span> <button id="theme" aria-label="Toggle color theme">Light / dark</button> <button id="present" aria-pressed="false" aria-keyshortcuts="P">Present</button></div></header>
 <nav id="views" role="tablist" aria-label="Architecture views"></nav>
 <main><section class="diagram" aria-label="Architecture diagram">
-<div class="toolbar"><span id="question" class="question"></span><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="fit">Fit</button><button id="focus">Focus</button><button id="clear">Clear</button></div>
-<div id="viewport" role="tabpanel" aria-label="Interactive diagram"></div>
+<div class="toolbar"><span id="question" class="question"></span><button id="zoom-out" aria-label="Zoom out">−</button><output id="scale" aria-label="Zoom relative to fit">100%</output><button id="zoom-in" aria-label="Zoom in">+</button><button id="fit" title="Fit the complete view (F)">Fit</button><button id="focus" title="Frame the selected component (C)" disabled>Focus</button><button id="clear">Clear</button></div>
+<div id="viewport" role="tabpanel" tabindex="0" aria-label="Interactive diagram" aria-description="Wheel or pinch to zoom. Drag anywhere to pan. Select a component, then press C to focus. F fits the view."></div>
+<div id="map" role="button" tabindex="0" aria-label="Diagram minimap. Drag to navigate; Enter fits the view." hidden><svg id="map-svg" aria-hidden="true"><rect id="map-window"/></svg></div>
+<button id="exit-present" title="Exit presentation (Escape)">Exit presentation · Esc</button>
+<div class="present-controls" role="group" aria-label="Presentation controls">
+<label for="present-view">View</label><select id="present-view" aria-label="Presentation view"></select>
+<button id="present-out" aria-label="Zoom out">−</button><output id="present-scale" aria-label="Presentation zoom relative to fit">100%</output><button id="present-in" aria-label="Zoom in">+</button><button id="present-fit">Fit</button>
+<label for="present-route">Route</label><select id="present-route" aria-label="Presentation route"></select>
+<button id="route-prev" aria-label="Previous route step (B)" disabled>←</button><button id="route-next" aria-label="Next route step (N)" disabled>→</button>
+<span id="route-status" role="status">Choose a route to walk through</span></div>
 <div class="legend" id="legend">Directed, labeled relationships. Products keep their original official artwork.</div>
 </section><aside>
 <section class="panel"><h2>Find a component</h2><label for="search" class="help">Search across every view</label><input id="search" type="search" autocomplete="off" placeholder="Name, product or responsibility"><div id="results"></div></section>
@@ -61,28 +73,23 @@ footer{display:flex;gap:16px;justify-content:space-between;font-size:11px;line-h
 <section class="panel"><h2>Follow a route</h2><label for="route" class="help">Directed, confirmed steps only</label><select id="route"><option value="">All relationships</option></select><ol id="steps"></ol></section>
 <section class="panel"><h2>Current view</h2><div class="exports"><button data-export="svg">SVG</button><button data-export="png">PNG</button><button data-export="excalidraw">Excalidraw</button></div><p class="help muted">Edit a copy. Regenerate from architecture.json into a new directory; edits are never imported back.</p></section>
 </aside></main>
-<footer><span><kbd>/</kbd> Search · <kbd>F</kbd> Fit · <kbd>+</kbd>/<kbd>−</kbd> Zoom · Arrow keys pan · <kbd>[</kbd>/<kbd>]</kbd> Views · <kbd>Esc</kbd> Clear</span><span id="live" role="status" aria-live="polite"></span></footer>
+<footer><span>Drag anywhere · Wheel / pinch zoom · <kbd>F</kbd> Fit · <kbd>C</kbd> Focus · <kbd>P</kbd> Present · <kbd>N</kbd>/<kbd>B</kbd> Steps · <kbd>+</kbd>/<kbd>−</kbd> Zoom · Arrows pan · <kbd>[</kbd>/<kbd>]</kbd> Views · <kbd>/</kbd> Search · <kbd>Esc</kbd> Exit / clear</span><span id="live" role="status" aria-live="polite"></span></footer>
 </div><script type="application/json" id="architecture-data">${embeddedJson(payload)}</script>
 <script>
 (() => {
   'use strict';
   const data = JSON.parse(document.getElementById('architecture-data').textContent);
   const $ = id => document.getElementById(id);
-  let current = data.views[0], selected = null, activeRoute = '', dragging = null;
+  let current = data.views[0], selected = null, activeRoute = '';
   const viewport = $('viewport');
   const getSvg = () => viewport.querySelector('svg');
   const viewHash = () => '#view='+encodeURIComponent(current.id)+(selected?'&node='+encodeURIComponent(selected):'');
   const announce = text => { $('live').textContent = text; };
   const button = (text, action) => { const element = document.createElement('button'); element.textContent = text; element.addEventListener('click', action); return element; };
-  const setBox = (x,y,w,h) => getSvg().setAttribute('viewBox', [x,y,w,h].join(' '));
-  function fit() { setBox(0,0,current.width,current.height); announce('View fitted'); }
-  function zoom(factor) {
-    const b = getSvg().viewBox.baseVal, w = Math.max(100,Math.min(current.width*4,b.width*factor)), h = w*b.height/b.width;
-    setBox(b.x+(b.width-w)/2,b.y+(b.height-h)/2,w,h);
-  }
+${navigationScript}
   function emphasize() {
     const flow = data.flows.find(flow => flow.id === activeRoute);
-    const edgeIds = flow ? flow.steps : selected ? current.edges.filter(id => { const e=data.edges.find(e=>e.id===id); return e.from===selected||e.to===selected; }) : [];
+    const edgeIds = flow ? (routeStep<0?flow.steps:[flow.steps[routeStep]]) : selected ? current.edges.filter(id => { const e=data.edges.find(e=>e.id===id); return e.from===selected||e.to===selected; }) : [];
     const nodeIds = new Set(selected ? [selected] : []);
     edgeIds.forEach(id=>{const edge=data.edges.find(e=>e.id===id);nodeIds.add(edge.from);nodeIds.add(edge.to);});
     const focused = !!selected || !!flow;
@@ -95,6 +102,8 @@ footer{display:flex;gap:16px;justify-content:space-between;font-size:11px;line-h
       edge.querySelector('path').classList.toggle('traced',edgeIds.includes(edge.dataset.edge));
     });
     getSvg().querySelectorAll('[data-edge-label]').forEach(label=>label.classList.toggle('focus-dim',focused&&!edgeIds.includes(label.dataset.edgeLabel)));
+    getSvg().querySelectorAll('[data-group]').forEach(group=>group.classList.toggle('focus-dim',!!flow&&routeStep>=0&&!nodeIds.has(group.dataset.group)));
+    $('focus').disabled=!selected;
   }
   function field(name,value) {
     const label=document.createElement('div'), content=document.createElement('div');
@@ -109,7 +118,7 @@ footer{display:flex;gap:16px;justify-content:space-between;font-size:11px;line-h
     field('Responsible owners',[...new Set(current.nodes.map(id=>data.components.find(node=>node.id===id).owner))].join(' / '));
   }
   function select(id) {
-    selected=id;activeRoute='';$('route').value='';$('steps').replaceChildren();
+    selected=id;activeRoute='';routeStep=-1;$('route').value='';$('steps').replaceChildren();syncRoute();
     const node=data.components.find(n=>n.id===id);
     $('selection').textContent=node.name;$('details').replaceChildren();
     field('Product',node.service||'Custom / logical component');
@@ -123,23 +132,27 @@ footer{display:flex;gap:16px;justify-content:space-between;font-size:11px;line-h
     emphasize();announce(node.name+' selected');
   }
   function show(id,recordHistory=true) {
+    pointers.clear();gesture=null;viewport.classList.remove('dragging');
     current=data.views.find(view=>view.id===id);viewport.innerHTML=current.svg;
+    getSvg().setAttribute('role','group');
     $('question').textContent=current.question;
     $('legend').textContent='Line samples are shown in the diagram. Every arrow is directed and labeled. Bridges are crossings, not junctions.';
     $('views').querySelectorAll('button').forEach(tab=>tab.setAttribute('aria-selected',String(tab.dataset.view===id)));
     if(!current.nodes.includes(selected)) {selected=null;resetDetails();}
-    activeRoute='';$('route').replaceChildren(new Option('All relationships',''));
+    activeRoute='';routeStep=-1;$('route').replaceChildren(new Option('All relationships',''));
     current.flows.forEach(id=>{const flow=data.flows.find(flow=>flow.id===id);$('route').append(new Option(flow.name,id));});
-    $('steps').replaceChildren();fit();emphasize();
+    $('present-view').value=id;
+    $('steps').replaceChildren();rebuildMap();fit();emphasize();syncRoute();
     getSvg().querySelectorAll('[data-node]').forEach(node=>{
       node.addEventListener('click',()=>select(node.dataset.node));
       node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select(node.dataset.node);}});
+      node.addEventListener('focus',()=>{if(node.matches(':focus-visible'))frame([node]);});
       node.addEventListener('dblclick',()=>{const item=data.components.find(n=>n.id===node.dataset.node);if(item.detailView)show(item.detailView);});
     });
     // User switches must not replay through the hashchange restoration handler.
     if(recordHistory&&location.hash!==viewHash())history.pushState(null,'',viewHash());
   }
-  data.views.forEach(view=>{const tab=button(view.title,()=>show(view.id));tab.dataset.view=view.id;tab.role='tab';$('views').append(tab);});
+  data.views.forEach(view=>{const tab=button(view.title,()=>show(view.id));tab.dataset.view=view.id;tab.role='tab';$('views').append(tab);$('present-view').append(new Option(view.title,view.id));});
   $('search').addEventListener('input',()=>{
     const query=$('search').value.toLowerCase().trim();$('results').replaceChildren();if(!query)return;
     const matches=data.components.filter(n=>(n.name+' '+n.service+' '+n.role).toLowerCase().includes(query));
@@ -147,27 +160,28 @@ footer{display:flex;gap:16px;justify-content:space-between;font-size:11px;line-h
     announce(matches.length+' results');
   });
   $('route').addEventListener('change',()=>{
-    activeRoute=$('route').value;selected=null;resetDetails();$('steps').replaceChildren();
+    activeRoute=$('route').value;routeStep=-1;selected=null;resetDetails();$('steps').replaceChildren();
     const flow=data.flows.find(flow=>flow.id===activeRoute);
-    if(flow)flow.steps.forEach((id,index)=>{const e=data.edges.find(e=>e.id===id),li=document.createElement('li');li.textContent=e.label+(e.protocol?' · '+e.protocol:'')+' ['+e.kind+']';$('steps').append(li);});
-    emphasize();announce(flow?flow.name:'All relationships');
+    if(flow)flow.steps.forEach((id,index)=>{const li=document.createElement('li');li.append(button(edgeDescription(id),()=>stepRoute(index)));$('steps').append(li);});
+    emphasize();syncRoute();announce(flow?flow.name:'All relationships');
   });
   $('fit').onclick=fit;$('zoom-in').onclick=()=>zoom(.8);$('zoom-out').onclick=()=>zoom(1.25);
-  $('clear').onclick=()=>{selected=null;activeRoute='';$('route').value='';$('steps').replaceChildren();resetDetails();emphasize();announce('Focus cleared');};
+  $('clear').onclick=()=>{selected=null;activeRoute='';routeStep=-1;$('route').value='';$('steps').replaceChildren();resetDetails();emphasize();syncRoute();announce('Focus cleared');};
   $('focus').onclick=()=>{
     if(!selected)return;
-    const element=getSvg().querySelector('[data-node="'+selected+'"] .card'),box=element.getBBox();
-    setBox(box.x-160,box.y-100,box.width+320,box.height+200);announce('Focused on selected component');
+    frame([entity(selected)]);announce('Focused on selected component');
   };
   $('theme').onclick=()=>document.documentElement.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
-  viewport.addEventListener('pointerdown',event=>{if(event.target.closest('[data-node]'))return;dragging={x:event.clientX,y:event.clientY,box:[...getSvg().getAttribute('viewBox').split(' ').map(Number)]};viewport.setPointerCapture(event.pointerId);viewport.classList.add('dragging');});
-  viewport.addEventListener('pointermove',event=>{if(!dragging)return;const rect=getSvg().getBoundingClientRect(),b=dragging.box,scale=Math.max(b[2]/rect.width,b[3]/rect.height);setBox(b[0]-(event.clientX-dragging.x)*scale,b[1]-(event.clientY-dragging.y)*scale,b[2],b[3]);});
-  viewport.addEventListener('pointerup',()=>{dragging=null;viewport.classList.remove('dragging');});
-  viewport.addEventListener('pointercancel',()=>{dragging=null;viewport.classList.remove('dragging');});
-  viewport.addEventListener('wheel',event=>{event.preventDefault();zoom(event.deltaY>0?1.12:.89);},{passive:false});
   document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&presenting){event.preventDefault();exitPresentation();return;}
     if(event.target.matches('input,select,textarea')){if(event.key==='Escape')event.target.blur();return;}
-    if(event.key==='/'){event.preventDefault();$('search').focus();}
+    if(event.ctrlKey||event.metaKey||event.altKey)return;
+    if(event.target.closest('button')&&(event.key===' '||event.key==='Enter'))return;
+    if(event.key==='/'&&!presenting){event.preventDefault();$('search').focus();}
+    else if(event.key.toLowerCase()==='p'){event.preventDefault();presenting?exitPresentation():enterPresentation();}
+    else if(event.key.toLowerCase()==='c')$('focus').click();
+    else if(event.key.toLowerCase()==='n')stepRoute(routeStep+1);
+    else if(event.key.toLowerCase()==='b')stepRoute(routeStep-1);
     else if(event.key.toLowerCase()==='f')fit();
     else if(event.key==='+'||event.key==='=')zoom(.8);
     else if(event.key==='-')zoom(1.25);

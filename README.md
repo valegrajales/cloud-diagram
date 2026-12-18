@@ -197,8 +197,29 @@ For an update:
 | `<view>.scene.json`, `manifest.json` | Shared scene, topology, hashes and checker receipt |
 
 Keep the authoring source register beside the model. Open HTML directly offline;
-no web server/CDN is required. Keyboard: `/` search, `f` fit, arrows pan,
-`[`/`]` views, `Esc` clear. Back/Forward restores view and selection.
+no web server/CDN is required. Drag anywhere, including components, to pan;
+click without dragging to select. Wheel/trackpad zoom stays under the cursor,
+including the fitted diagram's blank margins. Touch supports pinch and pan.
+The scale is relative to Fit (100%); zoom is bounded to 50–1200%. The minimap
+appears when enlarged: click or drag it to move, or press Enter on it to fit.
+Select a component and use **Focus** to frame it.
+
+**Present** fills the screen from a click or `P`; if fullscreen is unavailable
+or denied, it presents cleanly in the current window instead. Views, zoom, Fit
+and confirmed routes remain available in the floating controls. Choose a route,
+then use Next/Previous to highlight one actual connection and frame both ends
+(including boundary endpoints). Views without confirmed flows have no invented
+steps. Choosing a view or route with the pointer returns focus to the canvas,
+so `N`/`B` and `F` work immediately. Keyboard-operated selectors keep their
+native navigation. Controls recede after pointer inactivity and return with
+mouse, touch or keyboard; keyboard-focused controls remain visible.
+Exit presentation stays visible. Escape exits and restores focus and context.
+
+Keyboard: `/` search, `F` fit, `C` focus selection, `P` present, `+`/`−` zoom,
+arrows pan, `[`/`]` views, `N`/`B` next/previous route step, `Esc` exit/clear.
+Tab reaches controls and components; Enter/Space selects a focused component.
+Back/Forward restores view and selection. SVG, PNG and Excalidraw downloads
+always use the original artifacts, never the transient zoom or route highlight.
 Never regenerate over an existing directory or reverse-import retouched exports.
 New output provenance uses `cloud-diagram/<package-version>`; preserve historical
 deliveries with their original runtime rather than relabeling their receipts.

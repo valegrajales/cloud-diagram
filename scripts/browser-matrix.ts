@@ -18,5 +18,5 @@ for (const build of scenarios) {
   console.log(`${child.status === 0 ? 'PASS' : 'FAIL'} ${id}`);
   if (child.status !== 0) console.error(child.stderr);
 }
-await writeFile(join(output, 'browser-matrix-results.json'), json({ source, viewports: ['1440x900', '1600x1000', '1920x1080'], results }));
+await writeFile(join(output, 'browser-matrix-results.json'), json({ source, viewports: ['1440x900', '1600x1000', '1920x1080', '390x844'], results }));
 if (results.some(result => 'accepted' in result && !result.accepted)) process.exitCode = 1;

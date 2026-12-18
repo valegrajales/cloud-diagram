@@ -283,8 +283,33 @@ of semantic accuracy, format fidelity or human approval.
 Each accepted solution has `index.html`, `architecture.json`, `manifest.json`,
 and `.svg`, `.png`, `.excalidraw`, `.scene.json` per view. The HTML opens directly
 offline with all views, search, selection/inspector, named routes, pan/zoom/fit
-and downloads. Keyboard: `/` search, `f` fit, arrows pan, `[`/`]` views, `Esc`
-clear. Back/Forward restores view/selection.
+and original-artifact downloads. Drag the background or a component to pan;
+a stationary click selects. Wheel/trackpad zoom anchors to the cursor, even
+in blank margins; touch supports pinch and pan without a jump when lifting a
+finger. Zoom is bounded to 50–1200% of Fit. The interactive minimap appears
+when enlarged. Click/drag it to relocate, or Enter on it to fit. **Focus**
+frames the selected component.
+
+Use **Present** (or `P`) for fullscreen. If unsupported or denied, the same
+clean mode works in the current window. Floating controls retain view selection,
+zoom, Fit and route selection. After choosing a confirmed route, Next/Previous
+frames and highlights each real connection and both its endpoints, including
+boundaries. There are no synthetic steps in views without flows. The controls
+recede after pointer inactivity; move the mouse, touch or use the keyboard to
+recover them. Keyboard-focused controls remain visible. Picking a view or route
+with the pointer returns focus to the canvas: `N`/`B` and `F` work immediately
+without another click. Keyboard-operated selectors retain native navigation.
+Exit presentation remains visible; Escape exits. Browser fullscreen exits
+are synchronized, and the previous keyboard focus and camera context survive.
+
+Keyboard: `/` search (exploration), `F` fit, `C` focus selection, `P` presentation,
+`+`/`−` zoom, arrows pan, `[`/`]` views, `N`/`B` next/previous route step,
+`Esc` exit presentation or clear. Tab reaches controls and components;
+Enter/Space selects a focused component. Back/Forward restores view/selection.
+Changing views fits the new view. Resizing preserves the camera; Fit restores
+the whole diagram. Downloaded SVG/PNG/Excalidraw never includes temporary
+selection, zoom or route-step state. All interactions remain local, with the
+same restrictive CSP and no service dependencies.
 
 The source register stays beside the authoring model. Review the model/evidence
 and all artifacts before sharing: private passages/credentials do not belong in

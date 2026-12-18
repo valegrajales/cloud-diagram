@@ -102,9 +102,202 @@ async function checkHistory(page: Page): Promise<void> {
   await page.locator(`[data-view="${first.id}"]`).click();
 }
 
+async function checkNavigation(page: Page, width: number): Promise<void> {
+  const camera = () => page.locator('#viewport>svg').getAttribute('viewBox');
+  await page.locator('#fit').click();
+  const fitted = await camera(), area = await page.locator('#viewport').boundingBox();
+  assert.ok(area);
+  // This point deliberately lies in a fitted view's letterbox, not just its artwork.
+  const cursor = { x: Math.round(area.x + 12), y: Math.round(area.y + 12) };
+  const underCursor = () => page.evaluate(({ x, y }) => {
+    const svg = document.querySelector('#viewport>svg') as SVGSVGElement;
+    const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()!.inverse());
+    return { x: p.x, y: p.y };
+  }, cursor);
+  const before = await underCursor();
+  await page.mouse.move(cursor.x, cursor.y);
+  await page.mouse.wheel(0, -137);
+  await page.waitForFunction(value => document.querySelector('#viewport>svg')!.getAttribute('viewBox') !== value, fitted);
+  const after = await underCursor();
+  assert.ok(Math.hypot(before.x - after.x, before.y - after.y) < .02, 'Wheel lost its cursor anchor in letterboxing');
+  const firstZoom = await camera();
+  await page.mouse.wheel(0, -19);
+  await page.waitForFunction(value => document.querySelector('#viewport>svg')!.getAttribute('viewBox') !== value, firstZoom);
+  assert.notEqual(await camera(), firstZoom, 'Small trackpad deltas must zoom continuously');
+  assert.equal(await page.locator('#map').isVisible(), true);
+  const map = await page.locator('#map').boundingBox();assert.ok(map);
+  const beforeMap = await camera();
+  await page.mouse.click(map.x + map.width * .7, map.y + map.height * .6);
+  assert.notEqual(await camera(), beforeMap, 'Minimap did not navigate');
+  await page.locator('#fit').click();
+  await page.locator('#clear').click();
+  const node = page.locator('#viewport [data-node]').first();
+  const nodeId = await node.getAttribute('data-node');
+  const card = await node.locator('.card').boundingBox();assert.ok(card);
+  const start = { x: card.x + card.width / 2, y: card.y + card.height / 2 };
+  await page.mouse.move(start.x, start.y);await page.mouse.down();
+  await page.mouse.move(start.x + 55, start.y + 35, { steps: 4 });await page.mouse.up();
+  assert.equal(await page.locator('#viewport .selected').count(), 0, 'Dragging a component selected it accidentally');
+  assert.notEqual(await camera(), fitted, 'Component drag did not pan');
+  await page.locator('#fit').click();
+  await node.click();
+  assert.equal(await page.locator('#viewport [data-node].selected').getAttribute('data-node'), nodeId, 'Stationary click no longer selects');
+  await page.locator('#viewport').focus();await page.keyboard.press('c');
+  assert.notEqual(await camera(), fitted, 'Keyboard component focus did not frame');
+  await page.keyboard.press('f');
+  assert.equal(await camera(), fitted);
+  // Real touch input, including a two-to-one-finger transition and cancellation.
+  const cdp = await page.context().newCDPSession(page);
+  const touch = async (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', points: { x: number; y: number; id: number }[]) => {
+    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  };
+  const x = area.x + area.width / 2, y = area.y + area.height / 2;
+  await touch('touchStart', [{ x: x - 35, y, id: 1 }, { x: x + 35, y, id: 2 }]);
+  await touch('touchMove', [{ x: x - 65, y: y + 10, id: 1 }, { x: x + 65, y: y + 10, id: 2 }]);
+  const pinched = await camera();assert.notEqual(pinched, fitted, 'Pinch did not zoom');
+  await touch('touchEnd', [{ x: x + 65, y: y + 10, id: 2 }]);
+  const lifted = await camera();assert.equal(lifted, pinched, 'Lifting one finger jumped the camera');
+  await touch('touchMove', [{ x: x - 45, y: y + 20, id: 1 }]);
+  assert.notEqual(await camera(), lifted, 'Remaining finger could not pan');
+  await touch('touchCancel', []);
+  await cdp.detach();
+  await page.locator('#fit').click();
+  await page.locator('#clear').click();
+  // Clamp extreme input and recover from every limit.
+  for (let i = 0; i < 16; i++) await page.locator('#zoom-in').click();
+  const zoomLimit = await page.locator('#scale').textContent();
+  assert.equal(zoomLimit, '1200%');
+  for (let i = 0; i < 35; i++) await page.locator('#zoom-out').click();
+  assert.equal(await page.locator('#scale').textContent(), '50%');
+  for (let i = 0; i < 16; i++) await page.locator('#zoom-in').click();
+  await page.locator('#viewport').focus();
+  for (let i = 0; i < 70; i++) await page.keyboard.press('ArrowRight');
+  const bounded = await page.evaluate(() => {
+    const svg = document.querySelector('#viewport>svg') as SVGSVGElement, b = svg.viewBox.baseVal;
+    const data = JSON.parse(document.getElementById('architecture-data')!.textContent!);
+    const view = data.views.find((v: { id: string }) => v.id === document.querySelector('#views [aria-selected="true"]')!.getAttribute('data-view'));
+    return Number.isFinite(b.x) && b.x < view.width * 2;
+  });
+  assert.ok(bounded, 'Panning escaped bounds');
+  await page.keyboard.press('f');assert.equal(await camera(), fitted);
+  await page.locator('#zoom-in').click();
+  assert.ok(!(await page.locator('#live').textContent())!.includes('View fitted'), 'Fit notice contradicts the zoomed camera');
+  await page.screenshot({ path: join(evidence, `exploration-${width}.png`), fullPage: true });
+
+  // Denied fullscreen is a useful presentation, not a dead end.
+  await page.evaluate(() => {
+    const stage = document.querySelector('.app') as HTMLElement & { originalFullscreen?: typeof HTMLElement.prototype.requestFullscreen };
+    stage.originalFullscreen = stage.requestFullscreen;
+    stage.requestFullscreen = () => Promise.reject(new Error('Test: user denied'));
+  });
+  const contextBefore = await camera();
+  const focusBefore = await page.evaluate(() => document.activeElement?.id);
+  await page.keyboard.press('p');
+  assert.equal(await page.locator('.presenting').count(), 1);
+  assert.equal(await page.evaluate(() => document.fullscreenElement === null), true);
+  assert.equal(await camera(), contextBefore, 'Presentation reset navigation context');
+  assert.equal(await page.locator('aside').isVisible(), false);
+  const chooseWithPointer = async (id: string, value: string): Promise<void> => {
+    // Click really focuses/opens the native select; Playwright commits its option.
+    // No synthetic blur or focus repair is allowed before the next shortcut.
+    await page.locator(`#${id}`).click();
+    await page.locator(`#${id}`).selectOption(value);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'viewport', `${id} kept pointer focus`);
+  };
+  for (const withFlow of model.views.filter(view => view.flows.length)) {
+    await chooseWithPointer('present-view', withFlow.id);
+    for (const flowId of withFlow.flows) {
+      await chooseWithPointer('present-route', flowId);
+      const flow = model.flows.find(flow => flow.id === flowId)!;
+      for (let index = 0; index < flow.steps.length; index++) {
+        await page.keyboard.press('n');
+        const edge = model.relationships.find(edge => edge.id === flow.steps[index])!;
+        assert.equal(await page.locator('#viewport .traced').count(), 1);
+        assert.equal(await page.locator('#viewport .traced').evaluate(el => el.parentElement!.getAttribute('data-edge')), edge.id);
+        for (const id of [edge.from, edge.to]) {
+          const endpoint = page.locator(`#viewport [data-node="${id}"],#viewport [data-group="${id}"]`);
+          assert.equal(await endpoint.evaluate(el => el.classList.contains('focus-dim')), false, `Route endpoint ${id} is dimmed`);
+          const bounds = await endpoint.boundingBox(), viewport = await page.locator('#viewport').boundingBox();
+          assert.ok(bounds && viewport);
+          assert.ok(bounds.x >= viewport.x - 1 && bounds.y >= viewport.y - 1
+            && bounds.x + bounds.width <= viewport.x + viewport.width + 1
+            && bounds.y + bounds.height <= viewport.y + viewport.height + 1, `Step endpoint ${id} is not framed`);
+        }
+        if (index === 0) await page.screenshot({ path: join(evidence, `presentation-step-${width}.png`) });
+      }
+      assert.equal(await page.locator('#route-next').isDisabled(), true);
+      await page.keyboard.press('f');
+      assert.equal(await page.locator('#present-scale').textContent(), '100%');
+      await page.keyboard.press('b');
+      if (flow.steps.length > 1) assert.ok((await page.locator('#route-status').textContent())!.startsWith(`${flow.steps.length - 1} /`));
+    }
+  }
+  const noFlow = model.views.find(view => !view.flows.length);
+  if (noFlow) await page.locator('#present-view').selectOption(noFlow.id);
+  else await page.locator('#present-route').selectOption('');
+  assert.equal(await page.locator('#route-next').isDisabled(), true);
+  assert.equal(await page.locator('#route-prev').isDisabled(), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.presenting').count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), focusBefore, 'Presentation did not restore focus');
+  await page.evaluate(() => {
+    const stage = document.querySelector('.app') as HTMLElement & { originalFullscreen: typeof HTMLElement.prototype.requestFullscreen };
+    stage.requestFullscreen = stage.originalFullscreen;
+  });
+  // Real fullscreen request from a trusted gesture, and browser-driven exit.
+  await page.locator('#present').click();
+  await page.waitForFunction(() => document.fullscreenElement !== null);
+  assert.equal(await page.evaluate(() => document.fullscreenElement?.classList.contains('app')), true);
+  // Exercise the stage itself in actual fullscreen, not just the exploration camera.
+  await page.locator('#present-fit').click();
+  const fullscreenFit = await camera(), stageArea = await page.locator('#viewport').boundingBox();assert.ok(stageArea);
+  await page.mouse.move(stageArea.x + stageArea.width * .4, stageArea.y + stageArea.height * .4);
+  await page.mouse.wheel(0, -180);
+  await page.waitForFunction(value => document.querySelector('#viewport>svg')!.getAttribute('viewBox') !== value, fullscreenFit);
+  const fullscreenZoom = await camera(), selectionBeforePan = await page.locator('#viewport [data-node].selected').count();
+  await page.mouse.move(stageArea.x + 30, stageArea.y + 180);await page.mouse.down();
+  await page.mouse.move(stageArea.x + 100, stageArea.y + 220, { steps: 4 });await page.mouse.up();
+  assert.notEqual(await camera(), fullscreenZoom, 'Fullscreen canvas could not pan');
+  assert.equal(await page.locator('#viewport [data-node].selected').count(), selectionBeforePan);
+  await page.keyboard.press('f');
+  assert.equal(await camera(), fullscreenFit);
+  await page.locator('#present-in').click();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.present-controls')!).opacity === '0');
+  assert.equal(await page.locator('.controls-idle').count(), 1);
+  assert.equal(await page.locator('.present-controls').evaluate(el => getComputedStyle(el).opacity), '0', 'Mouse-used controls never receded');
+  await page.mouse.move(110, 110);
+  assert.equal(await page.locator('.controls-idle').count(), 0);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('.present-controls :focus-visible').count(), 1);
+  await page.waitForTimeout(3350);
+  assert.equal(await page.locator('.present-controls').evaluate(el => getComputedStyle(el).opacity), '1', 'Keyboard-focused controls became invisible');
+  // Open selector keyboard navigation must retain native arrows/typeahead and focus.
+  await page.locator('#present-route').focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'present-route');
+  const nativeRoute = await page.locator('#present-route').inputValue();
+  assert.equal(nativeRoute, await page.locator('#present-route option').last().getAttribute('value'));
+  await page.evaluate(() => document.exitFullscreen());
+  await page.waitForFunction(() => !document.querySelector('.presenting'));
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.width, height: size.height - 70 });
+  await page.locator('#fit').click();
+  assert.equal(await page.locator('#scale').textContent(), '100%');
+  await page.setViewportSize(size);
+  await page.locator(`[data-view="${model.views[0].id}"]`).click();
+  results.push({ check: 'direct-navigation-and-presentation', width, status: 'passed',
+    interactions: ['letterbox-anchor', 'continuous-wheel', 'minimap', 'node-drag-vs-click', 'touch-pinch-pan-cancel',
+      'camera-limits', 'keyboard-focus-fit', 'route-endpoints-including-boundaries', 'no-fictitious-steps',
+      'denied-fullscreen-fallback', 'P-select-with-pointer-N-B-F', 'real-fullscreen-zoom-pan', 'native-select-keyboard',
+      'browser-exit-sync', 'mouse-controls-recede', 'keyboard-controls-stay-visible', 'idle-controls-recovery', 'focus-restoration', 'resize'] });
+}
+
 try {
-  for (const [width, height] of historyOnly ? [[1440, 900]] : [[1440, 900], [1600, 1000], [1920, 1080]]) {
-    const context = await browser.newContext({ viewport: { width, height }, offline: true });
+  for (const [width, height] of historyOnly ? [[1440, 900]] : [[1440, 900], [1600, 1000], [1920, 1080], [390, 844]]) {
+    const context = await browser.newContext({ viewport: { width, height }, offline: true, hasTouch: true });
     const page = await context.newPage(), requests: string[] = [], errors: string[] = [];
     page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
     page.on('pageerror', error => errors.push(error.message));
@@ -132,19 +325,26 @@ try {
         nameFont: (() => { const svg = document.querySelector('#viewport svg') as SVGSVGElement; const r = svg.getBoundingClientRect(); return 18 * Math.min(r.width / svg.viewBox.baseVal.width, r.height / svg.viewBox.baseVal.height); })()
       }));
       assert.ok(dimensions.scrollWidth <= width, `Horizontal overflow ${view.id}/${width}`);
-      assert.ok(dimensions.scrollHeight <= height, `Vertical overflow ${view.id}/${height}`);
+      if (width > 900) assert.ok(dimensions.scrollHeight <= height, `Vertical overflow ${view.id}/${height}`);
       await page.screenshot({ path: join(evidence, `${view.id}-${width}x${height}.png`), fullPage: true });
       results.push({ view: view.id, viewport: `${width}x${height}`, ...dimensions, status: 'passed' });
     }
-    await page.locator('[data-view="overview"]').click();
+    await checkNavigation(page, width);
+    const downloadView = model.views.find(view => view.flows.length) ?? model.views[0];
+    await page.locator(`[data-view="${downloadView.id}"]`).click();
+    if (downloadView.flows.length) {
+      await page.locator('#route').selectOption(downloadView.flows[0]);
+      await page.locator('#steps button').first().click();
+    }
+    await page.locator('#zoom-in').click();
     for (const extension of ['svg', 'png', 'excalidraw']) {
       const [download] = await Promise.all([
         page.waitForEvent('download'),
         page.locator(`[data-export="${extension}"]`).click()
       ]);
-      assert.equal(download.suggestedFilename(), `overview.${extension}`);
+      assert.equal(download.suggestedFilename(), `${downloadView.id}.${extension}`);
       const path = await download.path(); assert.ok(path);
-      const actual = await readFile(path), expected = await readFile(join(directory, `overview.${extension}`));
+      const actual = await readFile(path), expected = await readFile(join(directory, `${downloadView.id}.${extension}`));
       if (extension === 'excalidraw') assert.deepEqual(JSON.parse(actual.toString()), JSON.parse(expected.toString()));
       else assert.ok(actual.equals(expected), `Browser export changed ${extension}`);
     }
