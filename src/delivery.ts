@@ -9,7 +9,7 @@ import { compose, projectDisplay } from './layout/scene.js';
 import { geometryErrors } from './layout/geometry.js';
 import { svg } from './render/svg.js';
 import { png } from './render/png.js';
-import { excalidraw, nativeId, type ExcalidrawFile } from './render/excalidraw.js';
+import { excalidraw, nativeArrowPoints, nativeId, type ExcalidrawFile } from './render/excalidraw.js';
 import { html, type ViewArtifact } from './viewer/html.js';
 import type { Architecture, IconLock, Scene } from './types.js';
 
@@ -117,7 +117,7 @@ function assertExcalidraw(file: ExcalidrawFile, scene: Scene): void {
       if (!bound?.some(binding => binding.id === arrowId && binding.type === 'arrow')) throw new Error(`EXCALIDRAW_RECIPROCAL ${edge.id}/${id}`);
     }
     const startPoint = edge.points[0];
-    assertEqual(element.points, edge.points.map(point => [point.x - startPoint.x, point.y - startPoint.y]), `EXCALIDRAW_ROUTE ${edge.id}`);
+    assertEqual(element.points, nativeArrowPoints(edge.points).map(point => [point.x - startPoint.x, point.y - startPoint.y]), `EXCALIDRAW_ROUTE ${edge.id}`);
   }
   for (const element of file.elements) {
     if (element.type === 'text' && (element.strokeColor !== '#000000' || element.width <= 0 || element.height <= 0)) throw new Error(`EXCALIDRAW_TEXT ${element.id}`);

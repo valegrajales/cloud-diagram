@@ -3,6 +3,7 @@ import { collinearOverlap, inflate, segmentHits, simplify, type Segment } from '
 
 const STEP = 16;
 const STUB = 64;
+export const PORT_SPACING = 32;
 const key = (point: Point): string => `${point.x},${point.y}`;
 const segmentKey = (a: Point, b: Point): string => [key(a), key(b)].sort().join('|');
 type State = { x: number; y: number; direction: number; cost: number; estimate: number; parent?: string };
@@ -36,6 +37,7 @@ class Heap {
 }
 export class Router {
   private segments = new Set<string>();
+  private parallelMoves = new Set<string>();
   private occupied = new Set<string>();
   private protectedPorts = new Set<string>();
   private blockedMoves = new Map<string, boolean>();
@@ -53,7 +55,7 @@ export class Router {
         const a = { x: current.x - dy, y: current.y + dx }, b = { x: current.x + dy, y: current.y - dx };
         if (!this.segments.has(segmentKey(a, current)) || !this.segments.has(segmentKey(current, b))) return false;
       }
-      if (n && this.segments.has(segmentKey({ x: current.x - dx, y: current.y - dy }, current))) return false;
+      if (n && this.parallelMoves.has(segmentKey({ x: current.x - dx, y: current.y - dy }, current))) return false;
     }
     return true;
   }
@@ -90,7 +92,7 @@ export class Router {
         }
         if (blocked) return;
         if (this.protectedPorts.has(key(next))) return;
-        if (this.segments.has(move)) return;
+        if (this.parallelMoves.has(move)) return;
         next.cost = current.cost + STEP + (current.direction !== -1 && direction !== current.direction ? 32 : 0) + (this.occupied.has(key(next)) ? 96 : 0);
         const id = stateKey(next);
         if (next.cost >= (best.get(id) ?? Infinity)) return;
@@ -107,6 +109,10 @@ export class Router {
       for (let n = 0; n < distance / STEP; n++) {
         const p = { x: a.x + dx * n, y: a.y + dy * n }, q = { x: p.x + dx, y: p.y + dy };
         this.segments.add(segmentKey(p, q)); this.occupied.add(key(p)); this.occupied.add(key(q));
+        for (let offset = -PORT_SPACING + STEP; offset < PORT_SPACING; offset += STEP) {
+          const x = dy ? offset : 0, y = dx ? offset : 0;
+          this.parallelMoves.add(segmentKey({ x: p.x + x, y: p.y + y }, { x: q.x + x, y: q.y + y }));
+        }
       }
     }
   }
@@ -134,7 +140,7 @@ export function routeBetween(router: Router, from: Rect & { id: string }, to: Re
   const attempted = new Set<string>();
   const offset = (id: string, side: Side): number => {
     const index = ports.get(`${id}/${side}`) ?? 0;
-    return index === 0 ? 0 : (index % 2 ? 1 : -1) * Math.ceil(index / 2) * 16;
+    return index === 0 ? 0 : (index % 2 ? 1 : -1) * Math.ceil(index / 2) * PORT_SPACING;
   };
   const offsets = (rect: Rect & { id: string }, side: Side): number[] => {
     const radius = (['left', 'right'].includes(side) ? rect.height : rect.width) / 2 - 32;

@@ -1,7 +1,7 @@
 {
   "kind": "cloud-diagram-skill-runtime",
-  "version": "0.3.0",
-  "sha256": "be3ba6102ffb7a0255d4152bc6505c5480678e354db52513b945810ddf8098e9",
+  "version": "0.3.1",
+  "sha256": "6e85c82d2e59ac9ee58fbae968b0ea565e8c5aaa5aaad91df2383078b44a47fd",
   "dependencies": [
     {
       "name": "@resvg/resvg-js",

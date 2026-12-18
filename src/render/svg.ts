@@ -2,7 +2,7 @@ import type { Architecture, Scene, SceneEdge } from '../types.js';
 import { escapeXml as esc, sha256 } from '../paths.js';
 import { fontAsset } from '../layout/text.js';
 import { arrowHead } from '../layout/geometry.js';
-import { BOUNDARY_LABELS, COLORS, boundaryStyle, cardStyle, edgeStyle, neutralSymbol } from '../presentation.js';
+import { BOUNDARY_LABELS, COLORS, CONNECTION, boundaryStyle, cardStyle, edgeStyle, neutralSymbol } from '../presentation.js';
 function path(edge: SceneEdge): string {
   return edge.points.map((point, index) => `${index ? 'L' : 'M'}${point.x},${point.y}`).join(' ');
 }
@@ -19,7 +19,7 @@ export async function svg(scene: Scene, model: Architecture): Promise<string> {
 <title id="diagram-title-${scene.id}">${esc(scene.title)}</title>
 <desc>${esc(scene.question)}. Every arrow is directed and labeled with its operation. Bridges are crossings, not junctions. Products retain their original official artwork.</desc>
 <metadata id="topology">${esc(JSON.stringify(topology))}</metadata>
-<defs><style>@font-face{font-family:"Noto Sans";src:url(data:font/ttf;base64,${bytes.toString('base64')}) format("truetype")}text{font-family:"Noto Sans";font-weight:400}.node{cursor:pointer}.node:focus .card{stroke-width:3;stroke:${COLORS.blue}}.edge,.arrowhead{fill:none;stroke-linejoin:round;stroke-linecap:round}.focus-dim{opacity:.16}.selected .card{stroke-width:3;stroke:${COLORS.blue}}.traced{stroke-width:4}</style></defs>
+<defs><style>@font-face{font-family:"Noto Sans";src:url(data:font/ttf;base64,${bytes.toString('base64')}) format("truetype")}text{font-family:"Noto Sans";font-weight:400}.node{cursor:pointer}.node:focus .card{stroke-width:3;stroke:${COLORS.blue}}.edge,.arrowhead{fill:none;stroke-linejoin:round;stroke-linecap:round}.focus-dim{opacity:.16}.selected .card{stroke-width:3;stroke:${COLORS.blue}}.traced{stroke-width:${CONNECTION.traceWidth}}</style></defs>
 <rect width="${scene.width}" height="${scene.height}" fill="${COLORS.surface}"/>
 <text x="32" y="34" font-size="20" fill="${COLORS.ink}">${esc(scene.title)}</text>
 <text x="32" y="58" font-size="12" fill="${COLORS.muted}">${esc(model.status)} · ${esc(model.revision)} · ${esc(model.date)} · ${esc(model.title)}</text>
@@ -29,12 +29,13 @@ ${scene.groups.map(group => {
   }).join('')}
 ${scene.edges.map(edge => {
     const style = edgeStyle(edge.relationship.kind);
-    return `<g data-edge="${edge.id}" data-from="${edge.relationship.from}" data-to="${edge.relationship.to}" data-kind="${edge.relationship.kind}"><title>${esc(edge.label.text)} (${esc(edge.relationship.kind)})</title><path class="edge" id="edge-${scene.id}-${edge.id}" d="${path(edge)}" stroke="${style.color}" stroke-width="2" ${style.dash ? `stroke-dasharray="${style.dash}"` : ''}/><path class="arrowhead" data-arrowhead="${edge.id}" d="${head(edge.points)}" stroke="${style.color}" stroke-width="2"/></g>`;
+    return `<g data-edge="${edge.id}" data-from="${edge.relationship.from}" data-to="${edge.relationship.to}" data-kind="${edge.relationship.kind}"><title>${esc(edge.label.text)} (${esc(edge.relationship.kind)})</title><path class="edge" id="edge-${scene.id}-${edge.id}" d="${path(edge)}" stroke="${style.color}" stroke-width="${CONNECTION.width}" ${style.dash ? `stroke-dasharray="${style.dash}"` : ''}/><path class="arrowhead" data-arrowhead="${edge.id}" d="${head(edge.points)}" stroke="${style.color}" stroke-width="${CONNECTION.width}"/></g>`;
   }).join('')}
 ${scene.edges.flatMap(edge => edge.crossings.map(point => {
     const horizontal = edge.points.slice(1).some((b, i) => b.y === point.y && edge.points[i].y === point.y && point.x > Math.min(b.x, edge.points[i].x) && point.x < Math.max(b.x, edge.points[i].x));
     const style = edgeStyle(edge.relationship.kind);
-    return `<g aria-label="Crossing, not a junction" data-crossing="${edge.id}"><circle cx="${point.x}" cy="${point.y}" r="6" fill="${COLORS.surface}"/><path d="${horizontal ? `M${point.x - 7},${point.y} Q${point.x},${point.y - 12} ${point.x + 7},${point.y}` : `M${point.x},${point.y - 7} Q${point.x + 12},${point.y} ${point.x},${point.y + 7}`}" fill="none" stroke="${style.color}" stroke-width="2"/></g>`;
+    const radius = CONNECTION.crossingRadius, span = radius + 1;
+    return `<g aria-label="Crossing, not a junction" data-crossing="${edge.id}"><circle cx="${point.x}" cy="${point.y}" r="${radius}" fill="${COLORS.surface}"/><path d="${horizontal ? `M${point.x - span},${point.y} Q${point.x},${point.y - radius * 2} ${point.x + span},${point.y}` : `M${point.x},${point.y - span} Q${point.x + radius * 2},${point.y} ${point.x},${point.y + span}`}" fill="none" stroke="${style.color}" stroke-width="${CONNECTION.width}"/></g>`;
   })).join('')}
 ${scene.edges.map(edge => `<g data-edge-label="${edge.id}"><rect x="${edge.label.x}" y="${edge.label.y}" width="${edge.label.width}" height="${edge.label.height}" rx="4" fill="${COLORS.surface}"/><text font-size="13" fill="${COLORS.ink}">${edge.label.lines.map((line, index) => `<tspan x="${edge.label.x + 9}" y="${edge.label.y + 17 + index * 18}">${esc(line)}</tspan>`).join('')}</text></g>`).join('')}
 ${scene.nodes.map(node => {
@@ -55,7 +56,7 @@ ${node.ownerLabel ? `<text x="${node.x + 16}" y="${node.y + node.height - 14}" f
   }).join('')}
 ${scene.legend.map(entry => {
     const style = edgeStyle(entry.kind), points = [{ x: entry.x, y: entry.y + 10 }, { x: entry.x + 42, y: entry.y + 10 }];
-    return `<g data-legend="${entry.kind}"><path class="edge" d="M${points[0].x},${points[0].y} L${points[1].x},${points[1].y}" stroke="${style.color}" stroke-width="2" ${style.dash ? `stroke-dasharray="${style.dash}"` : ''}/><path class="arrowhead" d="${head(points)}" stroke="${style.color}" stroke-width="2"/><text x="${entry.x + 52}" y="${entry.y + 14}" font-size="12" fill="${COLORS.muted}">${esc(entry.label)}</text></g>`;
+    return `<g data-legend="${entry.kind}"><path class="edge" d="M${points[0].x},${points[0].y} L${points[1].x},${points[1].y}" stroke="${style.color}" stroke-width="${CONNECTION.width}" ${style.dash ? `stroke-dasharray="${style.dash}"` : ''}/><path class="arrowhead" d="${head(points)}" stroke="${style.color}" stroke-width="${CONNECTION.width}"/><text x="${entry.x + 52}" y="${entry.y + 14}" font-size="12" fill="${COLORS.muted}">${esc(entry.label)}</text></g>`;
   }).join('')}
 </svg>`;
   if (sha256(bytes).length !== 64) throw new Error('FONT_HASH: invalid font.');

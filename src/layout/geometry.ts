@@ -1,4 +1,5 @@
 import type { Architecture, Point, Rect, Scene } from '../types.js';
+import { CONNECTION } from '../presentation.js';
 
 export interface Segment { a: Point; b: Point }
 export function collinearOverlap(a: Point, b: Point, c: Point, d: Point): boolean {
@@ -18,11 +19,13 @@ export function perimeter(rect: Rect): Segment[] {
 export function arrowHead(points: Point[]): Point[] {
   const end = points.at(-1)!, previous = points.at(-2)!;
   const dx = Math.sign(end.x - previous.x), dy = Math.sign(end.y - previous.y);
-  const tip = { x: end.x - dx * 2, y: end.y - dy * 2 };
+  const tip = { x: end.x - dx * CONNECTION.tipGap, y: end.y - dy * CONNECTION.tipGap };
   return [
-    { x: tip.x - dx * 12 - dy * 6, y: tip.y - dy * 12 + dx * 6 },
+    { x: tip.x - dx * CONNECTION.headLength - dy * CONNECTION.headHalfWidth,
+      y: tip.y - dy * CONNECTION.headLength + dx * CONNECTION.headHalfWidth },
     tip,
-    { x: tip.x - dx * 12 + dy * 6, y: tip.y - dy * 12 - dx * 6 }
+    { x: tip.x - dx * CONNECTION.headLength + dy * CONNECTION.headHalfWidth,
+      y: tip.y - dy * CONNECTION.headLength - dx * CONNECTION.headHalfWidth }
   ];
 }
 

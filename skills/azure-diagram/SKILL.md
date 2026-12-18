@@ -148,7 +148,12 @@ do not bypass checks, hand-edit the generated scene or add per-example coordinat
 Inspect the actual SVG/PNG and HTML. Check the HTML offline at 1440x900,
 1600x1000 and 1920x1080: views, search, shared selection, focus, routes, fit,
 zoom, pan, keyboard and exports. Check that overview text is readable and
-use focused details rather than shrinking it. Reopen native Excalidraw locally,
+use focused details rather than shrinking it. Preserve service-first hierarchy:
+the shared engine supplies thin lines, compact arrowheads and generous spacing
+by default, including legends and route highlighting. Check repeated same-side
+connections, parallel lanes and label clearance, not just non-overlapping boxes.
+Do not add project-specific coordinates or patch exports to obtain these defaults.
+Reopen native Excalidraw locally,
 move a resource group, edit a label, save and reopen to verify arrow bindings
 and embedded artwork. Do not upload the solution to a hosted editor.
 
