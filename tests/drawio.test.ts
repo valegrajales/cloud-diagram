@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { base } from '../examples/scenarios.js';
 import { compose, visibleParents } from '../src/layout/scene.js';
 import { drawio } from '../src/render/drawio.js';
@@ -76,13 +77,16 @@ test('drawio rejects XML-invalid characters rather than silently dropping visibl
   }
 });
 
-test('independent offline DOMParser reconstructs nested and omitted parents, boundary anchors, bends and special text', async t => {
-  let executablePath: string | undefined;
+async function localBrowserPath(): Promise<string | undefined> {
   for (const path of ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', chromium.executablePath()]) {
-    try { await access(path); executablePath = path; break; }
+    try { await access(path); return path; }
     catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
   }
+}
+
+test('independent offline DOMParser reconstructs nested and omitted parents, boundary anchors, bends and special text', async t => {
+  const executablePath = await localBrowserPath();
   if (!executablePath) {
     t.skip('No local Chromium/Edge executable; DOMParser coverage also runs in npm run test:browser.');
     return;
@@ -100,6 +104,55 @@ test('independent offline DOMParser reconstructs nested and omitted parents, bou
     await assert.rejects(checkDrawio(page, output.replace('id="arrow:between" style="edgeStyle=none;curved=0', 'id="arrow:between" style="edgeStyle=none;curved=1'), scene, model, drawing));
     assert.deepEqual(requests, []);
   } finally { await browser.close(); }
+});
+
+test('offline viewer downloads all editable drawio pages in model order without adding a delivery file', async t => {
+  const executablePath = await localBrowserPath();
+  if (!executablePath) return t.skip('No local Chromium/Edge executable.');
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-drawio-all-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const model = fixture();
+  model.views[1].nodes.push('a');
+  model.views[1].title = 'Second <view> & "title"';
+  const source = join(directory, 'architecture.json'), output = join(directory, 'delivery');
+  const sourceJson = json(model);
+  await writeFile(source, sourceJson);
+  const manifest = await generate(source, output, join(directory, 'empty-icons'));
+  const files = [...manifest.files.map(file => file.path), 'manifest.json'].sort();
+  assert.deepEqual(files.filter(path => path.endsWith('.drawio')), ['hidden.drawio', 'overview.drawio']);
+  const expected = await Promise.all(model.views.map(view => readFile(join(output, `${view.id}.drawio`), 'utf8')));
+  const browser = await chromium.launch({ executablePath });
+  try {
+    const context = await browser.newContext({ offline: true, serviceWorkers: 'block', viewport: { width: 480, height: 900 } });
+    const requests: string[] = [];
+    await context.route(/^https?:/, route => { requests.push(route.request().url()); return route.abort(); });
+    const page = await context.newPage();
+    await page.goto(pathToFileURL(join(output, 'index.html')).href);
+    await page.getByRole('tab', { name: model.views[1].title }).click();
+    const download = async (control: ReturnType<typeof page.getByRole>, filename: string): Promise<string> => {
+      const [file] = await Promise.all([page.waitForEvent('download'), control.click()]);
+      assert.equal(file.suggestedFilename(), filename);
+      return readFile(await file.path(), 'utf8');
+    };
+    const combined = await download(page.getByRole('button', { name: 'All views (.drawio)' }), 'architecture.all-views.drawio');
+    assert.deepEqual(combined.match(/<diagram [\s\S]*?<\/diagram>/g), expected.map(xml => xml.match(/<diagram [\s\S]*?<\/diagram>/)![0]));
+    const pages = await page.evaluate(xml => {
+      const document = new DOMParser().parseFromString(xml, 'application/xml');
+      if (document.querySelector('parsererror') || document.documentElement.tagName !== 'mxfile') throw Error('Invalid draw.io XML');
+      return [...document.querySelectorAll('mxfile > diagram')].map(diagram => ({
+        id: diagram.getAttribute('id'), title: diagram.getAttribute('name'),
+        sharedCell: diagram.querySelector('mxCell[id="component:a"]')?.getAttribute('vertex')
+      }));
+    }, combined);
+    assert.deepEqual(pages, model.views.map(({ id, title }) => ({ id, title, sharedCell: '1' })));
+    assert.doesNotMatch(combined, /DO-NOT-EXPORT-SOURCE|DO-NOT-EXPORT-ROLE/);
+    assert.equal(await page.getByRole('tab', { name: model.views[1].title }).getAttribute('aria-selected'), 'true');
+    await page.getByRole('button', { name: 'Download current view' }).click();
+    assert.equal(await download(page.getByRole('button', { name: 'draw.io', exact: true }), 'hidden.drawio'), expected[1]);
+    assert.deepEqual(requests, []);
+  } finally { await browser.close(); }
+  assert.deepEqual((await readdir(output)).sort(), files);
+  assert.equal(await readFile(source, 'utf8'), sourceJson);
 });
 
 test('drawio delivery rejects missing, altered, rehashed and omitted native XML and preserves previous edits', async () => {

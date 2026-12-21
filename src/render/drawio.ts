@@ -8,6 +8,8 @@ type Role = 'boundary' | 'boundary-label' | 'boundary-owner' | 'component' | 'ic
   'name' | 'product' | 'owner' | 'arrow' | 'edge-label' | 'crossing' | 'crossing-mask' | 'title' | 'revision' |
   'legend-line' | 'legend-head' | 'legend-label';
 export const drawioId = (role: Role, id: string): string => `${role}:${id}`;
+export const DRAWIO_HEADER = '<?xml version="1.0" encoding="UTF-8"?>\n<mxfile host="cloud-diagram" compressed="false">';
+export const DRAWIO_FOOTER = '</mxfile>\n';
 
 function xml(value: string): string {
   for (const char of value) {
@@ -117,5 +119,5 @@ export function drawio(scene: Scene, model: Architecture): string {
     polyline('legend-head', entry.kind, '1', arrowHead(points), stroke(style.color, CONNECTION.width));
     text('legend-label', entry.kind, '1', entry.label, { x: entry.x + 52, y: entry.y, width: entry.width - 52, height: 24 }, 12, COLORS.muted);
   }
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<mxfile host="cloud-diagram" compressed="false"><diagram id="${xml(scene.id)}" name="${xml(scene.title)}"><mxGraphModel dx="0" dy="0" grid="0" page="1" pageScale="1" pageWidth="${number(scene.width)}" pageHeight="${number(scene.height)}" background="${COLORS.surface}"><root>${cells.join('')}</root></mxGraphModel></diagram></mxfile>\n`;
+  return `${DRAWIO_HEADER}<diagram id="${xml(scene.id)}" name="${xml(scene.title)}"><mxGraphModel dx="0" dy="0" grid="0" page="1" pageScale="1" pageWidth="${number(scene.width)}" pageHeight="${number(scene.height)}" background="${COLORS.surface}"><root>${cells.join('')}</root></mxGraphModel></diagram>${DRAWIO_FOOTER}`;
 }
