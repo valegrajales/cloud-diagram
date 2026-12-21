@@ -1,7 +1,7 @@
 # cloud-diagram
 
 **Describe your Microsoft architecture to your AI assistant. Receive a navigable
-HTML solution and SVG, PNG and editable Excalidraw diagrams.** Combine natural
+HTML solution and SVG, PNG, editable Excalidraw and native draw.io diagrams.** Combine natural
 language, diagrams, documents, conversations and technical decisions. The
 assistant reconciles sources, asks only material questions, authors the model
 and runs the local engine; you do not write JSON or operate a CLI per drawing.
@@ -193,6 +193,7 @@ For an update:
 | `index.html` | One standalone solution with all views, search, inspector, named routes, zoom/pan/fit and exports |
 | `<view>.svg`, `<view>.png` | Standalone official-icon diagram and faithful rasterization |
 | `<view>.excalidraw` | Editable shapes/text, embedded icons and bound arrows |
+| `<view>.drawio` | One uncompressed XML page with editable grouped cards, embedded icons and fixed, straight connector routes |
 | `architecture.json` | Exact canonical input used for this immutable delivery |
 | `<view>.scene.json`, `manifest.json` | Shared scene, topology, hashes and checker receipt |
 
@@ -218,8 +219,15 @@ Exit presentation stays visible. Escape exits and restores focus and context.
 Keyboard: `/` search, `F` fit, `C` focus selection, `P` present, `+`/`−` zoom,
 arrows pan, `[`/`]` views, `N`/`B` next/previous route step, `Esc` exit/clear.
 Tab reaches controls and components; Enter/Space selects a focused component.
-Back/Forward restores view and selection. SVG, PNG and Excalidraw downloads
+Back/Forward restores view and selection. SVG, PNG, Excalidraw and draw.io downloads
 always use the original artifacts, never the transient zoom or route highlight.
+The **Current view** panel shows all four buttons when they fit and a compact
+**Download** chooser on small screens (keyboard/touch; Escape closes it).
+Each `.drawio` is one uncompressed editable page for the active view, with
+grouped cards, original embedded SVG icons and fixed, straight connector routes.
+Open a copy in an approved local draw.io editor; do not upload private diagrams.
+The HTML contains all views; a draw.io download contains only its visible view.
+**Neither is encrypted.** Draw.io edits are independent and are not imported back.
 Never regenerate over an existing directory or reverse-import retouched exports.
 New output provenance uses `cloud-diagram/<package-version>`; preserve historical
 deliveries with their original runtime rather than relabeling their receipts.
@@ -236,6 +244,10 @@ only the prepared open-source rendering engine is offline. Do not send sensitive
 sources to an unapproved provider. Review sidecars before sharing: the HTML is
 not an anonymizer. No Azure deployment, external MCP, diagramming API, hosted
 editor, cloud account or commercial rendering service is needed.
+Protect diagram data and review privacy and licensing before future dependency
+changes. Do not introduce restrictively licensed libraries, remote resources
+or editor code into the exporter or viewer. Existing dependency and icon
+licenses/terms remain unchanged; this feature adds no dependencies.
 
 There are 45 selected official Microsoft product mappings, not an exhaustive
 gallery. A missing/ambiguous mapping blocks delivery, never authorizes a

@@ -10,6 +10,7 @@ import { json, readJson, sha256 } from '../src/paths.js';
 import { svg } from '../src/render/svg.js';
 import { png } from '../src/render/png.js';
 import { excalidraw } from '../src/render/excalidraw.js';
+import { drawio } from '../src/render/drawio.js';
 import { html } from '../src/viewer/html.js';
 import type { Architecture, Scene } from '../src/types.js';
 
@@ -32,7 +33,8 @@ async function rerender(directory: string, model: Architecture, scene: Scene): P
   const replacements = new Map<string, string | Buffer>([
     [`${scene.id}.scene.json`, json(scene)], [`${scene.id}.svg`, drawing], [`${scene.id}.png`, raster],
     [`${scene.id}.excalidraw`, json(editable)],
-    ['index.html', html(model, [{ scene, svg: drawing, png: raster, excalidraw: editable }])]
+    [`${scene.id}.drawio`, drawio(scene, model)],
+    ['index.html', html(model, [{ scene, svg: drawing, png: raster, excalidraw: editable, drawio: drawio(scene, model) }])]
   ]);
   const manifest = await readJson<Manifest>(join(directory, 'manifest.json'));
   for (const [path, content] of replacements) {

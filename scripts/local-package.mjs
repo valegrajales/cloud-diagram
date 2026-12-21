@@ -23,6 +23,7 @@ function entries(kind) {
   throw new Error('BUNDLE_MANIFEST_INVALID: use an intact trusted bundle.');
 }
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+export const isDrawing = path => /\.drawio$/i.test(path);
 export const json = value => JSON.stringify(value, null, 2) + '\n';
 export const canonicalBytes = (path, bytes) =>
   path.endsWith('.ttf') ? bytes : Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'));

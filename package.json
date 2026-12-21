@@ -1,7 +1,7 @@
 {
   "name": "@valegrajales/cloud-diagram",
-  "version": "0.4.0",
-  "description": "Offline, evidence-led Microsoft architecture diagrams with verified official icons.",
+  "version": "0.5.0",
+  "description": "Offline Microsoft architecture diagrams with verified icons and native Excalidraw and draw.io exports.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -22,7 +22,8 @@
     "examples",
     "README.md",
     "LICENSE",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "!**/*.[dD][rR][aA][wW][iI][oO]"
   ],
   "scripts": {
     "build": "node --input-type=module -e \"import { rm } from 'node:fs/promises'; await rm('dist', { recursive: true, force: true });\" && tsc",

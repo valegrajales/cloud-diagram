@@ -9,6 +9,7 @@ import { compose, projectDisplay } from './layout/scene.js';
 import { geometryErrors } from './layout/geometry.js';
 import { svg } from './render/svg.js';
 import { png } from './render/png.js';
+import { drawio } from './render/drawio.js';
 import { excalidraw, nativeArrowPoints, nativeId, type ExcalidrawFile } from './render/excalidraw.js';
 import { html, type ViewArtifact } from './viewer/html.js';
 import type { Architecture, IconLock, Scene } from './types.js';
@@ -35,7 +36,7 @@ export async function generate(source: string, destination: string, cache: strin
   const artifacts: ViewArtifact[] = [];
   for (const view of model.views) {
     const scene = await compose(model, view, icons), drawing = await svg(scene, model);
-    artifacts.push({ scene, svg: drawing, png: await png(drawing), excalidraw: excalidraw(scene, model) });
+    artifacts.push({ scene, svg: drawing, png: await png(drawing), excalidraw: excalidraw(scene, model), drawio: drawio(scene, model) });
   }
   const files = new Map<string, Buffer>();
   const add = (path: string, content: string | Buffer): void => { files.set(path, Buffer.isBuffer(content) ? content : Buffer.from(content)); };
@@ -43,6 +44,7 @@ export async function generate(source: string, destination: string, cache: strin
   for (const artifact of artifacts) {
     const id = artifact.scene.id;
     add(`${id}.svg`, artifact.svg); add(`${id}.png`, artifact.png); add(`${id}.excalidraw`, json(artifact.excalidraw));
+    add(`${id}.drawio`, artifact.drawio);
     add(`${id}.scene.json`, json({
       ...artifact.scene, nodes: artifact.scene.nodes.map(node => ({
         ...node, icon: node.icon ? { id: node.icon.id, sha256: node.icon.sha256, dataUrl: node.icon.dataUrl, aspectRatio: node.icon.aspectRatio } : undefined
@@ -145,7 +147,7 @@ export async function check(directory: string): Promise<{ views: number; files: 
   const payloadPattern = /<script type="application\/json" id="architecture-data">([\s\S]*?)<\/script>/;
   const data = page.match(payloadPattern);
   if (!data) throw new Error('HTML_PAYLOAD: missing offline model.');
-  const embedded = JSON.parse(data[1]) as { views: { id: string; svg: string; png: string; excalidraw: ExcalidrawFile }[] };
+  const embedded = JSON.parse(data[1]) as { views: { id: string; svg: string; png: string; excalidraw: ExcalidrawFile; drawio: string }[] };
   const artifacts: ViewArtifact[] = [];
   // Display text is escaped, not a resource; exact page parity is checked below.
   const shell = html({ ...model, title: '', revision: '' }, []).replace(payloadPattern, '');
@@ -196,14 +198,17 @@ export async function check(directory: string): Promise<{ views: number; files: 
     assertExcalidraw(editable, scene);
     assertEqual(editable, excalidraw(scene, model), `EXCALIDRAW_FIDELITY ${view.id}`);
     const pageView = embedded.views.find(item => item.id === view.id);
+    const nativeXml = await readFile(join(directory, `${view.id}.drawio`), 'utf8');
+    assertEqual(nativeXml, drawio(scene, model), `DRAWIO_FIDELITY ${view.id}`);
     if (!pageView || pageView.svg !== drawing || pageView.png !== `data:image/png;base64,${raster.toString('base64')}`) throw new Error(`HTML_FIDELITY ${view.id}`);
     assertEqual(pageView.excalidraw, editable, `HTML_EXCALIDRAW ${view.id}`);
-    artifacts.push({ scene, svg: drawing, png: raster, excalidraw: editable });
+    assertEqual(pageView.drawio, nativeXml, `HTML_DRAWIO ${view.id}`);
+    artifacts.push({ scene, svg: drawing, png: raster, excalidraw: editable, drawio: nativeXml });
   }
   const expectedFiles = ['architecture.json', 'index.html', ...model.views.flatMap(view =>
-    ['svg', 'png', 'excalidraw', 'scene.json'].map(extension => `${view.id}.${extension}`))].sort();
+    ['svg', 'png', 'excalidraw', 'drawio', 'scene.json'].map(extension => `${view.id}.${extension}`))].sort();
   assertEqual([...paths].sort(), expectedFiles, 'ARTIFACT_SET');
   if (page !== html(model, artifacts)) throw new Error('HTML_FIDELITY: viewer does not match the accepted model and exports.');
   return { views: manifest.views.length, files: manifest.files.length + 1,
-    checks: ['source', 'hashes', 'view-selection', 'geometry', 'directed-topology', 'icon-bytes', 'native-bindings', 'png-raster-fidelity', 'offline-html-parity'] };
+    checks: ['source', 'hashes', 'view-selection', 'geometry', 'directed-topology', 'icon-bytes', 'native-bindings', 'drawio-canonical', 'png-raster-fidelity', 'offline-html-parity'] };
 }

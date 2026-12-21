@@ -4,14 +4,14 @@ import { navigationCss, navigationScript } from './navigation.js';
 import type { Architecture, Scene } from '../types.js';
 import type { ExcalidrawFile } from '../render/excalidraw.js';
 
-export interface ViewArtifact { scene: Scene; svg: string; png: Buffer; excalidraw: ExcalidrawFile }
+export interface ViewArtifact { scene: Scene; svg: string; png: Buffer; excalidraw: ExcalidrawFile; drawio: string }
 
 export function html(model: Architecture, artifacts: ViewArtifact[]): string {
   const payload = {
     title: model.title, revision: model.revision,
-    views: artifacts.map(({ scene, svg, png, excalidraw }) => ({
+    views: artifacts.map(({ scene, svg, png, excalidraw, drawio }) => ({
       id: scene.id, title: scene.title, question: scene.question, width: scene.width, height: scene.height,
-      nodes: scene.nodes.map(node => node.id), svg, png: `data:image/png;base64,${png.toString('base64')}`, excalidraw,
+      nodes: scene.nodes.map(node => node.id), svg, png: `data:image/png;base64,${png.toString('base64')}`, excalidraw, drawio,
       edges: scene.edges.map(edge => edge.id), flows: model.views.find(view => view.id === scene.id)!.flows,
       overview: scene.nodes.map(({ x, y, width, height }) => ({ x, y, width, height }))
     })),
@@ -48,6 +48,11 @@ nav{display:flex;gap:8px;flex-wrap:wrap}main{display:grid;grid-template-columns:
 aside{min-height:0;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:12px}.panel{padding:16px;border:1px solid var(--cp-border);border-radius:16px;background:var(--cp-surface)}
 input,select{width:100%}#results{display:grid;gap:6px;margin-top:8px}#results button{text-align:left;font-size:12px}.field{font-size:12px;color:var(--cp-text-muted);margin-top:12px}.value{margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
 #steps{padding-left:20px;font-size:12px;line-height:1.6}#steps button{padding:4px 8px;text-align:left;width:100%;font-size:12px}.exports{display:flex;gap:6px;flex-wrap:wrap}.exports button{font-size:12px;padding:6px 10px}
+.export-panel{container-type:inline-size}.exports{flex-wrap:nowrap}.exports button{padding:8px 6px}.download-toggle{display:none}
+#download-menu{position:fixed;inset:auto 16px 16px auto;margin:0;padding:8px;border:1px solid var(--cp-border);border-radius:12px;background:var(--cp-surface);color:var(--cp-text);box-shadow:0 6px 18px #0002}
+#download-menu:popover-open{display:grid;gap:6px;min-width:180px}#download-menu button{text-align:left;min-height:44px}
+@container(max-width:245px){.exports-inline{display:none}.download-toggle{display:inline-block}}
+@media(max-width:600px){.exports-inline{display:none}.download-toggle{display:inline-block}}
 footer{display:flex;gap:16px;justify-content:space-between;font-size:11px;line-height:1.5;color:var(--cp-text-muted)}kbd{font-family:Consolas,"Courier New",Courier,monospace;border:1px solid var(--cp-border);border-radius:4px;padding:0 4px}#live{min-height:16px}.help{font-size:12px}
 @media(max-width:900px){.app{height:auto;min-height:100dvh;padding:12px}main{grid-template-columns:1fr}.diagram{min-height:65vh}aside{overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}header,footer{align-items:flex-start;flex-direction:column;gap:8px}h1{font-size:20px}}
 ${navigationCss}
@@ -71,10 +76,10 @@ ${navigationCss}
 <section class="panel"><h2>Find a component</h2><label for="search" class="help">Search across every view</label><input id="search" type="search" autocomplete="off" placeholder="Name, product or responsibility"><div id="results"></div></section>
 <section class="panel"><h2 id="selection">Solution explorer</h2><div id="details"><p class="muted">Select a service to inspect ownership, scope and access. Double-click a summary to open its detail.</p></div></section>
 <section class="panel"><h2>Follow a route</h2><label for="route" class="help">Directed, confirmed steps only</label><select id="route"><option value="">All relationships</option></select><ol id="steps"></ol></section>
-<section class="panel"><h2>Current view</h2><div class="exports"><button data-export="svg">SVG</button><button data-export="png">PNG</button><button data-export="excalidraw">Excalidraw</button></div><p class="help muted">Edit a copy. Regenerate from architecture.json into a new directory; edits are never imported back.</p></section>
+<section class="panel export-panel"><h2>Current view</h2><div class="exports exports-inline" role="group" aria-label="Download current view"><button data-export="png">PNG</button><button data-export="svg">SVG</button><button data-export="excalidraw">Excalidraw</button><button data-export="drawio">draw.io</button></div><button id="download-toggle" class="download-toggle" popovertarget="download-menu" aria-label="Download current view">Download</button><p class="help muted">Edit a local copy. Regenerate from architecture.json into a new directory; edits are never imported back. HTML contains all views; each download contains one. Neither is encrypted.</p></section>
 </aside></main>
 <footer><span>Drag anywhere · Wheel / pinch zoom · <kbd>F</kbd> Fit · <kbd>C</kbd> Focus · <kbd>P</kbd> Present · <kbd>N</kbd>/<kbd>B</kbd> Steps · <kbd>+</kbd>/<kbd>−</kbd> Zoom · Arrows pan · <kbd>[</kbd>/<kbd>]</kbd> Views · <kbd>/</kbd> Search · <kbd>Esc</kbd> Exit / clear</span><span id="live" role="status" aria-live="polite"></span></footer>
-</div><script type="application/json" id="architecture-data">${embeddedJson(payload)}</script>
+</div><div id="download-menu" popover aria-label="Download current view"><button data-export="png">PNG</button><button data-export="svg">SVG</button><button data-export="excalidraw">Excalidraw</button><button data-export="drawio">draw.io</button></div><script type="application/json" id="architecture-data">${embeddedJson(payload)}</script>
 <script>
 (() => {
   'use strict';
@@ -173,6 +178,7 @@ ${navigationScript}
   };
   $('theme').onclick=()=>document.documentElement.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
   document.addEventListener('keydown',event=>{
+    if($('download-menu').matches(':popover-open')){if(event.key==='Escape'){$('download-menu').hidePopover();$('download-toggle').focus();event.preventDefault();}return;}
     if(event.key==='Escape'&&presenting){event.preventDefault();exitPresentation();return;}
     if(event.target.matches('input,select,textarea')){if(event.key==='Escape')event.target.blur();return;}
     if(event.ctrlKey||event.metaKey||event.altKey)return;
@@ -190,9 +196,10 @@ ${navigationScript}
     else if(event.key.startsWith('Arrow')){event.preventDefault();const b=getSvg().viewBox.baseVal,step=b.width*.06;setBox(b.x+(event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0),b.y+(event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0),b.width,b.height);}
   });
   document.querySelectorAll('[data-export]').forEach(element=>element.onclick=()=>{
-    const type=element.dataset.export,raw=type==='svg'?current.svg:type==='excalidraw'?JSON.stringify(current.excalidraw,null,2):null;
-    const url=raw!==null?URL.createObjectURL(new Blob([raw],{type:type==='svg'?'image/svg+xml':'application/json'})):current.png;
+    const type=element.dataset.export,raw=type==='svg'?current.svg:type==='drawio'?current.drawio:type==='excalidraw'?JSON.stringify(current.excalidraw,null,2):null;
+    const url=raw!==null?URL.createObjectURL(new Blob([raw],{type:type==='svg'?'image/svg+xml':type==='drawio'?'application/vnd.jgraph.mxfile':'application/json'})):current.png;
     const anchor=document.createElement('a');anchor.download=current.id+'.'+type;anchor.href=url;anchor.click();if(raw!==null)setTimeout(()=>URL.revokeObjectURL(url),1000);
+    if($('download-menu').matches(':popover-open')){$('download-menu').hidePopover();$('download-toggle').focus();}
   });
   function restoreFromHash() {
     const hash=new URLSearchParams(location.hash.slice(1)),view=data.views.find(view=>view.id===hash.get('view'));
