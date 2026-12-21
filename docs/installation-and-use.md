@@ -281,7 +281,7 @@ of semantic accuracy, format fidelity or human approval.
 ## Results, review and updates
 
 Each accepted solution has `index.html`, `architecture.json`, `manifest.json`,
-and `.svg`, `.png`, `.excalidraw`, `.scene.json` per view. The HTML opens directly
+and `.svg`, `.png`, `.excalidraw`, `.drawio`, `.scene.json` per view. The HTML opens directly
 offline with all views, search, selection/inspector, named routes, pan/zoom/fit
 and original-artifact downloads. Drag the background or a component to pan;
 a stationary click selects. Wheel/trackpad zoom anchors to the cursor, even
@@ -307,13 +307,40 @@ Keyboard: `/` search (exploration), `F` fit, `C` focus selection, `P` presentati
 `Esc` exit presentation or clear. Tab reaches controls and components;
 Enter/Space selects a focused component. Back/Forward restores view/selection.
 Changing views fits the new view. Resizing preserves the camera; Fit restores
-the whole diagram. Downloaded SVG/PNG/Excalidraw never includes temporary
+the whole diagram. Downloaded SVG/PNG/Excalidraw/draw.io never includes temporary
 selection, zoom or route-step state. All interactions remain local, with the
 same restrictive CSP and no service dependencies.
 
 The source register stays beside the authoring model. Review the model/evidence
 and all artifacts before sharing: private passages/credentials do not belong in
 labels, sidecars or reports. The HTML is not a data-loss-prevention tool.
+
+The **Current view** panel offers PNG, SVG, Excalidraw and draw.io. When space
+is limited, use **Download** to open the keyboard/touch-accessible format
+chooser; Escape closes it and restores focus. Every download contains the
+complete active view, not the current crop, selection or route highlight.
+The `.drawio` download is byte-identical to the generated UTF-8 XML file
+(`application/vnd.jgraph.mxfile`), with one uncompressed editable page.
+It preserves the shared scene's container hierarchy, grouped cards, embedded
+original SVG icons, fixed connector anchors and explicit straight waypoints.
+Crossing bridges are decorations, not extra connections or automatic routing.
+No draw.io library, remote image, web editor or conversion service is needed.
+Open an independent copy in an approved local draw.io editor; do not upload
+private diagrams. Local Desktop editing is a separate compatibility check:
+XML/parity checks alone do not prove native visual or editing behavior.
+
+**Sharing and privacy:** the HTML embeds all views and its explorer data;
+each `.drawio` contains only the visible labels, shapes, artwork and necessary
+IDs for that single view. It excludes hidden-view content, requirements,
+decisions and source evidence. Neither format is encrypted. Review all labels
+and sidecars before sharing. Neither Excalidraw nor draw.io edits are imported
+back: regenerate from `architecture.json` into a fresh directory.
+
+**Dependency policy:** protect diagrams from third-party disclosure and
+review privacy and licensing before any future dependency change. Do not add
+libraries with restrictive licensing conditions, remote editor code or remote
+resources to the exporter or viewer. This feature adds no dependencies and
+does not change existing component/icon licenses or terms.
 
 Ask `azure-diagram-review` to compare the original sources/answers with the actual
 delivery, read-only. It can operate without the authoring skill installed.

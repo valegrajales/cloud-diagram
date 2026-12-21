@@ -57,15 +57,9 @@ export async function projectDisplay(model: Architecture, view: View): Promise<{
   return { nodes, edges, legend };
 }
 
-export async function compose(model: Architecture, view: View, icons: Map<string, Icon>): Promise<Scene> {
-  const { font } = await fontAsset(), display = await projectDisplay(model, view);
+export function visibleParents(model: Architecture, view: Pick<View, 'groups' | 'nodes'>): Map<string, string | undefined> {
   const selectedGroups = model.boundaries.filter(group => view.groups.includes(group.id));
-  const nodes: SceneNode[] = display.nodes.map(({ id, lines, serviceLines, ownerLabel, width, height }) => {
-    const component = model.components.find(node => node.id === id)!;
-    return { id, component, lines, serviceLines, ownerLabel, icon: component.service ? icons.get(component.service) : undefined, x: 0, y: 0, width, height };
-  });
   const groupMap = new Map(selectedGroups.map(group => [group.id, group]));
-  const selectedEdges = model.relationships.filter(edge => view.edges.includes(edge.id));
   const parentOf = (id: string): string | undefined => {
     let parent = model.boundaries.find(group => group.id === id)?.parent;
     while (parent && !groupMap.has(parent)) parent = model.boundaries.find(group => group.id === parent)?.parent;
@@ -74,9 +68,10 @@ export async function compose(model: Architecture, view: View, icons: Map<string
   const depth = (id: string): number => { const parent = parentOf(id); return parent ? depth(parent) + 1 : 0; };
   const parentById = new Map<string, string | undefined>();
   selectedGroups.forEach(group => parentById.set(group.id, parentOf(group.id)));
-  nodes.forEach(node => {
+  view.nodes.forEach(nodeId => {
+    const node = model.components.find(node => node.id === nodeId)!;
     const scopes = new Set<string>();
-    for (const membership of node.component.memberships) {
+    for (const membership of node.memberships) {
       let id: string | undefined = membership;
       while (id) {
         if (groupMap.has(id)) scopes.add(id);
@@ -89,6 +84,19 @@ export async function compose(model: Architecture, view: View, icons: Map<string
     }
     parentById.set(node.id, candidates[0]);
   });
+  return parentById;
+}
+
+export async function compose(model: Architecture, view: View, icons: Map<string, Icon>): Promise<Scene> {
+  const { font } = await fontAsset(), display = await projectDisplay(model, view);
+  const selectedGroups = model.boundaries.filter(group => view.groups.includes(group.id));
+  const nodes: SceneNode[] = display.nodes.map(({ id, lines, serviceLines, ownerLabel, width, height }) => {
+    const component = model.components.find(node => node.id === id)!;
+    return { id, component, lines, serviceLines, ownerLabel, icon: component.service ? icons.get(component.service) : undefined, x: 0, y: 0, width, height };
+  });
+  const groupMap = new Map(selectedGroups.map(group => [group.id, group]));
+  const selectedEdges = model.relationships.filter(edge => view.edges.includes(edge.id));
+  const parentById = visibleParents(model, view);
   const tileMap = new Map<string, Tile>();
   nodes.forEach(node => tileMap.set(node.id, { id: node.id, x: 0, y: 0, width: node.width, height: node.height }));
   selectedGroups.forEach(group => tileMap.set(group.id, { id: group.id, boundary: group, children: [], x: 0, y: 0, width: 0, height: 0 }));

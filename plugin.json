@@ -1,9 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "azure-diagram",
-  "version": "0.4.0",
-  "description": "AI-first Microsoft architecture diagrams from requirements, attached diagrams, conversations and decisions, rendered by a verified local engine.",
+  "version": "0.5.0",
+  "description": "AI-first Microsoft architecture diagrams rendered locally as offline HTML, SVG, PNG and editable Excalidraw and draw.io.",
   "repository": "https://github.com/valegrajales/cloud-diagram",
   "license": "MIT",
-  "keywords": ["azure", "architecture", "offline", "excalidraw", "fabric"]
+  "keywords": ["azure", "architecture", "offline", "excalidraw", "drawio", "fabric"]
 }

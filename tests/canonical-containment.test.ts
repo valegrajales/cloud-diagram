@@ -9,6 +9,7 @@ import { geometryErrors } from '../src/layout/geometry.js';
 import { compose } from '../src/layout/scene.js';
 import { json, readJson, sha256 } from '../src/paths.js';
 import { excalidraw } from '../src/render/excalidraw.js';
+import { drawio } from '../src/render/drawio.js';
 import { png } from '../src/render/png.js';
 import { svg } from '../src/render/svg.js';
 import type { Architecture, Scene } from '../src/types.js';
@@ -153,7 +154,8 @@ test('regenerated formats and hashes cannot hide edge-free containment changes',
     const replacements = new Map<string, string | Buffer>([
       ['overview.scene.json', json(scene)], ['overview.svg', drawing], ['overview.png', raster],
       ['overview.excalidraw', json(editable)],
-      ['index.html', html(model, [{ scene, svg: drawing, png: raster, excalidraw: editable }])]
+      ['overview.drawio', drawio(scene, model)],
+      ['index.html', html(model, [{ scene, svg: drawing, png: raster, excalidraw: editable, drawio: drawio(scene, model) }])]
     ]);
     const manifest = await readJson<Manifest>(join(output, 'manifest.json'));
     for (const [path, content] of replacements) {

@@ -2,14 +2,14 @@
   "name": "cloud-diagram",
   "owner": { "name": "cloud-diagram maintainers" },
   "metadata": {
-    "description": "AI-assisted Microsoft architecture diagrams with a verified local rendering engine.",
-    "version": "0.4.0"
+    "description": "AI-assisted private local diagrams with offline HTML and native Excalidraw and draw.io exports.",
+    "version": "0.5.0"
   },
   "plugins": [
     {
       "name": "azure-diagram",
-      "description": "Turn requirements, diagrams, conversations and technical decisions into validated local HTML, SVG, PNG and editable Excalidraw.",
-      "version": "0.4.0",
+      "description": "Turn requirements, diagrams, conversations and decisions into validated local HTML, SVG, PNG, Excalidraw and draw.io.",
+      "version": "0.5.0",
       "source": "./",
       "license": "MIT"
     }

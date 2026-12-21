@@ -1,12 +1,12 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canonicalBytes, collectFiles, digest, json } from './local-package.mjs';
+import { canonicalBytes, collectFiles, digest, isDrawing, json } from './local-package.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), check = process.argv.includes('--check');
 const metadata = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const packageLock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
-const files = await Promise.all((await collectFiles(root, 'cloud-diagram-runtime-bundle')).map(async path => {
+const files = await Promise.all((await collectFiles(root, 'cloud-diagram-runtime-bundle')).filter(path => !isDrawing(path)).map(async path => {
   const bytes = canonicalBytes(path, await readFile(join(root, path)));
   return { path, sha256: digest(bytes), content: bytes.toString('base64') };
 }));
@@ -36,7 +36,7 @@ async function paths(directory) {
       if (entry.name === 'evals' || entry.name === 'runtime.json' && path.endsWith(`${sep}scripts`)) continue;
       if (entry.isSymbolicLink()) throw new Error(`MARKETPLACE_SYMLINK: ${join(path, entry.name)}`);
       if (entry.isDirectory()) await visit(join(path, entry.name));
-      else if (entry.isFile()) result.push(relative(directory, join(path, entry.name)).split(sep).join('/'));
+      else if (entry.isFile() && !isDrawing(entry.name)) result.push(relative(directory, join(path, entry.name)).split(sep).join('/'));
     }
   }
   await visit(directory);

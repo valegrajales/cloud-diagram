@@ -3,13 +3,13 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { collectFiles, digest, json } from './local-package.mjs';
+import { collectFiles, digest, isDrawing, json } from './local-package.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 try {
   const { values } = parseArgs({ options: { out: { type: 'string' } }, strict: true });
   if (!values.out) throw new Error('ARGUMENT_REQUIRED: --out <new-local-bundle.zip>; build first with npm run build.');
-  const output = resolve(values.out), files = await collectFiles(root), contents = {}, manifest = [];
+  const output = resolve(values.out), files = (await collectFiles(root)).filter(path => !isDrawing(path)), contents = {}, manifest = [];
   for (const path of files) {
     const bytes = await readFile(resolve(root, path));
     contents[path] = bytes;

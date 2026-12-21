@@ -117,7 +117,7 @@ if (process.argv[2] === 'prepare') {
       if (metadata.eval_name === 'ambiguous-private-api') {
         const files = await readdir(output);
         if (!files.includes('clarifications.json') || files.includes('architecture.json') ||
-            files.some(file => /\.(?:svg|png|html|excalidraw)$/i.test(file))) {
+            files.some(file => /\.(?:svg|png|html|excalidraw|drawio)$/i.test(file))) {
           throw new Error(`Clarification-only control violated: ${id}`);
         }
         await writeFile(receiptFile, json({
@@ -334,7 +334,7 @@ if (process.argv[2] === 'prepare') {
     } else if (entry.isDirectory() && (/^eval-\d+-/.test(entry.name) || entry.name === 'skill-snapshot')) {
       await cp(join(workspace, entry.name), join(target, entry.name), {
         recursive: true, errorOnExist: true, force: false,
-        filter: path => !/\.(?:png|svg|excalidraw)$/i.test(path)
+        filter: path => !/\.(?:png|svg|excalidraw|drawio)$/i.test(path)
       });
     }
   }

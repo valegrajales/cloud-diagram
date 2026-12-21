@@ -1,6 +1,6 @@
 ---
 name: azure-diagram-review
-description: Independently review Azure, Fabric, Entra or Power Platform architecture JSON and HTML/SVG/PNG/Excalidraw deliveries against their requirements. Use for diagram acceptance, wrong Azure boundaries, invented connections, missing official icons, reversed routes, format mismatch or regeneration safety. Report concrete view/ID findings without silently redesigning the solution.
+description: Independently review Azure, Fabric, Entra or Power Platform architecture JSON and HTML/SVG/PNG/Excalidraw/draw.io deliveries against their requirements. Use for diagram acceptance, wrong Azure boundaries, invented connections, missing official icons, reversed routes, format mismatch or regeneration safety. Report concrete view/ID findings without silently redesigning the solution.
 compatibility: Node.js >=22.12 and npm for the consented first-use local runtime; local tools, a browser and local Excalidraw when testing interactions. This skill works without the authoring skill installed.
 ---
 
@@ -65,9 +65,24 @@ interpreted correctly.
    editor. Move a resource group, verify connected arrow geometry changes,
    edit its label, save and reopen; inspect embedded icons and both binding
    directions. A screenshot inside an Excalidraw file is not an editable scene.
+   Compare connector segments and bends with the SVG after reopening:
+   `roundness: null`, `roughness: 0`, and `elbowed: false` on arrows.
+   Identical route points alone do not rule out curved rendering.
+   For draw.io, parse the actual download as XML and reconstruct parent-local
+   coordinates, fixed anchors and explicit straight waypoints against the SVG.
+   Verify grouped cards, embedded original icons and exactly one visible view.
+   If approved local draw.io Desktop is already available, open, move, edit,
+   save and reopen a copy offline. Otherwise report native editing unverified;
+   do not install dependencies or upload diagrams to a web editor.
 8. For regeneration, use a different destination, retain a deliberately
    retouched prior copy and confirm its bytes stay unchanged. Editing an
    export never updates the canonical model.
+
+The HTML embeds all views; each draw.io file contains one visible view and no
+source evidence. Neither is encrypted. Review visible labels and sidecars
+before sharing. Protect diagrams from third-party disclosure and reject
+restrictively licensed new libraries for this and future changes; keep
+exporters and viewers free of remote resources or editor dependencies.
 
 Return concise findings ordered by impact, each with severity, view/entity ID,
 observed versus required fact, evidence path and a concrete correction or

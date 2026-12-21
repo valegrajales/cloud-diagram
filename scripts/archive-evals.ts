@@ -15,7 +15,7 @@ for (const iteration of ['iteration-1', 'iteration-2']) {
     } else if (entry.isDirectory() && (/^eval-\d+-/.test(entry.name) || entry.name === 'skill-snapshot')) {
       await cp(join(source, entry.name), join(target, entry.name), {
         recursive: true, errorOnExist: true, force: false,
-        filter: path => !/\.(?:png|svg|excalidraw)$/i.test(path)
+        filter: path => !/\.(?:png|svg|excalidraw|drawio)$/i.test(path)
       });
     }
   }

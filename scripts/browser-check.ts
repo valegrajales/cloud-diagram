@@ -4,7 +4,8 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { json, readJson } from '../src/paths.js';
-import type { Architecture } from '../src/types.js';
+import type { Architecture, Scene } from '../src/types.js';
+import { checkDrawio } from './drawio-check.js';
 
 const directory = resolve(process.argv[2] ?? 'output\\pilot-iteration-2');
 const evidence = resolve(process.argv[3] ?? join(directory, 'browser-evidence'));
@@ -297,10 +298,21 @@ async function checkNavigation(page: Page, width: number): Promise<void> {
 
 try {
   for (const [width, height] of historyOnly ? [[1440, 900]] : [[1440, 900], [1600, 1000], [1920, 1080], [390, 844]]) {
-    const context = await browser.newContext({ viewport: { width, height }, offline: true, hasTouch: true });
+    const context = await browser.newContext({ viewport: { width, height }, offline: true, hasTouch: true, serviceWorkers: 'block' });
     const page = await context.newPage(), requests: string[] = [], errors: string[] = [];
     page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()); });
     page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => {
+      const create = URL.createObjectURL, revoke = URL.revokeObjectURL;
+      URL.createObjectURL = blob => {
+        document.documentElement.dataset.downloadMime = blob instanceof Blob ? blob.type : '';
+        return create.call(URL, blob);
+      };
+      URL.revokeObjectURL = url => {
+        document.documentElement.dataset.downloadRevoked = String(Number(document.documentElement.dataset.downloadRevoked ?? '0') + 1);
+        revoke.call(URL, url);
+      };
+    });
     await page.goto(pathToFileURL(join(directory, 'index.html')).href);
     await page.evaluate(() => document.fonts.ready);
     assert.ok((await page.locator('#details').textContent())!.includes('directed relationships'), 'Initial explorer has no view summary');
@@ -330,23 +342,41 @@ try {
       results.push({ view: view.id, viewport: `${width}x${height}`, ...dimensions, status: 'passed' });
     }
     await checkNavigation(page, width);
-    const downloadView = model.views.find(view => view.flows.length) ?? model.views[0];
+    for (const downloadView of model.views) {
     await page.locator(`[data-view="${downloadView.id}"]`).click();
     if (downloadView.flows.length) {
       await page.locator('#route').selectOption(downloadView.flows[0]);
       await page.locator('#steps button').first().click();
     }
     await page.locator('#zoom-in').click();
-    for (const extension of ['svg', 'png', 'excalidraw']) {
+    if (!downloadView.flows.length) await page.locator('#viewport [data-node]').first().click();
+    const compact = await page.locator('#download-toggle').isVisible();
+    if (compact) {
+      await page.locator('#download-toggle').focus(); await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#download-menu').evaluate(el => el.matches(':popover-open')), true);
+      if (downloadView.id === model.views[0].id) await page.screenshot({ path: join(evidence, `downloads-${width}x${height}.png`) });
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#download-toggle').evaluate(el => el === document.activeElement), true);
+      assert.equal(await page.locator('#download-menu').evaluate(el => el.matches(':popover-open')), false);
+    } else assert.equal(await page.locator('.exports-inline button:visible').count(), 4);
+    for (const extension of ['png', 'svg', 'excalidraw', 'drawio']) {
+      if (compact) await page.locator('#download-toggle').click();
       const [download] = await Promise.all([
         page.waitForEvent('download'),
-        page.locator(`[data-export="${extension}"]`).click()
+        page.locator(`[data-export="${extension}"]:visible`).click()
       ]);
       assert.equal(download.suggestedFilename(), `${downloadView.id}.${extension}`);
       const path = await download.path(); assert.ok(path);
       const actual = await readFile(path), expected = await readFile(join(directory, `${downloadView.id}.${extension}`));
+      if (extension !== 'png') assert.equal(await page.locator('html').getAttribute('data-download-mime'),
+        extension === 'svg' ? 'image/svg+xml' : extension === 'drawio' ? 'application/vnd.jgraph.mxfile' : 'application/json');
       if (extension === 'excalidraw') assert.deepEqual(JSON.parse(actual.toString()), JSON.parse(expected.toString()));
       else assert.ok(actual.equals(expected), `Browser export changed ${extension}`);
+      if (extension === 'drawio') await checkDrawio(page, actual.toString(), await readJson<Scene>(join(directory, `${downloadView.id}.scene.json`)), model,
+        await readFile(join(directory, `${downloadView.id}.svg`), 'utf8'));
+    }
+    await page.waitForFunction(() => Number(document.documentElement.dataset.downloadRevoked) >= 3);
+    results.push({ check: 'four-format-downloads', width, view: downloadView.id, compact, exactDrawioBytes: true, independentXmlGeometry: 'passed' });
     }
     const target = model.components.find(node => model.views[0].nodes.includes(node.id) && node.service) ?? model.components[0];
     await page.locator('#search').fill(target.name);

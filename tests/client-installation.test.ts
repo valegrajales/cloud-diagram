@@ -240,7 +240,7 @@ test('local bundle excludes dependencies/icons and rejects modified bytes before
     assert.ok(files.includes('.github/plugin/marketplace.json'));
     assert.ok(files.includes('scripts/fetch-assets.mjs'));
     assert.ok(files.includes('skills/azure-diagram/references/source-reconciliation.md'));
-    assert.ok(files.every(path => !/(^|\/)(?:node_modules|\.cache|output|azure-diagram-workspace)(?:\/|$)|\.zip$/i.test(path)));
+    assert.ok(files.every(path => !/(^|\/)(?:node_modules|\.cache|output|azure-diagram-workspace)(?:\/|$)|\.(?:zip|drawio)$/i.test(path)));
     const extracted = join(directory, 'extracted');
     for (const [path, bytes] of Object.entries(contents)) {
       const target = join(extracted, path);

@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "azure-diagram",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "files": [
         "SKILL.md",
         "references/installation.md",
@@ -15,7 +15,7 @@
     },
     {
       "name": "azure-diagram-review",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "files": [
         "SKILL.md",
         "references/installation.md",

@@ -12,6 +12,7 @@ import { ROOT, json, readJson, sha256 } from '../src/paths.js';
 import { svg } from '../src/render/svg.js';
 import { png } from '../src/render/png.js';
 import { excalidraw, type ExcalidrawFile } from '../src/render/excalidraw.js';
+import { drawio } from '../src/render/drawio.js';
 import { html } from '../src/viewer/html.js';
 import { Resvg } from '@resvg/resvg-js';
 import type { Rect, Scene } from '../src/types.js';
@@ -173,6 +174,46 @@ test('connections, legend and selection use restrained strokes without losing na
   for (const element of drawing.elements.filter(element => element.id.startsWith('legend-line:') || element.id.startsWith('legend-head:'))) {
     assert.equal(element.strokeWidth, 1.25);
   }
+});
+
+test('native connectors preserve straight SVG segments and every bend without smoothing or automatic routing', async () => {
+  const model = pilot(), view = model.views.find(view => view.kind === 'network')!;
+  const scene = await compose(model, view, new Map()), source = await svg(scene, model), drawing = excalidraw(scene, model);
+  assert.ok(scene.edges.some(edge => simplify(edge.points).length >= 4), 'Exercise a route with multiple turns');
+  for (const element of drawing.elements.filter(element => element.type === 'arrow' || element.type === 'line')) {
+    assert.equal(element.roundness, null, `${element.id}: matching points must not conceal curved segments`);
+    assert.equal(element.roughness, 0, `${element.id}: segments must not be hand-drawn`);
+    if (element.type === 'arrow') assert.equal(element.elbowed, false, `${element.id}: preserve the supplied route`);
+  }
+  for (const edge of scene.edges) {
+    const arrow = drawing.elements.find(element => element.id === `arrow:${edge.id}`)!;
+    const points = (arrow.points as [number, number][]).map(([x, y]) => ({ x: arrow.x + x, y: arrow.y + y }));
+    assert.deepEqual(simplify(points), simplify(edge.points), edge.id);
+    const path = edge.points.map((point, index) => `${index ? 'L' : 'M'}${point.x},${point.y}`).join(' ');
+    assert.ok(source.includes(`id="edge-${scene.id}-${edge.id}" d="${path}"`), edge.id);
+  }
+});
+
+test('delivery rejects smoothed or automatically routed native connectors even when points and receipt hashes match', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'cloud-diagram-native-straight-'));
+  try {
+    const source = join(directory, 'architecture.json'), output = join(directory, 'delivery');
+    await writeFile(source, json(smallModel()));
+    const manifest = await generate(source, output, join(directory, 'empty-icons'));
+    const path = join(output, 'overview.excalidraw'), original = await readJson<ExcalidrawFile>(path);
+    for (const [type, field, value] of [
+      ['arrow', 'roundness', { type: 2 }], ['line', 'roundness', { type: 2 }],
+      ['arrow', 'roughness', 1], ['arrow', 'elbowed', true]
+    ] as const) {
+      const altered = structuredClone(original), element = altered.elements.find(element => element.type === type)!;
+      element[field] = value;
+      assert.deepEqual(altered.elements.map(element => element.points), original.elements.map(element => element.points));
+      const bytes = json(altered), entry = manifest.files.find(file => file.path === 'overview.excalidraw')!;
+      entry.bytes = Buffer.byteLength(bytes); entry.sha256 = sha256(bytes);
+      await writeFile(path, bytes); await writeFile(join(output, 'manifest.json'), json(manifest));
+      await assert.rejects(check(output), /EXCALIDRAW_FIDELITY overview/, `${type}/${field}`);
+    }
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
 test('overflowing display names are blocked, and diagonal routes are rejected', async () => {
@@ -381,7 +422,8 @@ test('coherently regenerated exports cannot hide reversed route points', async (
     const replacements = new Map<string, string | Buffer>([
       ['overview.scene.json', json(scene)], ['overview.svg', drawing], ['overview.png', raster],
       ['overview.excalidraw', json(editable)],
-      ['index.html', html(model, [{ scene, svg: drawing, png: raster, excalidraw: editable }])]
+      ['overview.drawio', drawio(scene, model)],
+      ['index.html', html(model, [{ scene, svg: drawing, png: raster, excalidraw: editable, drawio: drawio(scene, model) }])]
     ]);
     const manifest = await readJson<Manifest>(join(output, 'manifest.json'));
     for (const [path, content] of replacements) {

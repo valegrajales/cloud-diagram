@@ -1,6 +1,6 @@
 ---
 name: azure-diagram
-description: Turn natural-language requirements, attached diagrams or files, conversation transcripts and technical decisions into Azure, Fabric, Entra and Power Platform architecture visualizations. Use whenever a user wants to describe, combine, review or update a Microsoft architecture and receive navigable HTML, SVG, PNG or editable Excalidraw, even without JSON or a CLI request. Resolve material conflicts, trace facts and automatically run the local engine with verified official icons.
+description: Turn natural-language requirements, attached diagrams or files, conversation transcripts and technical decisions into Azure, Fabric, Entra and Power Platform architecture visualizations. Use whenever a user wants to describe, combine, review or update a Microsoft architecture and receive navigable HTML, SVG, PNG, editable Excalidraw or native draw.io, even without JSON or a CLI request. Resolve material conflicts, trace facts and automatically run the local engine with verified official icons.
 compatibility: Node.js >=22.12, npm, local file/command tools and the client's configured AI model. The self-contained skill prepares a reusable local runtime on first use with explicit permission; vision is optional.
 ---
 
@@ -10,7 +10,7 @@ Own the path from the user's sources to a checked delivery. The user describes
 the architecture, supplies files and answers material questions; do not make
 them translate it into JSON, prepare engine files or run commands per drawing.
 Author the canonical model and execute the local engine yourself.
-Produce one offline HTML per solution and SVG, PNG and editable Excalidraw per
+Produce one offline HTML per solution and SVG, PNG, editable Excalidraw and draw.io per
 view. Interpretation uses the client's configured AI provider, not a bundled
 model. Rendering is deterministic and local, without a diagramming service or MCP.
 
@@ -131,7 +131,7 @@ node "<this-skill-directory>/scripts/cloud-diagram.mjs" check "<project>/output/
 
 Paths above illustrate Windows; use the local platform's path separators.
 Choose a fresh output directory for every accepted run. A retouched SVG or
-Excalidraw file is an independent copy: never overwrite it, reverse-import it
+Excalidraw or draw.io file is an independent copy: never overwrite it, reverse-import it
 or treat it as the canonical input.
 
 If an icon is missing, explain the missing pack/mapping and the approved local
@@ -155,14 +155,27 @@ connections, parallel lanes and label clearance, not just non-overlapping boxes.
 Do not add project-specific coordinates or patch exports to obtain these defaults.
 Reopen native Excalidraw locally,
 move a resource group, edit a label, save and reopen to verify arrow bindings
-and embedded artwork. Do not upload the solution to a hosted editor.
+and embedded artwork. Connectors must retain the SVG's straight segments and
+bends: `roundness: null`, `roughness: 0`, and `elbowed: false` on arrows.
+Check this after saving and reopening, not just by comparing route points.
+Do not upload the solution to a hosted editor.
+For draw.io, verify the actual single-view download, native XML, grouped cards,
+fixed terminal anchors and straight waypoints against the SVG. When an approved
+local Desktop editor is already available, open, move, edit, save and reopen a
+copy offline. Otherwise state that native editing remains unverified; never
+install an editor or substitute a web upload without authorization.
+Protect diagram data and reject restrictive new library licenses for this and
+future changes. Do not add remote resources, editor dependencies or services.
 
 ## 5. Deliver and support the next conversation
 
 Lead with the HTML and image/editable-file paths, not JSON authoring instructions.
 Include the canonical model and source register as auditable sidecars. The directory
-contains `index.html`, `manifest.json` and one `.svg`, `.png`, `.excalidraw`
+contains `index.html`, `manifest.json` and one `.svg`, `.png`, `.excalidraw`, `.drawio`
 and `.scene.json` per view. Include source/receipt hashes when requested.
+The HTML contains all views; each draw.io file contains one visible view only.
+Neither is encrypted. Review labels and sidecars before sharing; use approved
+local editors and never reimport editable-file changes.
 State separately what the artifact checker, real browser and image-capable
 reviewer actually established. If the client lacks browser, vision or native
 editor tools, say which checks were not performed; the CLI check is not a
