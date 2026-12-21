@@ -317,21 +317,27 @@ labels, sidecars or reports. The HTML is not a data-loss-prevention tool.
 
 The **Current view** panel offers PNG, SVG, Excalidraw and draw.io. When space
 is limited, use **Download** to open the keyboard/touch-accessible format
-chooser; Escape closes it and restores focus. Every download contains the
+chooser; Escape closes it and restores focus. Each current-view download contains the
 complete active view, not the current crop, selection or route highlight.
 The `.drawio` download is byte-identical to the generated UTF-8 XML file
 (`application/vnd.jgraph.mxfile`), with one uncompressed editable page.
 It preserves the shared scene's container hierarchy, grouped cards, embedded
 original SVG icons, fixed connector anchors and explicit straight waypoints.
 Crossing bridges are decorations, not extra connections or automatic routing.
+In a multi-view viewer, choose **All views (.drawio)** to download
+`architecture.all-views.drawio` with one named, editable page per view in model
+order. It assembles the existing pages locally on click and adds no delivery file.
 No draw.io library, remote image, web editor or conversion service is needed.
 Open an independent copy in an approved local draw.io editor; do not upload
-private diagrams. Local Desktop editing is a separate compatibility check:
-XML/parity checks alone do not prove native visual or editing behavior.
+private diagrams. Maintainers can run the web editor round trip with
+`npx tsx scripts/drawio-editor-check.ts <local draw.io webapp directory>` using
+`src/main/webapp` from the official [v33.0.6 release](https://github.com/jgraph/drawio/releases/tag/v33.0.6).
+Playwright uses only local assets and a synthetic model. This checks editing
+and reopening in the web editor, not in diagrams.net Desktop.
 
 **Sharing and privacy:** the HTML embeds all views and its explorer data;
-each `.drawio` contains only the visible labels, shapes, artwork and necessary
-IDs for that single view. It excludes hidden-view content, requirements,
+a `.drawio` contains only the visible labels, shapes, artwork and necessary
+IDs for the view or views it exports. It excludes requirements,
 decisions and source evidence. Neither format is encrypted. Review all labels
 and sidecars before sharing. Neither Excalidraw nor draw.io edits are imported
 back: regenerate from `architecture.json` into a fresh directory.

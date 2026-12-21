@@ -208,7 +208,8 @@ export async function check(directory: string): Promise<{ views: number; files: 
   const expectedFiles = ['architecture.json', 'index.html', ...model.views.flatMap(view =>
     ['svg', 'png', 'excalidraw', 'drawio', 'scene.json'].map(extension => `${view.id}.${extension}`))].sort();
   assertEqual([...paths].sort(), expectedFiles, 'ARTIFACT_SET');
-  if (page !== html(model, artifacts)) throw new Error('HTML_FIDELITY: viewer does not match the accepted model and exports.');
+  // Accept pre-download viewers only when their complete HTML matches the original template.
+  if (page !== html(model, artifacts) && page !== html(model, artifacts, false)) throw new Error('HTML_FIDELITY: viewer does not match the accepted model and exports.');
   return { views: manifest.views.length, files: manifest.files.length + 1,
     checks: ['source', 'hashes', 'view-selection', 'geometry', 'directed-topology', 'icon-bytes', 'native-bindings', 'drawio-canonical', 'png-raster-fidelity', 'offline-html-parity'] };
 }

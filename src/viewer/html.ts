@@ -3,10 +3,12 @@ import { themeCss, themeScript } from './theme.js';
 import { navigationCss, navigationScript } from './navigation.js';
 import type { Architecture, Scene } from '../types.js';
 import type { ExcalidrawFile } from '../render/excalidraw.js';
+import { DRAWIO_FOOTER, DRAWIO_HEADER } from '../render/drawio.js';
 
 export interface ViewArtifact { scene: Scene; svg: string; png: Buffer; excalidraw: ExcalidrawFile; drawio: string }
 
-export function html(model: Architecture, artifacts: ViewArtifact[]): string {
+export function html(model: Architecture, artifacts: ViewArtifact[], includeAllViewsDownload = true): string {
+  const allViewsDownload = includeAllViewsDownload && artifacts.length > 1;
   const payload = {
     title: model.title, revision: model.revision,
     views: artifacts.map(({ scene, svg, png, excalidraw, drawio }) => ({
@@ -76,7 +78,7 @@ ${navigationCss}
 <section class="panel"><h2>Find a component</h2><label for="search" class="help">Search across every view</label><input id="search" type="search" autocomplete="off" placeholder="Name, product or responsibility"><div id="results"></div></section>
 <section class="panel"><h2 id="selection">Solution explorer</h2><div id="details"><p class="muted">Select a service to inspect ownership, scope and access. Double-click a summary to open its detail.</p></div></section>
 <section class="panel"><h2>Follow a route</h2><label for="route" class="help">Directed, confirmed steps only</label><select id="route"><option value="">All relationships</option></select><ol id="steps"></ol></section>
-<section class="panel export-panel"><h2>Current view</h2><div class="exports exports-inline" role="group" aria-label="Download current view"><button data-export="png">PNG</button><button data-export="svg">SVG</button><button data-export="excalidraw">Excalidraw</button><button data-export="drawio">draw.io</button></div><button id="download-toggle" class="download-toggle" popovertarget="download-menu" aria-label="Download current view">Download</button><p class="help muted">Edit a local copy. Regenerate from architecture.json into a new directory; edits are never imported back. HTML contains all views; each download contains one. Neither is encrypted.</p></section>
+<section class="panel export-panel"><h2>Current view</h2><div class="exports exports-inline" role="group" aria-label="Download current view"><button data-export="png">PNG</button><button data-export="svg">SVG</button><button data-export="excalidraw">Excalidraw</button><button data-export="drawio">draw.io</button></div><button id="download-toggle" class="download-toggle" popovertarget="download-menu" aria-label="Download current view">Download</button><p class="help muted">Edit a local copy. Regenerate from architecture.json into a new directory; edits are never imported back. ${allViewsDownload ? 'HTML contains all views. Current-view downloads contain one. None are encrypted.' : 'HTML contains all views; each download contains one. Neither is encrypted.'}</p>${allViewsDownload ? '<button id="download-all-views" type="button">All views (.drawio)</button>' : ''}</section>
 </aside></main>
 <footer><span>Drag anywhere · Wheel / pinch zoom · <kbd>F</kbd> Fit · <kbd>C</kbd> Focus · <kbd>P</kbd> Present · <kbd>N</kbd>/<kbd>B</kbd> Steps · <kbd>+</kbd>/<kbd>−</kbd> Zoom · Arrows pan · <kbd>[</kbd>/<kbd>]</kbd> Views · <kbd>/</kbd> Search · <kbd>Esc</kbd> Exit / clear</span><span id="live" role="status" aria-live="polite"></span></footer>
 </div><div id="download-menu" popover aria-label="Download current view"><button data-export="png">PNG</button><button data-export="svg">SVG</button><button data-export="excalidraw">Excalidraw</button><button data-export="drawio">draw.io</button></div><script type="application/json" id="architecture-data">${embeddedJson(payload)}</script>
@@ -201,7 +203,14 @@ ${navigationScript}
     const anchor=document.createElement('a');anchor.download=current.id+'.'+type;anchor.href=url;anchor.click();if(raw!==null)setTimeout(()=>URL.revokeObjectURL(url),1000);
     if($('download-menu').matches(':popover-open')){$('download-menu').hidePopover();$('download-toggle').focus();}
   });
-  function restoreFromHash() {
+${allViewsDownload ? `  $('download-all-views').onclick=()=>{
+    const header=${embeddedJson(DRAWIO_HEADER)},footer=${embeddedJson(DRAWIO_FOOTER)};
+    const pages=data.views.map(view=>view.drawio.slice(header.length,-footer.length));
+    const url=URL.createObjectURL(new Blob([header,...pages,footer],{type:'application/vnd.jgraph.mxfile'}));
+    const anchor=document.createElement('a');anchor.download='architecture.all-views.drawio';anchor.href=url;anchor.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+` : ''}  function restoreFromHash() {
     const hash=new URLSearchParams(location.hash.slice(1)),view=data.views.find(view=>view.id===hash.get('view'));
     selected=null;
     show(view?view.id:data.views[0].id,false);

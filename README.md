@@ -223,10 +223,12 @@ Back/Forward restores view and selection. SVG, PNG, Excalidraw and draw.io downl
 always use the original artifacts, never the transient zoom or route highlight.
 The **Current view** panel shows all four buttons when they fit and a compact
 **Download** chooser on small screens (keyboard/touch; Escape closes it).
-Each `.drawio` is one uncompressed editable page for the active view, with
-grouped cards, original embedded SVG icons and fixed, straight connector routes.
+The current-view `.drawio` is one uncompressed editable page, with grouped
+cards, original embedded SVG icons and fixed, straight connector routes.
+In a multi-view viewer, **All views (.drawio)** downloads a single local file
+with one editable page per view in model order. It does not add a delivery file.
 Open a copy in an approved local draw.io editor; do not upload private diagrams.
-The HTML contains all views; a draw.io download contains only its visible view.
+The all-views download includes the visible content of every view.
 **Neither is encrypted.** Draw.io edits are independent and are not imported back.
 Never regenerate over an existing directory or reverse-import retouched exports.
 New output provenance uses `cloud-diagram/<package-version>`; preserve historical
